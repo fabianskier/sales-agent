@@ -1,0 +1,39 @@
+# Progreso
+
+**Paso actual: 2. Productos, stock y pedidos** (sin empezar). Todavía no hay código.
+
+**Lo próximo:** elegir las herramientas de Python con documentación actual y escribir la primera función: convertir cajas
+a unidades. Las reglas del producto están en `docs/product.md`.
+
+## Plan
+
+### Etapa 1: que funcione
+- [x] 1. Definir alcance, reglas y riesgos
+- [ ] 2. Productos, stock y pedidos en Postgres, con pruebas y sin IA
+- [ ] 3. Primera llamada a Claude: mensajes, tokens y costo
+- [ ] 4. Herramientas y bucle: acá nace el agente
+- [ ] 5. Pedido con confirmación: el modelo propone, el código verifica, la persona confirma
+
+### Etapa 2: que sea robusto
+- [ ] 6. Conversaciones de prueba que se repiten en cada cambio
+- [ ] 7. Seguridad: datos ajenos y ataques para engañar al agente
+- [ ] 8. Registro de errores, tiempos y costos, con límite de gasto diario
+
+### Etapa 3: que se pueda mostrar
+- [ ] 9. Web con chat, botón de confirmación y panel de pasos
+- [ ] 10. Publicación, copias de seguridad y forma de volver atrás
+- [ ] 11. README, video corto y resultados medidos
+
+Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
+
+## Decisiones
+- 2026-12-22: una sola función, vender, completa y publicada.
+- 2026-12-22: sin OpenSpec; alcanza con `docs/product.md` y reglas CUANDO / ENTONCES.
+- 2026-12-22: skills `grill-me` y `grilling` copiados de github.com/mattpocock/skills (MIT), commit `6634aff`.
+- 2026-12-22: alcance, reglas, roles y riesgos confirmados en `docs/product.md`. Crédito queda afuera.
+- 2026-12-22: servidor y agente en Python; pantallas en TypeScript con React desde el paso 9. El usuario ya usó
+  TypeScript y Elixir, hace tiempo que no usa Python: explicar las herramientas y comparar con TypeScript.
+- 2026-12-22: WhatsApp es opcional. Antes hay que revisar políticas, límites del número de prueba y costos.
+- 2026-12-22: la demo se enciende a pedido, con tope de USD 1 por día; cada instalación usa su propia clave.
+- 2026-12-22: los catálogos reales son solo referencia y no se suben. Productos, marcas y precios son inventados.
+- 2026-12-22: el golden set lo inventamos nosotros; no representa a clientes reales.
