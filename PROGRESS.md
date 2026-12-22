@@ -2,10 +2,9 @@
 
 **Paso actual: 2. Productos, stock y pedidos** (iniciado el 2026-12-22).
 
-**Hecho:** herramientas de Python y `boxes_to_units` (cajas a unidades), con pruebas.
+**Hecho:** herramientas de Python, `boxes_to_units` (cajas a unidades) y `line_total` (total de un renglón), con pruebas.
 
-**Lo próximo:** precio y total de un renglón, escrito por el usuario. Después, Postgres. Las reglas están en
-`docs/product.md`.
+**Lo próximo:** Postgres con Docker y la tabla de productos. Las reglas están en `docs/product.md`.
 
 ## Plan
 
