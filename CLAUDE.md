@@ -25,3 +25,5 @@ The plan and the current step are in `PROGRESS.md`. Read it first and update it 
 - Never say something works without running it.
 - Ask before spending money, creating accounts, publishing or deploying.
 - Code, commits and technical docs in English. `PROGRESS.md` in Spanish.
+- Use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Never add Anthropic or Claude as co-author, or any
+  other AI attribution, to commits or pull requests.

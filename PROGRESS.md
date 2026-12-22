@@ -1,9 +1,11 @@
 # Progreso
 
-**Paso actual: 2. Productos, stock y pedidos** (sin empezar). Todavía no hay código.
+**Paso actual: 2. Productos, stock y pedidos** (iniciado el 2026-12-22).
 
-**Lo próximo:** elegir las herramientas de Python con documentación actual y escribir la primera función: convertir cajas
-a unidades. Las reglas del producto están en `docs/product.md`.
+**Hecho:** herramientas de Python y `boxes_to_units` (cajas a unidades), con pruebas.
+
+**Lo próximo:** precio y total de un renglón, escrito por el usuario. Después, Postgres. Las reglas están en
+`docs/product.md`.
 
 ## Plan
 
@@ -37,3 +39,4 @@ Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
 - 2026-12-22: la demo se enciende a pedido, con tope de USD 1 por día; cada instalación usa su propia clave.
 - 2026-12-22: los catálogos reales son solo referencia y no se suben. Productos, marcas y precios son inventados.
 - 2026-12-22: el golden set lo inventamos nosotros; no representa a clientes reales.
+- 2026-12-22: Python 3.15 con uv (paquetes), pytest (pruebas), ruff (estilo) y mypy estricto (tipos).
