@@ -2,9 +2,11 @@
 
 **Paso actual: 2. Productos, stock y pedidos** (iniciado el 2026-12-22).
 
-**Hecho:** herramientas de Python, `boxes_to_units` (cajas a unidades) y `line_total` (total de un renglón), con pruebas.
+**Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker (`docker compose up -d --wait`) y la
+tabla `products`, con pruebas.
 
-**Lo próximo:** Postgres con Docker y la tabla de productos. Las reglas están en `docs/product.md`.
+**Lo próximo:** crear la tabla en la base de desarrollo (hoy existe solo en la de pruebas) y cargar productos inventados.
+Después, el usuario escribe el descuento de stock. Las reglas están en `docs/product.md`.
 
 ## Plan
 
@@ -39,3 +41,5 @@ Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
 - 2026-12-22: los catálogos reales son solo referencia y no se suben. Productos, marcas y precios son inventados.
 - 2026-12-22: el golden set lo inventamos nosotros; no representa a clientes reales.
 - 2026-12-22: Python 3.15 con uv (paquetes), pytest (pruebas), ruff (estilo) y mypy estricto (tipos).
+- 2026-12-23: SQL directo con `psycopg`, sin ORM: son pocas tablas y el bloqueo de stock queda a la vista.
+- 2026-12-23: Postgres 18 en el puerto 5433, porque el 5432 ya lo usa otro Postgres de esta computadora.
