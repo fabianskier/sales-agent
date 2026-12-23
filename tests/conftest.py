@@ -1,12 +1,12 @@
 from collections.abc import Iterator
-from pathlib import Path
 
 import psycopg
 import pytest
 from psycopg import Connection
 
+from sales_agent.database import apply_migrations
+
 SERVER = "postgresql://sales_agent:local-only@127.0.0.1:5433"
-MIGRATIONS = Path(__file__).parent.parent / "src" / "sales_agent" / "migrations"
 
 
 @pytest.fixture(scope="session")
@@ -18,8 +18,7 @@ def test_database() -> str:
 
     url = f"{SERVER}/sales_agent_test"
     with psycopg.connect(url) as conn:
-        for migration in sorted(MIGRATIONS.glob("*.sql")):
-            conn.execute(migration.read_bytes())
+        apply_migrations(conn)
     return url
 
 

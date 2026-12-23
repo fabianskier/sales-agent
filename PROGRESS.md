@@ -2,11 +2,12 @@
 
 **Paso actual: 2. Productos, stock y pedidos** (iniciado el 2026-12-22).
 
-**Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker (`docker compose up -d --wait`) y la
-tabla `products`, con pruebas.
+**Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker, tabla `products` y el comando
+`setup-db`, que crea las tablas y carga 9 productos inventados. Todo con pruebas.
 
-**Lo próximo:** crear la tabla en la base de desarrollo (hoy existe solo en la de pruebas) y cargar productos inventados.
-Después, el usuario escribe el descuento de stock. Las reglas están en `docs/product.md`.
+**Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
+
+**Lo próximo:** el usuario escribe el descuento de stock sin vender de más. Las reglas están en `docs/product.md`.
 
 ## Plan
 
