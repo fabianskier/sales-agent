@@ -3,12 +3,12 @@
 **Paso actual: 2. Productos, stock y pedidos** (iniciado el 2026-12-22).
 
 **Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker, tabla `products`, comando
-`setup-db` con datos inventados, `take_stock`, que descuenta sin vender de más, y tablas `shops` y `users` con roles.
-Todo con pruebas.
+`setup-db` con datos inventados, `take_stock`, que descuenta sin vender de más, tablas `shops` y `users` con roles, y
+el borrador con versión, total y vencimiento. Todo con pruebas.
 
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
-**Lo próximo:** borrador y pedidos. Al confirmar: límite de espera del bloqueo (`lock_timeout`) y descontar los productos
+**Lo próximo:** confirmar el pedido. Incluye: límite de espera del bloqueo (`lock_timeout`) y descontar los productos
 siempre en orden de código, para evitar bloqueos cruzados. El login va aparte, antes de la web. Las reglas están en
 `docs/product.md`.
 
@@ -49,3 +49,5 @@ Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
 - 2026-12-23: Postgres 18 en el puerto 5433, porque el 5432 ya lo usa otro Postgres de esta computadora.
 - 2026-12-23: Claude escribe el código y el usuario verifica cada paso, sin ejercicios.
 - 2026-12-23: el stock se verifica y se descuenta en una sola sentencia SQL.
+- 2026-12-23: el borrador guarda el precio que vio el cliente, y su versión nunca se reinicia: un botón viejo no puede
+  coincidir con un borrador nuevo.
