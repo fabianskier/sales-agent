@@ -9,8 +9,8 @@ The plan and the current step are in `PROGRESS.md`. Read it first and update it 
 ## How we work
 - Talk to the user in Spanish, in plain words. Explain a new term with an example the first time it appears.
 - One small step at a time. Finish it, show it working, and wait for the user before the next one.
-- The user writes the key parts: tools, agent loop, confirmation and evals. Give the goal, the interface, failing tests
-  and hints, then review. Do not write those solutions unless asked.
+- Claude writes the code and the user verifies each step. Do not set exercises. Explain the key parts (tools, agent loop,
+  confirmation and evals) well enough to defend in an interview, and say how to check them.
 - The user knows backend, SQL, Docker and web. They have never used the Anthropic API.
 - If something is insecure or too complex, say so and propose something simpler.
 

@@ -2,12 +2,12 @@
 
 **Paso actual: 2. Productos, stock y pedidos** (iniciado el 2026-12-22).
 
-**Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker, tabla `products` y el comando
-`setup-db`, que crea las tablas y carga 9 productos inventados. Todo con pruebas.
+**Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker, tabla `products`, comando
+`setup-db` con 9 productos inventados y `take_stock`, que descuenta sin vender de más. Todo con pruebas.
 
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
-**Lo próximo:** el usuario escribe el descuento de stock sin vender de más. Las reglas están en `docs/product.md`.
+**Lo próximo:** comercios y usuarios, y después borrador y pedidos. Las reglas están en `docs/product.md`.
 
 ## Plan
 
@@ -44,3 +44,5 @@ Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
 - 2026-12-22: Python 3.15 con uv (paquetes), pytest (pruebas), ruff (estilo) y mypy estricto (tipos).
 - 2026-12-23: SQL directo con `psycopg`, sin ORM: son pocas tablas y el bloqueo de stock queda a la vista.
 - 2026-12-23: Postgres 18 en el puerto 5433, porque el 5432 ya lo usa otro Postgres de esta computadora.
+- 2026-12-23: Claude escribe el código y el usuario verifica cada paso, sin ejercicios.
+- 2026-12-23: el stock se verifica y se descuenta en una sola sentencia SQL.
