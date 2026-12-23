@@ -1,0 +1,46 @@
+from dataclasses import dataclass
+from typing import Literal
+
+from psycopg import Connection
+from psycopg.rows import class_row
+
+type Role = Literal["buyer", "owner", "admin"]
+
+
+@dataclass(frozen=True)
+class User:
+    id: int
+    username: str
+    name: str
+    role: Role
+    shop_id: int | None
+
+
+def add_shop(conn: Connection, name: str) -> int:
+    """Save a shop and return its id."""
+    row = conn.execute("INSERT INTO shops (name) VALUES (%s) RETURNING id", (name,)).fetchone()
+    assert row is not None  # INSERT ... RETURNING always returns the new row.
+    shop_id: int = row[0]
+    return shop_id
+
+
+def add_user(conn: Connection, *, username: str, name: str, role: Role, shop_id: int | None) -> User:
+    """Save a user and return it with its id. Buyers and owners need a shop; admins must not have one."""
+    with conn.cursor(row_factory=class_row(User)) as cur:
+        cur.execute(
+            """
+            INSERT INTO users (username, name, role, shop_id)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id, username, name, role, shop_id
+            """,
+            (username, name, role, shop_id),
+        )
+        user = cur.fetchone()
+        assert user is not None  # INSERT ... RETURNING always returns the new row.
+        return user
+
+
+def get_user(conn: Connection, username: str) -> User | None:
+    with conn.cursor(row_factory=class_row(User)) as cur:
+        cur.execute("SELECT id, username, name, role, shop_id FROM users WHERE username = %s", (username,))
+        return cur.fetchone()

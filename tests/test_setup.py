@@ -2,7 +2,7 @@ from psycopg import Connection
 
 from sales_agent.database import apply_migrations
 from sales_agent.products import get_product
-from sales_agent.seed import PRODUCTS, seed_products
+from sales_agent.seed import PRODUCTS, seed_accounts, seed_products
 
 
 def test_migrations_run_only_once(conn: Connection) -> None:
@@ -24,3 +24,8 @@ def test_seed_keeps_existing_stock(conn: Connection) -> None:
     product = get_product(conn, "LIM-001")
     assert product is not None
     assert product.stock_units == 5
+
+
+def test_seed_adds_accounts_once(conn: Connection) -> None:
+    assert seed_accounts(conn) == 6
+    assert seed_accounts(conn) == 0

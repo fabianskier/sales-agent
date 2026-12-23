@@ -3,11 +3,14 @@
 **Paso actual: 2. Productos, stock y pedidos** (iniciado el 2026-12-22).
 
 **Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker, tabla `products`, comando
-`setup-db` con 9 productos inventados y `take_stock`, que descuenta sin vender de más. Todo con pruebas.
+`setup-db` con datos inventados, `take_stock`, que descuenta sin vender de más, y tablas `shops` y `users` con roles.
+Todo con pruebas.
 
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
-**Lo próximo:** comercios y usuarios, y después borrador y pedidos. Las reglas están en `docs/product.md`.
+**Lo próximo:** borrador y pedidos. Al confirmar: límite de espera del bloqueo (`lock_timeout`) y descontar los productos
+siempre en orden de código, para evitar bloqueos cruzados. El login va aparte, antes de la web. Las reglas están en
+`docs/product.md`.
 
 ## Plan
 

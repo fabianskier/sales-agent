@@ -1,6 +1,7 @@
 from psycopg import Connection
 
 from sales_agent.products import Product, add_product, get_product
+from sales_agent.users import add_shop, add_user, get_user
 
 # Invented products. Similar names are deliberate: the agent will have to ask which one the customer wants.
 PRODUCTS = [
@@ -24,3 +25,24 @@ def seed_products(conn: Connection) -> int:
             add_product(conn, product)
             added += 1
     return added
+
+
+def seed_accounts(conn: Connection) -> int:
+    """Add two example shops and their users, plus one admin, and return how many users were added.
+
+    Do nothing if they were already added.
+    """
+    if get_user(conn, "admin") is not None:
+        return 0
+
+    mari = add_shop(conn, "Despensa Ña Mari")
+    obrador = add_shop(conn, "Ferretería El Obrador")
+    users = [
+        add_user(conn, username="mari", name="Mari", role="owner", shop_id=mari),
+        add_user(conn, username="lucia", name="Lucía", role="buyer", shop_id=mari),
+        add_user(conn, username="diego", name="Diego", role="buyer", shop_id=mari),
+        add_user(conn, username="ramon", name="Ramón", role="owner", shop_id=obrador),
+        add_user(conn, username="sofia", name="Sofía", role="buyer", shop_id=obrador),
+        add_user(conn, username="admin", name="Administración", role="admin", shop_id=None),
+    ]
+    return len(users)
