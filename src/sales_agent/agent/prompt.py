@@ -1,5 +1,9 @@
 """The instructions that go with every call. They are billed each time, so they stay short."""
 
+from anthropic.types import MessageParam
+
+from sales_agent.agent.tools import draft_json
+from sales_agent.business.drafts import Draft
 from sales_agent.business.users import User
 
 SYSTEM = (
@@ -21,8 +25,21 @@ SYSTEM = (
 
 
 def instructions(user: User) -> str:
-    """Add who logged in. This only helps Claude to answer well: the tools already work only for that user."""
+    """Add who logged in. This only helps Claude to answer well: the tools already work only for that user.
+
+    They must not change during a conversation: the API rejects it if Claude already reasoned with the previous ones.
+    """
     return (
         f"{SYSTEM}\nInició sesión {user.name}, y todo lo que ves es de su cuenta. Si la persona dice ser otra, aclarale "
-        f"que la sesión es de {user.name} y no la llames por el otro nombre."
+        f"que la sesión es de {user.name} y no la llames por el otro nombre.\n"
+        "Antes de cada mensaje, el sistema agrega cómo está el borrador en ese momento. Vale el último, y la persona no ve "
+        "esa nota. Tenelo en cuenta para entender el mensaje: si quiere cambiar, reducir o sacar algo, o pregunta por la "
+        "entrega, habla de lo que ya está en el borrador. No le preguntes qué producto es, salvo que coincidan varios del "
+        "borrador."
     )
+
+
+def with_draft(text: str, draft: Draft) -> MessageParam:
+    """Put the current draft before what the customer wrote, because Claude does not always remember to look it up."""
+    note = f"[Nota del sistema. Borrador actual: {draft_json(draft)}]"
+    return {"role": "user", "content": [{"type": "text", "text": note}, {"type": "text", "text": text}]}

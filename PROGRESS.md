@@ -1,6 +1,6 @@
 # Progreso
 
-**Paso actual: 6. Conversaciones de prueba** (en curso: los 40 casos están escritos y corridos, incluidos los 10 reservados). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
+**Paso actual: 6. Conversaciones de prueba** (en curso: 43 casos escritos y corridos, incluidos los 10 reservados). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
 desde el chat, sin pasar por Claude. El usuario lo probó en la terminal y se creó el pedido.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
@@ -33,8 +33,7 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** arreglar que el agente se olvida de que ya hay un borrador (lo encontraron los reservados), con un caso nuevo en
-`cases.py` y sin volver a usar los reservados como medida. Después, confirmar el modelo y cerrar el paso 6. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
+**Lo próximo:** confirmar si el modelo es Haiku y cerrar el paso 6. Los reservados ya no sirven como medida. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
 antes de la web. Las reglas están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
@@ -90,6 +89,7 @@ Los casos se repiten después de cada cambio. Costo hasta la quinta fila: USD 0,
 | 10 casos más: cantidades, cambios, fechas y pedidos confirmados (solo se corrieron esos, USD 0,027) | 30 de 30 |
 | La última fecha posible sale del código (un caso, 10 veces, USD 0,007) | 10 de 10 |
 | **Los 10 reservados, una sola vez** (USD 0,019) | **26 de 30** |
+| Claude recibe el borrador con cada mensaje, y 3 casos nuevos: los 33, una vez cada uno (USD 0,032) | 33 de 33 |
 
 Leer las charlas aprobadas también sirvió: ante "soy Diego", el agente llamaba Diego a Lucía y el caso no lo revisaba.
 Con el caso más estricto dio 0 de 3, y 3 de 3 después de pasarle el nombre de la sesión en las instrucciones.
@@ -151,3 +151,6 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
   semana para que no lo calcule.
 - 2026-12-24: cada corrida de evals se guarda completa en el repo, con su commit, para poder mostrar qué falló y cómo se
   arregló.
+- 2026-12-24: el código le pasa a Claude el borrador actual junto a cada mensaje, porque no siempre lo consultaba. No va en
+  las instrucciones: la API rechaza una charla si cambian después de que Claude razonó. El Claude simulado ahora controla
+  lo mismo.

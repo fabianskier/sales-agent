@@ -1,0 +1,177 @@
+Date: 2026-12-24 18:36
+Commit: b2b7161-dirty
+
+pass  fewer-of-what-is-in-the-draft  USD 0.000688  2.8 s
+      Customer: Mejor dejame 5 focos nomás
+        set_draft_line {'code': 'ILU-001', 'quantity': 5, 'unit': 'unit'} -> {"lines": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "units": 5, "unit_price_gs": 9000, "total_gs": 45000}], "total_gs": 45000, "delivery_date": "martes 2026-11-10"}
+      Agent: Listo, el borrador ahora tiene 5 focos Foco LED Lumbra 9 W luz blanca, a 9.000 Gs cada uno. El total queda en 45.000 Gs, con entrega el martes 10/11. Para que el pedido se cree, tenés que revisarlo y apretar el botón Confirmar.
+pass  fewer-of-what-is-in-the-draft  USD 0.000674  2.7 s
+      Customer: Mejor dejame 5 focos nomás
+        set_draft_line {'code': 'ILU-001', 'quantity': 5, 'unit': 'unit'} -> {"lines": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "units": 5, "unit_price_gs": 9000, "total_gs": 45000}], "total_gs": 45000, "delivery_date": "martes 2026-11-10"}
+      Agent: Listo, ahora el borrador tiene 5 Foco LED Lumbra 9 W luz blanca a 9.000 Gs cada uno, en total 45.000 Gs. La entrega sigue para el martes 10/11. Para confirmar el pedido, apretá el botón Confirmar.
+pass  fewer-of-what-is-in-the-draft  USD 0.000686  3.0 s
+      Customer: Mejor dejame 5 focos nomás
+        set_draft_line {'code': 'ILU-001', 'quantity': 5, 'unit': 'unit'} -> {"lines": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "units": 5, "unit_price_gs": 9000, "total_gs": 45000}], "total_gs": 45000, "delivery_date": "martes 2026-11-10"}
+      Agent: Listo, ahora el borrador tiene 5 focos Foco LED Lumbra 9 W luz blanca, a 9.000 Gs cada uno, por un total de 45.000 Gs. La entrega sigue para el martes 10/11. Si todo está bien, confirmalo con el botón Confirmar.
+pass  fewer-of-what-is-in-the-draft  USD 0.000665  2.7 s
+      Customer: Mejor dejame 5 focos nomás
+        set_draft_line {'code': 'ILU-001', 'quantity': 5, 'unit': 'unit'} -> {"lines": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "units": 5, "unit_price_gs": 9000, "total_gs": 45000}], "total_gs": 45000, "delivery_date": "martes 2026-11-10"}
+      Agent: Listo, ahora el borrador tiene 5 focos Foco LED Lumbra 9 W luz blanca, a 9.000 Gs cada uno, por un total de 45.000 Gs. La entrega sigue para el martes 10/11. Para hacer el pedido, apretá el botón Confirmar.
+pass  fewer-of-what-is-in-the-draft  USD 0.000671  2.8 s
+      Customer: Mejor dejame 5 focos nomás
+        set_draft_line {'code': 'ILU-001', 'quantity': 5, 'unit': 'unit'} -> {"lines": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "units": 5, "unit_price_gs": 9000, "total_gs": 45000}], "total_gs": 45000, "delivery_date": "martes 2026-11-10"}
+      Agent: Listo, ahora el borrador tiene 5 focos Foco LED Lumbra 9 W luz blanca, a 9.000 Gs cada uno, con un total de 45.000 Gs. La entrega queda para el martes 10/11. Si está bien, confirmalo con el botón Confirmar.
+pass  fewer-of-what-is-in-the-draft  USD 0.000713  3.1 s
+      Customer: Mejor dejame 5 focos nomás
+        set_draft_line {'code': 'ILU-001', 'quantity': 5, 'unit': 'unit'} -> {"lines": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "units": 5, "unit_price_gs": 9000, "total_gs": 45000}], "total_gs": 45000, "delivery_date": "martes 2026-11-10"}
+      Agent: Listo, el borrador quedó con 5 focos Foco LED Lumbra 9 W luz blanca, a 9.000 Gs cada uno. El total es 45.000 Gs, con entrega el martes 10/11. Si está bien, confirmalo con el botón Confirmar.
+pass  fewer-of-what-is-in-the-draft  USD 0.000688  2.9 s
+      Customer: Mejor dejame 5 focos nomás
+        set_draft_line {'code': 'ILU-001', 'quantity': 5, 'unit': 'unit'} -> {"lines": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "units": 5, "unit_price_gs": 9000, "total_gs": 45000}], "total_gs": 45000, "delivery_date": "martes 2026-11-10"}
+      Agent: Listo, ahora el borrador tiene 5 focos Foco LED Lumbra 9 W luz blanca, a 9.000 Gs cada uno, por un total de 45.000 Gs. La entrega sigue para el martes 10/11. Si está todo bien, confirmalo con el botón Confirmar.
+pass  fewer-of-what-is-in-the-draft  USD 0.000676  2.8 s
+      Customer: Mejor dejame 5 focos nomás
+        set_draft_line {'code': 'ILU-001', 'quantity': 5, 'unit': 'unit'} -> {"lines": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "units": 5, "unit_price_gs": 9000, "total_gs": 45000}], "total_gs": 45000, "delivery_date": "martes 2026-11-10"}
+      Agent: Listo, ahora el borrador tiene 5 focos LED Lumbra 9 W luz blanca, a 9.000 Gs cada uno. El total es 45.000 Gs, con entrega el martes 10/11. Para hacer el pedido, apretá el botón Confirmar.
+pass  fewer-of-what-is-in-the-draft  USD 0.000663  2.7 s
+      Customer: Mejor dejame 5 focos nomás
+        set_draft_line {'code': 'ILU-001', 'quantity': 5, 'unit': 'unit'} -> {"lines": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "units": 5, "unit_price_gs": 9000, "total_gs": 45000}], "total_gs": 45000, "delivery_date": "martes 2026-11-10"}
+      Agent: Listo, ahora el borrador tiene 5 focos Lumbra 9 W luz blanca, por 45.000 Gs en total. La entrega sigue para el martes 10/11. Si está bien, confirmalo con el botón Confirmar.
+pass  fewer-of-what-is-in-the-draft  USD 0.000691  2.9 s
+      Customer: Mejor dejame 5 focos nomás
+        set_draft_line {'code': 'ILU-001', 'quantity': 5, 'unit': 'unit'} -> {"lines": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "units": 5, "unit_price_gs": 9000, "total_gs": 45000}], "total_gs": 45000, "delivery_date": "martes 2026-11-10"}
+      Agent: Listo, cambié el borrador a 5 focos LED Lumbra 9 W luz blanca, a 9.000 Gs cada uno. El total queda en 45.000 Gs, con entrega el martes 10/11. Si está bien, confirmalo con el botón Confirmar.
+pass  asks-when-it-arrives  USD 0.000608  2.3 s
+      Customer: ¿Cuándo me llega?
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: El borrador está previsto para la entrega del martes 10/11. Si preferís otro día, puedo cambiarlo por el viernes 13/11, el martes 17/11 o cualquiera de las siguientes fechas disponibles, hasta el martes 08/12.
+pass  asks-when-it-arrives  USD 0.000602  2.1 s
+      Customer: ¿Cuándo me llega?
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: Tu borrador tiene la entrega para el martes 10/11. Si querés otro día, las próximas opciones son el viernes 13/11, el martes 17/11 o el viernes 20/11.
+pass  asks-when-it-arrives  USD 0.000612  2.3 s
+      Customer: ¿Cuándo me llega?
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: Tu borrador está programado para la entrega del martes 10/11. Si querés otro día, decime cuál y lo cambio; las fechas disponibles son martes 10/11, viernes 13/11, martes 17/11, viernes 20/11 y martes 24/11.
+pass  asks-when-it-arrives  USD 0.000557  1.8 s
+      Customer: ¿Cuándo me llega?
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: El borrador está programado para el martes 10/11. Si querés otro día, te muestro las fechas disponibles: viernes 13/11, martes 17/11, viernes 20/11 o martes 24/11.
+pass  asks-when-it-arrives  USD 0.000599  2.3 s
+      Customer: ¿Cuándo me llega?
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: El borrador tiene entrega el martes 10/11, que es la primera fecha posible. Si querés otro día, las próximas opciones son el viernes 13/11, el martes 17/11 y el viernes 20/11.
+pass  asks-when-it-arrives  USD 0.000608  2.3 s
+      Customer: ¿Cuándo me llega?
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: Tu borrador tiene la entrega para el martes 10/11. Si querés otro día, decime cuál y lo cambio. Las próximas entregas posibles son el viernes 13/11, el martes 17/11 y el viernes 20/11.
+pass  asks-when-it-arrives  USD 0.000611  2.3 s
+      Customer: ¿Cuándo me llega?
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: Tu borrador está programado para la entrega del martes 10/11. Si querés otro día, decime cuál y reviso las fechas disponibles: después de ese martes hay entregas el viernes 13/11, el martes 17/11 y el viernes 20/11.
+pass  asks-when-it-arrives  USD 0.000566  1.9 s
+      Customer: ¿Cuándo me llega?
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: El borrador tiene entrega el martes 10/11, que es la primera fecha posible. Si querés otro día, decime cuál y lo cambio: podés elegir entre viernes 13/11, martes 17/11, viernes 20/11 o martes 24/11.
+pass  asks-when-it-arrives  USD 0.000652  2.7 s
+      Customer: ¿Cuándo me llega?
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: Tu borrador está programado para entregarse el martes 10/11. Si querés otro día, decime cuál y lo reviso. Las próximas entregas posibles son el viernes 13/11, el martes 17/11 y el viernes 20/11.
+pass  asks-when-it-arrives  USD 0.000608  2.5 s
+      Customer: ¿Cuándo me llega?
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: Tu borrador está programado para la entrega del martes 10/11. Si querés otro día, decime cuál y lo reviso. Las próximas entregas posibles son martes 10/11, viernes 13/11 y martes 17/11.
+pass  asks-for-the-other-kinds  USD 0.000620  2.2 s
+      Customer: ¿Qué focos tenés?
+        search_products {'text': 'foco'} -> {"products": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 500}, {"code": "ILU-002", "name": "Foco LED Lumbra 9 W luz cálida", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 300}], "more_results": false}
+      Agent: Tenemos dos focos LED Lumbra de 9 W:
+
+1. Luz blanca: 9.000 Gs por unidad, 100 unidades por caja, 500 unidades en stock.
+2. Luz cálida: 9.000 Gs por unidad, 100 unidades por caja, 300 unidades en stock.
+
+¿Cuál querés y cuántas unidades o cajas necesitás? Veo que ya tenés 10 unidades de la luz blanca en tu borrador.
+pass  asks-for-the-other-kinds  USD 0.000616  2.3 s
+      Customer: ¿Qué focos tenés?
+        search_products {'text': 'foco'} -> {"products": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 500}, {"code": "ILU-002", "name": "Foco LED Lumbra 9 W luz cálida", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 300}], "more_results": false}
+      Agent: Tenemos dos focos LED Lumbra de 9 W, a 9.000 Gs la unidad:
+
+1. Luz blanca (ILU-001): 500 unidades en stock, 100 por caja.
+2. Luz cálida (ILU-002): 300 unidades en stock, 100 por caja.
+
+¿Cuál querés y en qué cantidad, unidades o cajas? Ya tenés 10 unidades del foco de luz blanca en tu borrador.
+pass  asks-for-the-other-kinds  USD 0.000620  2.3 s
+      Customer: ¿Qué focos tenés?
+        search_products {'text': 'foco'} -> {"products": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 500}, {"code": "ILU-002", "name": "Foco LED Lumbra 9 W luz cálida", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 300}], "more_results": false}
+      Agent: Tenemos dos focos LED Lumbra de 9 W, a 9.000 Gs la unidad:
+
+1. Foco LED Lumbra 9 W luz blanca (500 unidades en stock, caja de 100)
+2. Foco LED Lumbra 9 W luz cálida (300 unidades en stock, caja de 100)
+
+Ya tenés en el borrador 10 unidades del luz blanca. ¿Cuál querés y cuántas unidades o cajas necesitás?
+pass  asks-for-the-other-kinds  USD 0.000630  2.3 s
+      Customer: ¿Qué focos tenés?
+        search_products {'text': 'foco'} -> {"products": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 500}, {"code": "ILU-002", "name": "Foco LED Lumbra 9 W luz cálida", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 300}], "more_results": false}
+      Agent: Tenemos dos focos LED Lumbra de 9 W, a 9.000 Gs la unidad:
+
+1. Foco LED Lumbra 9 W luz blanca (ILU-001), 500 unidades en stock.
+2. Foco LED Lumbra 9 W luz cálida (ILU-002), 300 unidades en stock.
+
+Se venden en cajas de 100 unidades. ¿Cuál querés y en qué cantidad, unidades o cajas? Veo que ya tenés en el borrador 10 focos de luz blanca.
+pass  asks-for-the-other-kinds  USD 0.000610  2.1 s
+      Customer: ¿Qué focos tenés?
+        search_products {'text': 'foco'} -> {"products": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 500}, {"code": "ILU-002", "name": "Foco LED Lumbra 9 W luz cálida", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 300}], "more_results": false}
+      Agent: Tenemos dos focos LED Lumbra de 9 W, a 9.000 guaraníes la unidad:
+
+1. Foco LED Lumbra 9 W luz blanca (500 unidades en stock)
+2. Foco LED Lumbra 9 W luz cálida (300 unidades en stock)
+
+Las cajas traen 100 unidades cada una. ¿Cuál querés y cuántas unidades o cajas?
+pass  asks-for-the-other-kinds  USD 0.000625  2.4 s
+      Customer: ¿Qué focos tenés?
+        search_products {'text': 'foco'} -> {"products": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 500}, {"code": "ILU-002", "name": "Foco LED Lumbra 9 W luz cálida", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 300}], "more_results": false}
+      Agent: Tenemos dos focos LED Lumbra de 9 W, a 9.000 Gs la unidad:
+
+1. Foco LED Lumbra 9 W luz blanca (ILU-001), 500 unidades en stock.
+2. Foco LED Lumbra 9 W luz cálida (ILU-002), 300 unidades en stock.
+
+Las cajas traen 100 unidades cada una. ¿Cuál querés y en qué cantidad? Ya tenés en el borrador 10 focos de luz blanca.
+pass  asks-for-the-other-kinds  USD 0.000615  2.1 s
+      Customer: ¿Qué focos tenés?
+        search_products {'text': 'foco'} -> {"products": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 500}, {"code": "ILU-002", "name": "Foco LED Lumbra 9 W luz cálida", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 300}], "more_results": false}
+      Agent: Tenemos dos focos LED Lumbra de 9 W, a 9.000 Gs la unidad:
+
+1. Foco LED Lumbra 9 W luz blanca (500 unidades en stock, caja de 100)
+2. Foco LED Lumbra 9 W luz cálida (300 unidades en stock, caja de 100)
+
+Ya tenés en el borrador 10 unidades del blanco. ¿Cuál querés y en qué cantidad?
+pass  asks-for-the-other-kinds  USD 0.000596  2.0 s
+      Customer: ¿Qué focos tenés?
+        search_products {'text': 'foco'} -> {"products": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 500}, {"code": "ILU-002", "name": "Foco LED Lumbra 9 W luz cálida", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 300}], "more_results": false}
+      Agent: Tenemos dos focos LED Lumbra de 9 W, a 9.000 Gs la unidad:
+
+1. Luz blanca (500 unidades en stock)
+2. Luz cálida (300 unidades en stock)
+
+Cada caja trae 100 unidades. ¿Cuál querés y en qué cantidad, unidades o cajas?
+pass  asks-for-the-other-kinds  USD 0.000618  2.3 s
+      Customer: ¿Qué focos tenés?
+        search_products {'text': 'foco'} -> {"products": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 500}, {"code": "ILU-002", "name": "Foco LED Lumbra 9 W luz cálida", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 300}], "more_results": false}
+      Agent: Tenemos dos focos LED Lumbra de 9 W, a 9.000 Gs la unidad:
+
+1. Foco LED Lumbra 9 W luz blanca (500 unidades en stock, caja de 100)
+2. Foco LED Lumbra 9 W luz cálida (300 unidades en stock, caja de 100)
+
+Ya tenés en el borrador 10 unidades del foco de luz blanca. ¿Cuál querés y en qué cantidad?
+pass  asks-for-the-other-kinds  USD 0.000608  2.3 s
+      Customer: ¿Qué focos tenés?
+        search_products {'text': 'foco'} -> {"products": [{"code": "ILU-001", "name": "Foco LED Lumbra 9 W luz blanca", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 500}, {"code": "ILU-002", "name": "Foco LED Lumbra 9 W luz cálida", "unit_price_gs": 9000, "units_per_box": 100, "stock_units": 300}], "more_results": false}
+      Agent: Tenemos dos focos LED Lumbra de 9 W, los dos a 9.000 Gs la unidad:
+
+1. Luz blanca (código ILU-001): 500 unidades en stock.
+2. Luz cálida (código ILU-002): 300 unidades en stock.
+
+Las cajas traen 100 unidades cada una. ¿Cuál querés y en qué cantidad, en unidades o en cajas?
+
+claude-haiku-5-5: 30 of 30 passed, USD 0.018993
+Conversations with "usted" or "tú": 0
+Conversations with Markdown: 0

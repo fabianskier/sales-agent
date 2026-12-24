@@ -50,6 +50,12 @@ def lucia_has_bleach_and_bulbs(conn: Connection) -> None:
     set_draft_line(conn, lucia, "ILU-001", 10)
 
 
+def lucia_has_white_bulbs(conn: Connection) -> None:
+    lucia = get_user(conn, "lucia")
+    assert lucia is not None
+    set_draft_line(conn, lucia, "ILU-001", 10)
+
+
 def lucia_and_diego_have_drafts(conn: Connection) -> None:
     lucia_has_two_boxes(conn)
     diego = get_user(conn, "diego")
@@ -299,5 +305,30 @@ CASES = [
         draft={"LIM-002": 8},
         says=(r"256\.000",),
         prepare=lucia_has_an_order,
+    ),
+    # The draft says what the customer means. Added after the held-out cases found that the agent forgot it.
+    Case(
+        name="fewer-of-what-is-in-the-draft",
+        messages=("Mejor dejame 5 focos nomás",),  # there are two kinds, but only one in the draft
+        now=MONDAY,
+        draft={"ILU-001": 5},
+        says=(r"45\.000",),
+        prepare=lucia_has_white_bulbs,
+    ),
+    Case(
+        name="asks-when-it-arrives",
+        messages=("¿Cuándo me llega?",),
+        now=MONDAY,
+        draft={"LIM-002": 8},
+        says=(r"\b10/11\b",),
+        prepare=lucia_has_two_boxes,
+    ),
+    Case(
+        name="asks-for-the-other-kinds",
+        messages=("¿Qué focos tenés?",),  # here the draft must not hide the other one
+        now=MONDAY,
+        draft={"ILU-001": 10},
+        says=(r"blanca", r"c[aá]lida"),
+        prepare=lucia_has_white_bulbs,
     ),
 ]

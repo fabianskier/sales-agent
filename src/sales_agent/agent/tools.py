@@ -305,10 +305,15 @@ def _lines(lines: Sequence[DraftLine | OrderLine]) -> list[dict[str, object]]:
     ]
 
 
-def _draft_result(draft: Draft) -> ToolResult:
+def draft_json(draft: Draft) -> str:
+    """Write the draft for Claude, with the same fields in the tools and in the instructions."""
     result = {
         "lines": _lines(draft.lines),
         "total_gs": draft.total,
         "delivery_date": None if draft.delivery_date is None else _day(draft.delivery_date),
     }
-    return ToolResult(json.dumps(result, ensure_ascii=False))
+    return json.dumps(result, ensure_ascii=False)
+
+
+def _draft_result(draft: Draft) -> ToolResult:
+    return ToolResult(draft_json(draft))

@@ -91,7 +91,7 @@ def test_claude_is_told_about_the_confirmation(conn: Connection, lucia: User, mo
 
     note, question = claude.requests[0]["messages"]
     assert "Pedido N.º" in note["content"]
-    assert question["content"] == "¿Cuándo llega?"
+    assert question["content"][-1]["text"] == "¿Cuándo llega?"
 
 
 def test_writing_that_you_confirm_does_not_create_an_order(

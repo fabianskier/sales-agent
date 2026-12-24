@@ -9,8 +9,9 @@ from anthropic.types import MessageParam, ToolResultBlockParam
 from psycopg import Connection
 
 from sales_agent.agent.costs import call_cost
-from sales_agent.agent.prompt import instructions
+from sales_agent.agent.prompt import instructions, with_draft
 from sales_agent.agent.tools import TOOLS, ToolResult, run_tool
+from sales_agent.business.drafts import get_draft
 from sales_agent.business.users import User
 
 # Together these limit what one customer message can cost.
@@ -42,7 +43,7 @@ def answer(
 
     user is who logged in, and the tools act for them. on_tool is called after each tool runs, to show the steps.
     """
-    start: list[MessageParam] = [*history, {"role": "user", "content": text}]
+    start: list[MessageParam] = [*history, with_draft(text, get_draft(conn, user))]
     messages = list(start)
     cost = Decimal(0)
     stop = "too_many_calls"
