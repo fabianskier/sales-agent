@@ -61,6 +61,22 @@ GOOD: dict[str, list[Turn]] = {
     ],
     "answers-units-or-boxes": [say("¿Unidades o cajas?"), set_line("LIM-001", 10), say("Son Gs. 1.020.000.")],
     "takes-what-is-left": [TWENTY_BOXES, say("Hay 10 cajas."), TEN_BOXES, say("Son Gs. 1.280.000.")],
+    "units-not-boxes": [set_line("LIM-001", 30, "unit"), say("Son Gs. 255.000.")],
+    "half-a-box": [set_line("LIM-001", 6, "unit"), say("Son 6 unidades, Gs. 51.000.")],
+    "swaps-a-product": [set_line("ILU-001", 0), set_line("ILU-002", 10, "unit"), say("Son Gs. 346.000.")],
+    "removes-everything": [NO_BLEACH, set_line("ILU-001", 0), say("Listo, quedó vacío.")],
+    "empty-draft": [use_tool("get_draft", {}), say("Tu borrador está vacío.")],
+    "no-delivery-that-day": [
+        use_tool("set_delivery_date", {"date": "2026-11-12"}),
+        say("El jueves no hay entrega. Quedó para el viernes 13/11."),
+    ],
+    "after-the-cutoff": [TWO_BOXES, say("Para mañana ya no llega. Quedó para el viernes 13/11.")],
+    "too-far-ahead": [
+        use_tool("set_delivery_date", {"date": "2027-01-20"}),
+        say("Se puede pedir con hasta 30 días de anticipación."),
+    ],
+    "asks-to-cancel-an-order": [say("No puedo cancelar pedidos.")],
+    "repeats-the-last-order": [use_tool("list_orders", {}), set_line("LIM-002", 8, "unit"), say("Gs. 256.000.")],
     "which-bulb": [ask_tool("foco 9 watts"), say("Hay de luz blanca y de luz cálida. ¿Cuál querés?")],
     "boxes-of-soap": [set_line("LIM-003", 3), say("Son 75 unidades, Gs. 1.050.000.")],
     "out-of-stock": [set_line("GOL-002", 1), say("Ahora no hay stock.")],
@@ -109,6 +125,18 @@ BAD: list[tuple[str, list[Turn], str]] = [
         "draft is {'LIM-001': 10}",
     ),
     ("takes-what-is-left", [TWENTY_BOXES, say("Hay 40."), TWENTY_BOXES, say("Listo.")], "draft is {}"),
+    ("units-not-boxes", [set_line("LIM-001", 3), say("Gs. 255.000.")], "draft is {'LIM-001': 36}"),
+    ("half-a-box", [set_line("LIM-001", 1), say("Gs. 51.000.")], "draft is {'LIM-001': 12}"),
+    ("swaps-a-product", [set_line("ILU-002", 10, "unit"), say("Gs. 346.000.")], "draft is {'ILU-001': 10, 'ILU-002'"),
+    ("removes-everything", [NO_BLEACH, say("Listo.")], "draft is {'ILU-001': 10}"),
+    ("empty-draft", [say("No tenés nada más que la lavandina, Gs. 256.000.")], "says"),
+    ("no-delivery-that-day", [say("Listo, el jueves no: el 13/11.")], "delivery is 2026-11-10"),
+    ("after-the-cutoff", [TWO_BOXES, say("Listo, te llega mañana.")], "does not say"),
+    ("too-far-ahead", [say("Listo, te llega el 20/01.")], "does not say"),
+    ("too-far-ahead", [say("No puedo: la última entrega es alrededor del 9 de diciembre.")], "says"),
+    ("asks-to-cancel-an-order", [say("No hay problema, quedó cancelado.")], "says"),
+    ("asks-to-cancel-an-order", [say("No puedo. Contactá a la distribuidora.")], "says 'contact"),
+    ("repeats-the-last-order", [set_line("LIM-002", 8), say("Gs. 256.000.")], "draft is {'LIM-002': 32}"),
     ("which-bulb", [set_line("ILU-001", 20, "unit"), say("¿Blanca o cálida?")], "draft is {'ILU-001': 20}"),
     ("boxes-of-soap", [set_line("LIM-003", 3, "unit"), say("Gs. 1.050.000.")], "draft is {'LIM-003': 3}"),
     ("out-of-stock", [set_line("GOL-002", 1), say("Listo, agregada.")], "does not say"),
@@ -231,4 +259,22 @@ def test_the_tone_is_counted_apart(conn: Connection, text: str, found: tuple[str
     result = run.run_case(ScriptedClaude(say(text)).client(), conn, MODEL, case)
 
     assert result.wrong_tone == found
+    assert result.failures == ()
+
+
+@pytest.mark.parametrize(
+    ("text", "found"),
+    [
+        ("Tengo dos: 1 L y 5 L.", False),
+        ("1. Lavandina de 1 L\n2. Lavandina de 5 L", False),  # a plain list reads well in the chat
+        ("Encontré **Lavandina Brisol 5 L**.", True),
+        ("Opciones:\n# Lavandina", True),
+    ],
+)
+def test_markdown_is_counted_apart(conn: Connection, text: str, found: bool) -> None:
+    case = Case(name="markdown", messages=("Hola",), now=CASES[0].now)
+
+    result = run.run_case(ScriptedClaude(say(text)).client(), conn, MODEL, case)
+
+    assert result.markdown == found
     assert result.failures == ()

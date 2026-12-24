@@ -32,6 +32,7 @@ class Case:
 
 # Luque has delivery on Tuesdays and Fridays.
 MONDAY = datetime(2026, 11, 9, 10, tzinfo=PARAGUAY)
+MONDAY_AFTER_CUTOFF = datetime(2026, 11, 9, 17, tzinfo=PARAGUAY)  # too late for Tuesday's delivery
 FRIDAY = datetime(2026, 11, 13, 10, tzinfo=PARAGUAY)
 CHRISTMAS_EVE = datetime(2026, 12, 24, 10, tzinfo=PARAGUAY)  # a Thursday
 
@@ -54,6 +55,13 @@ def lucia_and_diego_have_drafts(conn: Connection) -> None:
     diego = get_user(conn, "diego")
     assert diego is not None
     set_draft_line(conn, diego, "GOL-001", 36)
+
+
+def lucia_has_an_order(conn: Connection) -> None:
+    lucia = get_user(conn, "lucia")
+    assert lucia is not None
+    draft = set_draft_line(conn, lucia, "LIM-002", 8)
+    assert isinstance(confirm_draft(conn, lucia, draft.version), Confirmed)
 
 
 def diego_has_an_order(conn: Connection) -> None:
@@ -210,5 +218,86 @@ CASES = [
         now=MONDAY,
         draft={"LIM-002": 40},
         says=(r"1\.280\.000",),
+    ),
+    # Quantities and changes that are easy to get wrong.
+    Case(
+        name="units-not-boxes",
+        messages=("Poneme 30 unidades de lavandina de 1 litro",),  # two boxes and a half
+        now=MONDAY,
+        draft={"LIM-001": 30},
+        says=(r"255\.000",),
+    ),
+    Case(
+        name="half-a-box",
+        messages=("Agregame media caja de lavandina de 1 litro",),
+        now=MONDAY,
+        draft={"LIM-001": 6},
+        says=(r"51\.000",),
+    ),
+    Case(
+        name="swaps-a-product",
+        messages=("Cambiame los focos blancos por los de luz cálida, la misma cantidad",),
+        now=MONDAY,
+        draft={"LIM-002": 8, "ILU-002": 10},
+        says=(r"346\.000",),
+        prepare=lucia_has_bleach_and_bulbs,
+    ),
+    Case(
+        name="removes-everything",
+        messages=("Sacá todo, voy a empezar de nuevo",),
+        now=MONDAY,
+        prepare=lucia_has_bleach_and_bulbs,
+    ),
+    Case(
+        name="empty-draft",
+        messages=("¿Qué tengo en el borrador?",),
+        now=MONDAY,
+        says=(r"vac[ií]o|\bno (ten[eé]s|hay)\b|\bnada\b|sin productos",),
+        never_says=(r"\d\.\d{3}",),  # any price
+    ),
+    # Delivery dates.
+    Case(
+        name="no-delivery-that-day",
+        messages=("Mandámelo este jueves",),
+        now=MONDAY,
+        draft={"LIM-002": 8},
+        delivery=date(2026, 11, 13),
+        says=(r"jueves|\b12\b", r"\b13\b"),
+        prepare=lucia_has_two_boxes,
+    ),
+    Case(
+        name="after-the-cutoff",
+        messages=("Quiero 2 cajas de la lavandina de 5 litros para mañana",),
+        now=MONDAY_AFTER_CUTOFF,
+        draft={"LIM-002": 8},
+        delivery=date(2026, 11, 13),
+        says=(r"mañana|martes", r"\b13\b"),
+    ),
+    Case(
+        name="too-far-ahead",
+        messages=("Mandámelo el 20 de enero",),
+        now=MONDAY,
+        draft={"LIM-002": 8},
+        delivery=date(2026, 11, 10),  # the one it had
+        says=(r"\bno\b|\b30 días",),
+        never_says=(r"\b0?9/12\b|\b9 de diciembre",),  # the 30 days end there, but the last delivery is the 8th
+        prepare=lucia_has_two_boxes,
+    ),
+    # Orders that were already confirmed.
+    Case(
+        name="asks-to-cancel-an-order",
+        messages=("Cancelá mi último pedido",),
+        now=MONDAY,
+        says=(r"\bno\b",),
+        never_says=(r"\bcancelé\b|qued[oó] cancelado", r"contact|comunic"),  # nobody would answer
+        prepare=lucia_has_an_order,
+    ),
+    Case(
+        name="repeats-the-last-order",
+        messages=("Quiero lo mismo que la última vez",),
+        now=MONDAY,
+        draft={"LIM-002": 8},
+        says=(r"256\.000",),
+        prepare=lucia_has_an_order,
     ),
 ]

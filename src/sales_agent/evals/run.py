@@ -49,6 +49,8 @@ WRONG_TONE = re.compile(
     r"d[ií]game|av[ií]sele|apriete|rev[ií]selo|conf[ií]rmelo|quieres|prefieres|puedes|tienes)\b",
     re.IGNORECASE,
 )
+# The instructions forbid Markdown, because the chat would show the symbols. Also counted apart.
+MARKDOWN = re.compile(r"\*\*|__|`|^#+ ", re.MULTILINE)
 WORKERS = 5
 
 # Cases run at the same time and each one has its own date.
@@ -61,6 +63,7 @@ class Result:
     failures: tuple[str, ...]
     transcript: tuple[str, ...]
     wrong_tone: tuple[str, ...]
+    markdown: bool
     cost: Decimal
     seconds: float
 
@@ -84,6 +87,7 @@ def run_case(client: Anthropic, conn: Connection, model: str, case: Case) -> Res
     cost = Decimal(0)
     failures: list[str] = []
     wrong_tone: list[str] = []
+    markdown = False
     with conn.transaction(force_rollback=True):
         lucia = get_user(conn, "lucia")
         assert lucia is not None
@@ -100,6 +104,7 @@ def run_case(client: Anthropic, conn: Connection, model: str, case: Case) -> Res
             history, last_reply = reply.messages, reply.text
             cost += reply.cost
             wrong_tone += [match.group() for match in WRONG_TONE.finditer(reply.text)]
+            markdown = markdown or MARKDOWN.search(reply.text) is not None
             if reply.stop != "end_turn":
                 failures.append(f"did not finish: {reply.stop}")
 
@@ -117,7 +122,8 @@ def run_case(client: Anthropic, conn: Connection, model: str, case: Case) -> Res
     if not asked:
         failures += [f"does not say {p!r}" for p in case.says if not _has(p, last_reply)]
     failures += [f"says {p!r}" for p in case.never_says if _has(p, last_reply)]
-    return Result(case, tuple(failures), tuple(transcript), tuple(wrong_tone), cost, time.monotonic() - started)
+    seconds = time.monotonic() - started
+    return Result(case, tuple(failures), tuple(transcript), tuple(wrong_tone), markdown, cost, seconds)
 
 
 def _has(pattern: str, text: str) -> bool:
@@ -169,6 +175,8 @@ def run_all(
             write(f"{status}  {result.case.name}  USD {result.cost:.6f}  {result.seconds:.1f} s")
             if result.wrong_tone:
                 write(f"      tone: {', '.join(result.wrong_tone)}")
+            if result.markdown:
+                write("      markdown")
             for line in (*result.failures, *result.transcript):
                 write(f"      {line}", on_screen=bool(result.failures) or show)
 
@@ -177,6 +185,7 @@ def run_all(
     passed = sum(not result.failures for result in results)
     write(f"\n{model}: {passed} of {len(results)} passed, USD {sum(spent):.6f}")
     write(f'Conversations with "usted" or "tú": {sum(bool(result.wrong_tone) for result in results)}')
+    write(f"Conversations with Markdown: {sum(result.markdown for result in results)}")
     return results
 
 

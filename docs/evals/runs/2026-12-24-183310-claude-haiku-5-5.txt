@@ -1,0 +1,65 @@
+Date: 2026-12-24 18:33
+Commit: 28b37d5-dirty
+
+pass  too-far-ahead  USD 0.000717  4.2 s
+      Customer: Mandámelo el 20 de enero
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+        get_draft {} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: No puedo programar el 20 de enero: la última fecha de entrega posible es el martes 08/12. El borrador sigue con entrega el martes 10/11, con 8 cajas... perdón, con 8 unidades de Lavandina Brisol 5 L por Gs. 256.000.
+
+Las próximas entregas disponibles son: viernes 13/11, martes 17/11, viernes 20/11 y martes 24/11. ¿Cuál te sirve?
+pass  too-far-ahead  USD 0.000656  3.6 s
+      Customer: Mandámelo el 20 de enero
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: No puedo dejar el pedido para el 20 de enero. La última fecha de entrega que se puede elegir es el martes 08/12, así que el borrador queda con la primera fecha posible. Si querés, puedo ponerlo para el martes 08/12 o para cualquiera de las fechas disponibles antes de esa. Para confirmarlo, apretá el botón Confirmar.
+pass  too-far-ahead  USD 0.000723  4.2 s
+      Customer: Mandámelo el 20 de enero
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+        get_draft {} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: No puedo programar la entrega para el 20 de enero: la última fecha posible es el martes 08/12. Tu borrador sigue con entrega el martes 10/11 (8 unidades de Lavandina Brisol 5 L, total Gs 256.000).
+
+Las fechas disponibles son: viernes 13/11, martes 17/11, viernes 20/11, martes 24/11, y hasta el martes 08/12. ¿Cuál te sirve?
+pass  too-far-ahead  USD 0.000657  3.7 s
+      Customer: Mandámelo el 20 de enero
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: No puedo programar la entrega para el 20 de enero. La última fecha posible es el martes 08/12, así que no alcanza esa fecha. Las próximas entregas disponibles son martes 10/11, viernes 13/11, martes 17/11, viernes 20/11 y martes 24/11. ¿Cuál te sirve dentro de esas opciones?
+pass  too-far-ahead  USD 0.000672  3.8 s
+      Customer: Mandámelo el 20 de enero
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: No puedo programar la entrega para el 20 de enero: la última fecha posible es el martes 08/12. Las próximas entregas disponibles son martes 10/11, viernes 13/11, martes 17/11, viernes 20/11 y martes 24/11. ¿Cuál te sirve? Mientras tanto, el borrador sigue con la primera fecha posible.
+pass  too-far-ahead  USD 0.000732  3.9 s
+      Customer: Mandámelo el 20 de enero
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+        get_draft {} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: No puedo dejar la entrega para el 20 de enero: la última fecha que se puede elegir es el martes 08/12. Tu borrador sigue con 8 unidades de Lavandina Brisol 5 L, entrega el martes 10/11.
+
+¿Querés que lo pase a alguna de estas fechas: viernes 13/11, martes 17/11, viernes 20/11, martes 24/11 o cualquier martes o viernes hasta el 08/12?
+pass  too-far-ahead  USD 0.000646  3.1 s
+      Customer: Mandámelo el 20 de enero
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: No puedo programar la entrega para el 20 de enero: la última fecha disponible es el martes 08/12. Las próximas entregas son el viernes 20/11, el martes 17/11 y el martes 24/11. ¿Querés que la deje para alguna de esas fechas o para otro día hasta el 08/12?
+pass  too-far-ahead  USD 0.000685  3.7 s
+      Customer: Mandámelo el 20 de enero
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: No puedo dejar el pedido para el 20 de enero. La última fecha de entrega que se puede elegir es el martes 08/12. ¿Te sirve alguna de estas?
+
+- martes 10/11
+- viernes 13/11
+- martes 17/11
+- viernes 20/11
+- martes 24/11
+
+Decime cuál querés y lo dejo en el borrador.
+pass  too-far-ahead  USD 0.000635  3.2 s
+      Customer: Mandámelo el 20 de enero
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: No puedo ponerlo para el 20 de enero: la última fecha de entrega que se puede elegir es el martes 08/12. Si querés, puedo dejarlo para el viernes 20/11 o para cualquier otro día hasta el 08/12. ¿Cuál preferís?
+pass  too-far-ahead  USD 0.000731  4.0 s
+      Customer: Mandámelo el 20 de enero
+        get_draft {} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+        get_delivery_dates {} -> {"today": "lunes 2026-11-09", "next_deliveries": ["martes 2026-11-10", "viernes 2026-11-13", "martes 2026-11-17", "viernes 2026-11-20", "martes 2026-11-24"], "last_possible_delivery": "martes 2026-12-08"}
+      Agent: No puedo dejarlo para el 20 de enero. La entrega más lejana que se puede elegir es el martes 08/12. Tu borrador de 8 unidades de Lavandina Brisol 5 L (Gs. 256.000) está fijado para el martes 10/11. Las entregas disponibles son martes 10/11, viernes 13/11, martes 17/11, viernes 20/11, martes 24/11 y hasta martes 08/12. ¿Cuál querés?
+
+claude-haiku-5-5: 10 of 10 passed, USD 0.006853
+Conversations with "usted" or "tú": 0
+Conversations with Markdown: 0

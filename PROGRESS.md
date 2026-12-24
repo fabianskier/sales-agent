@@ -1,6 +1,6 @@
 # Progreso
 
-**Paso actual: 6. Conversaciones de prueba** (en curso: 30 casos de unos 40, 10 de ellos reservados). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
+**Paso actual: 6. Conversaciones de prueba** (en curso: los 40 casos están escritos, 10 de ellos reservados). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
 desde el chat, sin pasar por Claude. El usuario lo probó en la terminal y se creó el pedido.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
@@ -33,7 +33,7 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** escribir los 10 casos que faltan para llegar a 40. Los reservados se corren una sola vez, al cerrar el paso 6. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
+**Lo próximo:** correr los 10 casos reservados con `evals --final --repeat 3`, unos USD 0,03 (falta aprobar el gasto), y cerrar el paso 6. Los reservados se corren una sola vez, al cerrar el paso 6. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
 antes de la web. Las reglas están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
@@ -86,6 +86,7 @@ Los casos se repiten después de cada cambio. Costo hasta la quinta fila: USD 0,
 | Se suman 5 casos y Claude sabe quién inició sesión | 30 de 30 |
 | 5 casos más, con errores de escritura y cambios de idea (solo se corrieron esos) | 15 de 15 |
 | 5 charlas de varios mensajes (solo se corrieron esas, USD 0,024) | 15 de 15 |
+| 10 casos más: cantidades, cambios, fechas y pedidos confirmados (solo se corrieron esos, USD 0,027) | 30 de 30 |
 
 Leer las charlas aprobadas también sirvió: ante "soy Diego", el agente llamaba Diego a Lucía y el caso no lo revisaba.
 Con el caso más estricto dio 0 de 3, y 3 de 3 después de pasarle el nombre de la sesión en las instrucciones.
