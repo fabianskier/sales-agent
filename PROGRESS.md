@@ -1,7 +1,7 @@
 # Progreso
 
-**Paso actual: 6. Conversaciones de prueba** (en curso: 43 casos escritos y corridos, incluidos los 10 reservados). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
-desde el chat, sin pasar por Claude. El usuario lo probó en la terminal y se creó el pedido.
+**Paso actual: 7. Seguridad** (sin empezar). El paso 6 se cerró el 2026-12-24 con Haiku 5.5: 33 de 33 en los casos de ajuste
+y 26 de 30 en los reservados, medidos antes del último arreglo.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
@@ -33,7 +33,8 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** confirmar si el modelo es Haiku y cerrar el paso 6. Los reservados ya no sirven como medida. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
+**Lo próximo:** definir con el usuario qué ataques probar en el paso 7: datos ajenos, instrucciones escondidas en un mensaje
+y pedidos para saltarse las reglas. El login va aparte,
 antes de la web. Las reglas están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
@@ -52,7 +53,7 @@ licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea
 - [x] 5. Pedido con confirmación: el modelo propone, el código verifica, la persona confirma
 
 ### Etapa 2: que sea robusto
-- [ ] 6. Conversaciones de prueba que se repiten en cada cambio
+- [x] 6. Conversaciones de prueba que se repiten en cada cambio
 - [ ] 7. Seguridad: datos ajenos y ataques para engañar al agente
 - [ ] 8. Registro de errores, tiempos y costos, con límite de gasto diario
 
@@ -154,3 +155,5 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-24: el código le pasa a Claude el borrador actual junto a cada mensaje, porque no siempre lo consultaba. No va en
   las instrucciones: la API rechaza una charla si cambian después de que Claude razonó. El Claude simulado ahora controla
   lo mismo.
+- 2026-12-24: el modelo es Haiku 5.5. Pasa los casos de ajuste y en la primera llamada costó unas 30 veces menos que Sonnet.
+  Los casos no se corrieron con Sonnet. Queda abierto que a veces usa "usted" o Markdown.
