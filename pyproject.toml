@@ -10,6 +10,7 @@ dependencies = [
 ]
 
 [project.scripts]
+chat = "sales_agent.agent.chat:main"
 first-call = "sales_agent.agent.first_call:main"
 setup-db = "sales_agent.setup_db:main"
 
@@ -20,11 +21,13 @@ build-backend = "uv_build"
 [tool.pytest]
 minversion = "9.0"
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = ["--import-mode=importlib"]
 strict = true
 
 [tool.ruff]
 line-length = 120
+src = ["src", "tests"]
 
 [tool.ruff.lint]
 extend-select = ["I", "B", "UP"]
@@ -36,6 +39,7 @@ files = ["src", "tests"]
 # Used by the Zed editor. mypy is still the strict check.
 [tool.basedpyright]
 typeCheckingMode = "standard"
+extraPaths = ["tests"]
 
 [dependency-groups]
 dev = [

@@ -1,6 +1,7 @@
 # Progreso
 
-**Paso actual: 4. Herramientas y bucle** (sin empezar). El paso 3 se cerró el 2026-12-24 con llamadas reales a tres modelos.
+**Paso actual: 4. Herramientas y bucle** (en curso). El agente ya busca productos en la base y responde con precios reales;
+probado con Haiku el 2026-12-24 (2 llamadas, USD 0,0003). Faltan las demás herramientas.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
@@ -11,17 +12,19 @@
 
 En `src/sales_agent/agent/`, todo lo que habla con Claude:
 - `costs.py` y `first_call.py`: costo de una llamada y comando que muestra el máximo estimado antes de enviar.
+- `tools.py`, `loop.py` y `prompt.py`: herramienta `search_products`, bucle con tope de 5 llamadas e instrucciones.
+- `chat.py`: charla en la terminal que muestra cada herramienta y el costo, con tope de USD 0,05.
 
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
 **Para revisar todo:** `uv run pytest`, `uv run mypy`, `uv run ruff check .` y `uv run ruff format --check .`
 
-**Para llamar a Claude (se cobra):** la clave va en `.env`, copia de `.env.example`. Después,
-`uv run --env-file .env first-call --model claude-haiku-5-5`.
+**Para hablar con el agente (se cobra):** la clave va en `.env`, copia de `.env.example`. Después,
+`uv run --env-file .env chat`.
 
-**Lo próximo:** `prompt.py`, `tools.py` y `loop.py` en `src/sales_agent/agent/`. Las instrucciones tienen que decir qué
-puede ofrecer el agente y qué hacer si falta un dato. El login va aparte, antes de la web. Las reglas están en
-`docs/product.md`.
+**Lo próximo:** las herramientas para armar el borrador, ver fechas de entrega y ver pedidos. Confirmar nunca es una
+herramienta. Después, probar el mismo bucle con el Ollama de la otra MacBook, como experimento corto. El login va aparte,
+antes de la web. Las reglas están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
 licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea que dice que faltan y su diagrama.

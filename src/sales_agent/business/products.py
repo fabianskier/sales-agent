@@ -42,3 +42,20 @@ def get_product(conn: Connection, code: str) -> Product | None:
             (code,),
         )
         return cur.fetchone()
+
+
+def search_products(conn: Connection, text: str, limit: int) -> list[Product]:
+    """Return the products whose name has every word in text, ignoring case, accents and plurals."""
+    with conn.cursor(row_factory=class_row(Product)) as cur:
+        cur.execute(
+            """
+            SELECT code, name, category, unit_price, units_per_box, stock_units
+            FROM products
+            WHERE to_tsvector('spanish', translate(lower(name), 'áéíóúüñ', 'aeiouun'))
+                @@ plainto_tsquery('spanish', translate(lower(%s), 'áéíóúüñ', 'aeiouun'))
+            ORDER BY code
+            LIMIT %s
+            """,
+            (text, limit),
+        )
+        return cur.fetchall()

@@ -4,7 +4,8 @@ import pytest
 from psycopg import Connection
 from psycopg.errors import CheckViolation, UniqueViolation
 
-from sales_agent.business.products import Product, add_product, get_product
+from sales_agent.business.products import Product, add_product, get_product, search_products
+from sales_agent.seed import seed_products
 
 BLEACH = Product(
     code="LIM-001",
@@ -46,3 +47,32 @@ def test_code_is_unique(conn: Connection) -> None:
 def test_database_rejects_invalid_products(conn: Connection, invalid: Product) -> None:
     with pytest.raises(CheckViolation):
         add_product(conn, invalid)
+
+
+@pytest.mark.parametrize(
+    ("text", "codes"),
+    [
+        ("lavandina", ["LIM-001", "LIM-002"]),
+        ("LAVANDINAS", ["LIM-001", "LIM-002"]),
+        ("lavandina 5", ["LIM-002"]),
+        ("jabon", ["LIM-003"]),
+        ("jabón", ["LIM-003"]),
+        ("focos led cálidos", ["ILU-002"]),
+        ("caramelos de menta", ["GOL-002"]),
+        ("balde albanil", ["ALB-001"]),
+        ("lavandina menta", []),
+        ("de la", []),
+        ("%", []),
+        ("' OR 1=1 --", []),
+    ],
+)
+def test_search_ignores_case_accents_and_plurals(conn: Connection, text: str, codes: list[str]) -> None:
+    seed_products(conn)
+
+    assert [product.code for product in search_products(conn, text, limit=10)] == codes
+
+
+def test_search_returns_at_most_the_limit(conn: Connection) -> None:
+    seed_products(conn)
+
+    assert [product.code for product in search_products(conn, "brisol", limit=2)] == ["LIM-001", "LIM-002"]

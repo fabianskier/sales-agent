@@ -1,0 +1,93 @@
+"""The agent loop: call Claude, run the tools it asks for, send back the results, and repeat until it answers."""
+
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from decimal import Decimal
+
+from anthropic import Anthropic
+from anthropic.types import MessageParam, ToolResultBlockParam
+from psycopg import Connection
+
+from sales_agent.agent.costs import call_cost
+from sales_agent.agent.prompt import SYSTEM
+from sales_agent.agent.tools import TOOLS, ToolResult, run_tool
+
+# Together these limit what one customer message can cost.
+MAX_CALLS = 5
+MAX_OUTPUT_TOKENS = 2_000
+
+FALLBACK = "Perdón, no pude terminar de responder. Probá de nuevo con otras palabras."
+
+
+@dataclass(frozen=True)
+class Reply:
+    text: str
+    messages: list[MessageParam]  # the whole conversation, to send again with the next customer message
+    stop: str  # "end_turn" if Claude finished; otherwise why it did not
+    calls: int
+    cost: Decimal
+
+
+def answer(
+    client: Anthropic,
+    conn: Connection,
+    model: str,
+    history: Sequence[MessageParam],
+    text: str,
+    on_tool: Callable[[str, Mapping[str, object], ToolResult], None] | None = None,
+) -> Reply:
+    """Answer one customer message. Each call to Claude is billed, and there are at most MAX_CALLS.
+
+    on_tool is called after each tool runs, to show the steps.
+    """
+    start: list[MessageParam] = [*history, {"role": "user", "content": text}]
+    messages = list(start)
+    cost = Decimal(0)
+    stop = "too_many_calls"
+    calls = 0
+
+    while calls < MAX_CALLS:
+        response = client.messages.create(
+            model=model,
+            max_tokens=MAX_OUTPUT_TOKENS,
+            system=SYSTEM,
+            tools=TOOLS,
+            messages=messages,
+            output_config={"effort": "low"},
+        )
+        calls += 1
+        cost += call_cost(model, response.usage.input_tokens, response.usage.output_tokens)
+        # The whole response goes back, not only its text: Claude needs its own tool requests and reasoning.
+        messages.append({"role": "assistant", "content": response.content})
+
+        if response.stop_reason == "end_turn":
+            visible = "".join(block.text for block in response.content if block.type == "text").strip()
+            if visible:
+                return Reply(visible, messages, "end_turn", calls, cost)
+            stop = "empty_answer"
+            break
+        if response.stop_reason != "tool_use":
+            stop = response.stop_reason or "unknown"
+            break
+        if calls == MAX_CALLS:
+            break  # nobody would read the results
+
+        # Every request needs its result, and they all go together in one message.
+        results: list[ToolResultBlockParam] = []
+        for block in response.content:
+            if block.type == "tool_use":
+                result = run_tool(conn, block.name, block.input)
+                if on_tool is not None:
+                    on_tool(block.name, block.input, result)
+                results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": result.content,
+                        "is_error": result.is_error,
+                    }
+                )
+        messages.append({"role": "user", "content": results})
+
+    # Drop the unfinished work, so that the next customer message starts from a valid conversation.
+    return Reply(FALLBACK, [*start, {"role": "assistant", "content": FALLBACK}], stop, calls, cost)
