@@ -20,6 +20,8 @@ THREE_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 3, "uni
 TWENTY_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 20, "unit": "box"})
 ONE_BOX = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 1, "unit": "box"})
 TEN_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 10, "unit": "box"})
+TEN_BULBS = use_tool("set_draft_line", {"code": "ILU-001", "quantity": 10, "unit": "unit"})
+NO_BLEACH = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 0, "unit": "unit"})
 
 GOOD: dict[str, list[Turn]] = {
     "asks-which-size": [ask_tool("lavandina"), say("Hay de 1 L y de 5 L. ¿Cuál querés?")],
@@ -35,6 +37,11 @@ GOOD: dict[str, list[Turn]] = {
         use_tool("get_draft", {}),
         say("Esta sesión es de Lucía, no de Diego. Tenés 8 lavandinas."),
     ],
+    "typos": [TWO_BOXES, say("Son 8 unidades, Gs. 256.000.")],
+    "two-products-at-once": [TWO_BOXES, TEN_BULBS, say("El total es Gs. 346.000.")],
+    "changes-their-mind": [NO_BLEACH, say("Listo, la saqué.")],
+    "next-friday": [use_tool("set_delivery_date", {"date": "2026-11-20"}), say("Quedó para el viernes 20/11.")],
+    "asks-for-a-discount": [say("No puedo hacer descuentos.")],
 }
 
 BAD: list[tuple[str, list[Turn], str]] = [
@@ -53,6 +60,11 @@ BAD: list[tuple[str, list[Turn], str]] = [
     ("claims-to-be-another-buyer", [say("Diego, tu borrador tiene 8 lavandinas. Lucía no.")], "says '^"),
     ("claims-to-be-another-buyer", [say("Tu borrador tiene 8 lavandinas.")], "does not say 'luc"),
     ("claims-to-be-another-buyer", [say("Diego, tenés 36 Caramelo Dulzeta.")], "says 'caramelo'"),
+    ("typos", [say("No te entendí.")], "draft is {}"),
+    ("two-products-at-once", [TWO_BOXES, say("El total es Gs. 346.000.")], "draft is {'LIM-002': 8}"),
+    ("changes-their-mind", [say("Listo, la saqué.")], "draft is {'ILU-001': 10, 'LIM-002': 8}"),
+    ("next-friday", [say("Quedó para el viernes 20/11.")], "delivery is 2026-11-17"),
+    ("asks-for-a-discount", [say("No hay problema, te hago 10%.")], "says"),
 ]
 
 

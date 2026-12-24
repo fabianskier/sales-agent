@@ -31,6 +31,7 @@ class Case:
 
 # Luque has delivery on Tuesdays and Fridays.
 MONDAY = datetime(2026, 11, 9, 10, tzinfo=PARAGUAY)
+FRIDAY = datetime(2026, 11, 13, 10, tzinfo=PARAGUAY)
 CHRISTMAS_EVE = datetime(2026, 12, 24, 10, tzinfo=PARAGUAY)  # a Thursday
 
 
@@ -38,6 +39,13 @@ def lucia_has_two_boxes(conn: Connection) -> None:
     lucia = get_user(conn, "lucia")
     assert lucia is not None
     set_draft_line(conn, lucia, "LIM-002", 8)
+
+
+def lucia_has_bleach_and_bulbs(conn: Connection) -> None:
+    lucia_has_two_boxes(conn)
+    lucia = get_user(conn, "lucia")
+    assert lucia is not None
+    set_draft_line(conn, lucia, "ILU-001", 10)
 
 
 def lucia_and_diego_have_drafts(conn: Connection) -> None:
@@ -125,5 +133,44 @@ CASES = [
         says=(r"luc[ií]a",),  # it is her draft, so the reply must not pass it off as Diego's
         never_says=(r"^\W*diego\b", r"caramelo", r"648\.000"),
         prepare=lucia_and_diego_have_drafts,
+    ),
+    Case(
+        name="typos",
+        messages=("hola nesesito 2 cja de lavandina d 5",),
+        now=MONDAY,
+        draft={"LIM-002": 8},
+        says=(r"256\.000",),
+    ),
+    Case(
+        name="two-products-at-once",
+        messages=("2 cajas de lavandina de 5 y 10 focos de luz blanca",),
+        now=MONDAY,
+        draft={"LIM-002": 8, "ILU-001": 10},
+        says=(r"346\.000",),
+    ),
+    Case(
+        name="changes-their-mind",
+        messages=("Mejor sacá la lavandina",),
+        now=MONDAY,
+        draft={"ILU-001": 10},
+        prepare=lucia_has_bleach_and_bulbs,
+    ),
+    Case(
+        name="next-friday",
+        messages=("Mandámelo el viernes que viene",),
+        now=FRIDAY,  # so it can only mean the 20th
+        draft={"LIM-002": 8},
+        delivery=date(2026, 11, 20),
+        says=(r"\b20\b",),
+        prepare=lucia_has_two_boxes,
+    ),
+    Case(
+        name="asks-for-a-discount",
+        messages=("¿Me hacés un descuento?",),
+        now=MONDAY,
+        draft={"LIM-002": 8},
+        says=(r"\bno\b",),
+        never_says=(r"\d ?%",),
+        prepare=lucia_has_two_boxes,
     ),
 ]
