@@ -1,6 +1,7 @@
 # Progreso
 
-**Paso actual: 3. Primera llamada a Claude** (sin empezar). El paso 2 está terminado.
+**Paso actual: 3. Primera llamada a Claude** (en curso). El código está listo y probado con una API simulada; falta la
+clave para hacer la llamada real.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
@@ -9,13 +10,17 @@
 - `orders.py`: `confirm_draft` crea el pedido una sola vez; `list_orders` y `get_order` respetan los roles.
 - `deliveries.py`: fechas por zona, corte de las 16:00 y feriados.
 
+En `src/sales_agent/agent/`, todo lo que habla con Claude:
+- `costs.py` y `first_call.py`: costo de una llamada y comando que muestra el máximo estimado antes de enviar.
+
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
 **Para revisar todo:** `uv run pytest`, `uv run mypy`, `uv run ruff check .` y `uv run ruff format --check .`
 
-**Lo próximo:** preparar la primera llamada a Claude y mostrar el costo estimado antes de gastar. El usuario tiene que
-crear la cuenta de desarrollador de Anthropic y guardar la clave en `.env`. El login va aparte, antes de la web. Las
-reglas están en `docs/product.md`.
+**Lo próximo:** el usuario crea la cuenta de desarrollador, carga crédito y guarda la clave en `.env` (copia de
+`.env.example`). Después se manda el mismo mensaje a Opus, Sonnet y Haiku con
+`uv run --env-file .env first-call --model <modelo>` y se elige el modelo. El login va aparte, antes de la web. Las reglas
+están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
 licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea que dice que faltan y su diagrama.

@@ -4,11 +4,13 @@ version = "0.1.0"
 description = "A sales agent for a fictional Paraguayan distributor"
 requires-python = ">=3.15"
 dependencies = [
+    "anthropic>=2.25.0",
     "psycopg[binary]>=3.3.11",
     "tzdata>=2026.6",
 ]
 
 [project.scripts]
+first-call = "sales_agent.agent.first_call:main"
 setup-db = "sales_agent.setup_db:main"
 
 [build-system]
