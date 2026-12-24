@@ -3,7 +3,6 @@ from datetime import datetime
 from typing import Literal
 
 from psycopg import Connection
-from psycopg.rows import class_row
 
 from sales_agent.drafts import Draft, get_draft
 from sales_agent.pricing import line_total
@@ -30,6 +29,8 @@ class OrderLine:
 class Order:
     id: int
     created_at: datetime
+    shop: str
+    buyer: str
     lines: tuple[OrderLine, ...]
 
     @property
@@ -58,6 +59,64 @@ class NotConfirmed:
     shortages: tuple[Shortage, ...] = ()
 
 
+# The only place that decides who sees which orders. Every query that reads orders must use it.
+VISIBLE_TO_USER = """
+    (
+        %(role)s = 'admin'
+        OR (%(role)s = 'owner' AND orders.shop_id = %(shop_id)s)
+        OR (%(role)s = 'buyer' AND orders.user_id = %(user_id)s)
+    )
+"""
+
+
+def list_orders(conn: Connection, user: User, limit: int = 20) -> list[Order]:
+    """Return the latest orders the user is allowed to see, newest first."""
+    return _find_orders(conn, user, order_id=None, limit=limit)
+
+
+def get_order(conn: Connection, user: User, order_id: int) -> Order | None:
+    """Return an order, or None if it does not exist or the user is not allowed to see it.
+
+    Both cases look the same, so nobody can find out which orders other shops have.
+    """
+    found = _find_orders(conn, user, order_id=order_id, limit=1)
+    return found[0] if found else None
+
+
+def _find_orders(conn: Connection, user: User, *, order_id: int | None, limit: int) -> list[Order]:
+    rows = conn.execute(
+        f"""
+        SELECT orders.id, orders.created_at, shops.name, users.name
+        FROM orders
+        JOIN shops ON shops.id = orders.shop_id
+        JOIN users ON users.id = orders.user_id
+        WHERE {VISIBLE_TO_USER}
+          AND (%(order_id)s::bigint IS NULL OR orders.id = %(order_id)s)
+        ORDER BY orders.id DESC
+        LIMIT %(limit)s
+        """,
+        {"role": user.role, "shop_id": user.shop_id, "user_id": user.id, "order_id": order_id, "limit": limit},
+    ).fetchall()
+
+    lines: dict[int, list[OrderLine]] = {row[0]: [] for row in rows}
+    for found_id, code, name, units, unit_price in conn.execute(
+        """
+        SELECT order_lines.order_id, products.code, order_lines.product_name, order_lines.units, order_lines.unit_price
+        FROM order_lines
+        JOIN products ON products.id = order_lines.product_id
+        WHERE order_lines.order_id = ANY(%s)
+        ORDER BY products.code
+        """,
+        (list(lines),),
+    ):
+        lines[found_id].append(OrderLine(code, name, units, unit_price))
+
+    return [
+        Order(id=found_id, created_at=created_at, shop=shop, buyer=buyer, lines=tuple(lines[found_id]))
+        for found_id, created_at, shop, buyer in rows
+    ]
+
+
 def confirm_draft(conn: Connection, user: User, version: int) -> Confirmed | NotConfirmed:
     """Turn the draft version the customer saw into an order, once.
 
@@ -77,7 +136,7 @@ def confirm_draft(conn: Connection, user: User, version: int) -> Confirmed | Not
     # 2. If this version is already an order, return that order.
     row = conn.execute("SELECT id FROM orders WHERE user_id = %s AND draft_version = %s", (user.id, version)).fetchone()
     if row is not None:
-        return Confirmed(_read_order(conn, row[0]))
+        return Confirmed(_own_order(conn, user, row[0]))
 
     # 3. The draft must be the one on the customer's screen.
     draft = get_draft(conn, user)
@@ -120,7 +179,7 @@ def confirm_draft(conn: Connection, user: User, version: int) -> Confirmed | Not
     order_id = _save_order(conn, user, version)
     conn.execute("DELETE FROM draft_lines WHERE user_id = %s", (user.id,))
     _next_version(conn, user)
-    return Confirmed(_read_order(conn, order_id))
+    return Confirmed(_own_order(conn, user, order_id))
 
 
 def _use_current_prices(conn: Connection, user: User) -> None:
@@ -160,19 +219,7 @@ def _save_order(conn: Connection, user: User, version: int) -> int:
     return order_id
 
 
-def _read_order(conn: Connection, order_id: int) -> Order:
-    """Read an order without checking who asks. Only for orders already known to belong to the user."""
-    row = conn.execute("SELECT created_at FROM orders WHERE id = %s", (order_id,)).fetchone()
-    assert row is not None
-    with conn.cursor(row_factory=class_row(OrderLine)) as cur:
-        cur.execute(
-            """
-            SELECT products.code, order_lines.product_name AS name, order_lines.units, order_lines.unit_price
-            FROM order_lines
-            JOIN products ON products.id = order_lines.product_id
-            WHERE order_lines.order_id = %s
-            ORDER BY products.code
-            """,
-            (order_id,),
-        )
-        return Order(id=order_id, created_at=row[0], lines=tuple(cur.fetchall()))
+def _own_order(conn: Connection, user: User, order_id: int) -> Order:
+    order = get_order(conn, user, order_id)
+    assert order is not None  # Users can always see the orders they created.
+    return order

@@ -4,12 +4,12 @@
 
 **Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker, tabla `products`, comando
 `setup-db` con datos inventados, `take_stock`, que descuenta sin vender de más, tablas `shops` y `users` con roles, y
-el borrador con versión, total y vencimiento, y `confirm_draft`, que crea el pedido una sola vez. Todo con pruebas.
+el borrador con versión, total y vencimiento, `confirm_draft`, que crea el pedido una sola vez, y la consulta de pedidos según el rol. Todo con pruebas.
 
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
-**Lo próximo:** quién puede ver qué pedidos, y después zonas y fechas de entrega (el pedido todavía no tiene fecha). El
-login va aparte, antes de la web. Las reglas están en `docs/product.md`.
+**Lo próximo:** zonas y fechas de entrega (el pedido todavía no tiene fecha). El login va aparte, antes de la web. Las
+reglas están en `docs/product.md`.
 
 ## Plan
 
@@ -52,3 +52,4 @@ Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
   coincidir con un borrador nuevo.
 - 2026-12-23: confirmar dos veces la misma versión devuelve el mismo pedido. La base también lo impide con una regla única.
 - 2026-12-23: al confirmar, los productos se bloquean en orden de código y se espera como máximo 3 segundos.
+- 2026-12-23: un pedido ajeno y uno inexistente responden igual, para no revelar qué pedidos hay.
