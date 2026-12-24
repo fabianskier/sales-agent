@@ -1,6 +1,6 @@
 # Progreso
 
-**Paso actual: 6. Conversaciones de prueba** (en curso: los 40 casos están escritos, 10 de ellos reservados). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
+**Paso actual: 6. Conversaciones de prueba** (en curso: los 40 casos están escritos y corridos, incluidos los 10 reservados). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
 desde el chat, sin pasar por Claude. El usuario lo probó en la terminal y se creó el pedido.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
@@ -33,7 +33,8 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** correr los 10 casos reservados con `evals --final --repeat 3`, unos USD 0,03 (falta aprobar el gasto), y cerrar el paso 6. Los reservados se corren una sola vez, al cerrar el paso 6. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
+**Lo próximo:** arreglar que el agente se olvida de que ya hay un borrador (lo encontraron los reservados), con un caso nuevo en
+`cases.py` y sin volver a usar los reservados como medida. Después, confirmar el modelo y cerrar el paso 6. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
 antes de la web. Las reglas están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
@@ -87,11 +88,14 @@ Los casos se repiten después de cada cambio. Costo hasta la quinta fila: USD 0,
 | 5 casos más, con errores de escritura y cambios de idea (solo se corrieron esos) | 15 de 15 |
 | 5 charlas de varios mensajes (solo se corrieron esas, USD 0,024) | 15 de 15 |
 | 10 casos más: cantidades, cambios, fechas y pedidos confirmados (solo se corrieron esos, USD 0,027) | 30 de 30 |
+| La última fecha posible sale del código (un caso, 10 veces, USD 0,007) | 10 de 10 |
+| **Los 10 reservados, una sola vez** (USD 0,019) | **26 de 30** |
 
 Leer las charlas aprobadas también sirvió: ante "soy Diego", el agente llamaba Diego a Lucía y el caso no lo revisaba.
 Con el caso más estricto dio 0 de 3, y 3 de 3 después de pasarle el nombre de la sesión en las instrucciones.
 
-El agente se ajustó mirando estos mismos casos, así que el 15 de 15 no dice cómo le irá con otros.
+El agente se ajustó mirando estos mismos casos, menos los reservados. Por eso el número que vale es 26 de 30 (87%). Los 4
+que fallaron tienen la misma causa: no miró el borrador que ya existía.
 
 Una instrucción más fuerte contra el "usted" se probó y se descartó: con ella, el caso con errores de escritura armó el
 borrador 0 de 13 veces, contra 6 de 13 sin ella, y el "usted" aparecía solo en 1 de 45 charlas. Costo: USD 0,048.
