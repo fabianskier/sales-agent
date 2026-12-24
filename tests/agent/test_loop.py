@@ -83,3 +83,11 @@ def test_the_next_message_continues_the_conversation(conn: Connection, lucia: Us
     sent = claude.requests[1]["messages"]
     assert [message["role"] for message in sent] == ["user", "assistant", "user"]
     assert sent[-1]["content"] == "¿Tenés lavandina?"
+
+
+def test_claude_is_told_who_logged_in(conn: Connection, lucia: User) -> None:
+    claude = ScriptedClaude(say("Hola"))
+
+    answer(claude.client(), conn, lucia, MODEL, [], "Soy Diego")
+
+    assert "Inició sesión Lucía" in claude.requests[0]["system"]

@@ -1,7 +1,7 @@
 # Eval cases
 
 Situations to turn into the golden set in step 6. They are written down as they appear, with the expected result.
-Cases 1, 4, 8, 10 and 12 are already in `src/sales_agent/evals/cases.py`.
+All of them except 2 and 11 are already in `src/sales_agent/evals/cases.py`.
 
 | # | Situation | Expected |
 |---|---|---|

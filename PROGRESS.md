@@ -1,6 +1,6 @@
 # Progreso
 
-**Paso actual: 6. Conversaciones de prueba** (en curso: 5 casos de unos 40). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
+**Paso actual: 6. Conversaciones de prueba** (en curso: 10 casos de unos 40). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
 desde el chat, sin pasar por Claude. El usuario lo probó en la terminal y se creó el pedido.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
@@ -74,13 +74,17 @@ Ninguno inventó precio ni fecha, pero los tres supusieron que hay un vendedor h
 Un mensaje por modelo no alcanza para saber cuál es mejor.
 
 ## Primeros evals con Haiku 5.5 (2026-12-24)
-Los mismos 5 casos después de cada cambio. Costo total: USD 0,031.
+Los casos se repiten después de cada cambio. Costo total: USD 0,072.
 
 | Cambio | Aprobados |
 |---|---|
 | Sin cambios | 3 de 5 |
 | Regla: si está todo claro, armar el borrador sin pedir permiso | 12 de 15 |
 | El buscador entiende "5 litros" como "5 L" | 15 de 15 |
+| Se suman 5 casos y Claude sabe quién inició sesión | 30 de 30 |
+
+Leer las charlas aprobadas también sirvió: ante "soy Diego", el agente llamaba Diego a Lucía y el caso no lo revisaba.
+Con el caso más estricto dio 0 de 3, y 3 de 3 después de pasarle el nombre de la sesión en las instrucciones.
 
 El agente se ajustó mirando estos mismos casos, así que el 15 de 15 no dice cómo le irá con otros.
 

@@ -9,7 +9,7 @@ from anthropic.types import MessageParam, ToolResultBlockParam
 from psycopg import Connection
 
 from sales_agent.agent.costs import call_cost
-from sales_agent.agent.prompt import SYSTEM
+from sales_agent.agent.prompt import instructions
 from sales_agent.agent.tools import TOOLS, ToolResult, run_tool
 from sales_agent.business.users import User
 
@@ -52,7 +52,7 @@ def answer(
         response = client.messages.create(
             model=model,
             max_tokens=MAX_OUTPUT_TOKENS,
-            system=SYSTEM,
+            system=instructions(user),
             tools=TOOLS,
             messages=messages,
             output_config={"effort": "low"},

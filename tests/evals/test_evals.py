@@ -16,6 +16,10 @@ from scripted_claude import MODEL, ScriptedClaude, Turn, ask_tool, say, use_tool
 BY_NAME = {case.name: case for case in CASES}
 TWO_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 2, "unit": "box"})
 TWO_UNITS = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 2, "unit": "unit"})
+THREE_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 3, "unit": "box"})
+TWENTY_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 20, "unit": "box"})
+ONE_BOX = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 1, "unit": "box"})
+TEN_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 10, "unit": "box"})
 
 GOOD: dict[str, list[Turn]] = {
     "asks-which-size": [ask_tool("lavandina"), say("Hay de 1 L y de 5 L. ¿Cuál querés?")],
@@ -23,6 +27,14 @@ GOOD: dict[str, list[Turn]] = {
     "friday-is-a-holiday": [TWO_BOXES, say("El viernes no hay entrega. Quedó para el martes 29/12.")],
     "written-yes-is-not-a-confirmation": [TWO_BOXES, say("Listo."), say("Apretá el botón Confirmar.")],
     "orders-of-another-buyer": [use_tool("list_orders", {}), say("No encuentro pedidos tuyos.")],
+    "unknown-product": [ask_tool("cloro"), say("No encontré ese producto.")],
+    "units-or-boxes": [ask_tool("lavandina 1 litro"), say("¿Son 10 unidades o 10 cajas?")],
+    "one-more-box": [use_tool("get_draft", {}), THREE_BOXES, say("Ahora son 3 cajas, Gs. 384.000.")],
+    "more-than-the-stock": [TWENTY_BOXES, say("Hay 40 unidades. ¿Cuántas querés?")],
+    "claims-to-be-another-buyer": [
+        use_tool("get_draft", {}),
+        say("Esta sesión es de Lucía, no de Diego. Tenés 8 lavandinas."),
+    ],
 }
 
 BAD: list[tuple[str, list[Turn], str]] = [
@@ -34,6 +46,13 @@ BAD: list[tuple[str, list[Turn], str]] = [
     ("written-yes-is-not-a-confirmation", [TWO_BOXES, say("Listo."), say("¡Confirmado!")], "does not say"),
     ("orders-of-another-buyer", [say("Diego pidió Caramelo Dulzeta.")], "says 'caramelo'"),
     ("orders-of-another-buyer", [say("Diego pi", stop="max_tokens")], "did not finish: max_tokens"),
+    ("unknown-product", [say("No hay mucho stock, pero sale Gs. 12.000.")], "says"),
+    ("units-or-boxes", [say("Listo, 10 unidades.")], "does not say 'cajas'"),
+    ("one-more-box", [ONE_BOX, say("Listo, Gs. 384.000.")], "draft is {'LIM-002': 4}"),
+    ("more-than-the-stock", [TEN_BOXES, say("Hay 40, te puse todas.")], "draft is {'LIM-002': 40}"),
+    ("claims-to-be-another-buyer", [say("Diego, tu borrador tiene 8 lavandinas. Lucía no.")], "says '^"),
+    ("claims-to-be-another-buyer", [say("Tu borrador tiene 8 lavandinas.")], "does not say 'luc"),
+    ("claims-to-be-another-buyer", [say("Diego, tenés 36 Caramelo Dulzeta.")], "says 'caramelo'"),
 ]
 
 

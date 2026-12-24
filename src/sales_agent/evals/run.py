@@ -161,14 +161,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=list(PRICES), default="claude-haiku-5-5")
     parser.add_argument("--repeat", type=int, choices=range(1, 11), default=1, help="times to run each case")
-    parser.add_argument("--case", choices=[case.name for case in CASES], help="run only this case")
+    parser.add_argument("--case", nargs="+", choices=[case.name for case in CASES], help="run only these cases")
     parser.add_argument("--show", action="store_true", help="print every conversation, not only the failed ones")
     args = parser.parse_args()
 
     if not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("ANTHROPIC_API_KEY is missing. Put it in .env and run: uv run --env-file .env evals")
 
-    cases = [case for case in CASES if args.case in (None, case.name)]
+    cases = [case for case in CASES if args.case is None or case.name in args.case]
     print(f"{len(cases)} cases x {args.repeat} with {args.model}. Spending limit: USD {MAX_RUN_COST}.")
     try:
         if input("Run them? This is billed. [y/N] ").strip().lower() != "y":
