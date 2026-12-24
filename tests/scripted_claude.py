@@ -16,6 +16,10 @@ def say(text: str, stop: str = "end_turn") -> Turn:
     return stop, [{"type": "text", "text": text}]
 
 
+def use_tool(name: str, tool_input: dict[str, Any]) -> Turn:
+    return "tool_use", [{"type": "tool_use", "id": "toolu_0", "name": name, "input": tool_input}]
+
+
 def ask_tool(*searches: str) -> Turn:
     return "tool_use", [THINKING] + [
         {"type": "tool_use", "id": f"toolu_{i}", "name": "search_products", "input": {"text": text}}

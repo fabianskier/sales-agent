@@ -1,7 +1,8 @@
 # Progreso
 
-**Paso actual: 4. Herramientas y bucle** (en curso). El agente ya busca productos en la base y responde con precios reales;
-probado con Haiku el 2026-12-24 (2 llamadas, USD 0,0003). Faltan las demás herramientas.
+**Paso actual: 4. Herramientas y bucle** (en curso). El agente ya busca productos y arma el borrador con precios reales.
+Probado con Haiku el 2026-12-24: preguntó el tamaño, armó 8 unidades por Gs. 256.000 y no confirmó por escrito (3 mensajes,
+USD 0,0012). Faltan las herramientas de fechas de entrega y de pedidos.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
@@ -12,8 +13,9 @@ probado con Haiku el 2026-12-24 (2 llamadas, USD 0,0003). Faltan las demás herr
 
 En `src/sales_agent/agent/`, todo lo que habla con Claude:
 - `costs.py` y `first_call.py`: costo de una llamada y comando que muestra el máximo estimado antes de enviar.
-- `tools.py`, `loop.py` y `prompt.py`: herramienta `search_products`, bucle con tope de 5 llamadas e instrucciones.
-- `chat.py`: charla en la terminal que muestra cada herramienta y el costo, con tope de USD 0,05.
+- `tools.py`, `loop.py` y `prompt.py`: herramientas `search_products`, `get_draft` y `set_draft_line`, bucle con
+  tope de 5 llamadas e instrucciones.
+- `chat.py`: charla en la terminal con tope de USD 0,05. Muestra cada herramienta, el costo y el borrador leído de la base.
 
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
@@ -22,8 +24,8 @@ En `src/sales_agent/agent/`, todo lo que habla con Claude:
 **Para hablar con el agente (se cobra):** la clave va en `.env`, copia de `.env.example`. Después,
 `uv run --env-file .env chat`.
 
-**Lo próximo:** las herramientas para armar el borrador, ver fechas de entrega y ver pedidos. Confirmar nunca es una
-herramienta. Después, probar el mismo bucle con el Ollama de la otra MacBook, como experimento corto. El login va aparte,
+**Lo próximo:** las herramientas para cambiar la fecha de entrega y ver pedidos. Confirmar nunca es una herramienta. Los
+casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. Después, probar el mismo bucle con el Ollama de la otra MacBook, como experimento corto. El login va aparte,
 antes de la web. Las reglas están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
@@ -95,3 +97,5 @@ Un mensaje por modelo no alcanza para saber cuál es mejor.
   de Anthropic y de 12-Factor Agents, y las carpetas son decisión nuestra.
 - 2026-12-24: Haiku 5.5 es el modelo provisorio, porque en la primera llamada costó unas 30 veces menos que Sonnet. Si falla
   con las herramientas o las reglas, se prueba el mismo caso con Sonnet. La elección final es en el paso 6.
+- 2026-12-24: `set_draft_line` fija la cantidad final en vez de sumar, para que repetir un pedido no duplique productos.
+- 2026-12-24: los evals del paso 6 se hacen con código propio. En el paso 8 se prueba Laminar para ver las charlas.

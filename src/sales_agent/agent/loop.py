@@ -11,6 +11,7 @@ from psycopg import Connection
 from sales_agent.agent.costs import call_cost
 from sales_agent.agent.prompt import SYSTEM
 from sales_agent.agent.tools import TOOLS, ToolResult, run_tool
+from sales_agent.business.users import User
 
 # Together these limit what one customer message can cost.
 MAX_CALLS = 5
@@ -31,6 +32,7 @@ class Reply:
 def answer(
     client: Anthropic,
     conn: Connection,
+    user: User,
     model: str,
     history: Sequence[MessageParam],
     text: str,
@@ -38,7 +40,7 @@ def answer(
 ) -> Reply:
     """Answer one customer message. Each call to Claude is billed, and there are at most MAX_CALLS.
 
-    on_tool is called after each tool runs, to show the steps.
+    user is who logged in, and the tools act for them. on_tool is called after each tool runs, to show the steps.
     """
     start: list[MessageParam] = [*history, {"role": "user", "content": text}]
     messages = list(start)
@@ -76,7 +78,7 @@ def answer(
         results: list[ToolResultBlockParam] = []
         for block in response.content:
             if block.type == "tool_use":
-                result = run_tool(conn, block.name, block.input)
+                result = run_tool(conn, user, block.name, block.input)
                 if on_tool is not None:
                     on_tool(block.name, block.input, result)
                 results.append(
