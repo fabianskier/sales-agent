@@ -82,6 +82,21 @@ def test_confirming_creates_the_order_without_calling_claude(
     assert claude.requests == []
 
 
+def test_over_the_daily_limit_the_draft_can_still_be_confirmed(
+    conn: Connection, lucia: User, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sales_agent.agent.daily_limit.DAILY_LIMIT", Decimal(0))
+    set_draft_line(conn, lucia, "LIM-002", 8)
+    type_in(monkeypatch, "Hola", "/confirmar", "")
+    claude = ScriptedClaude()
+
+    chat.run(claude.client(), conn, lucia, MODEL)
+
+    assert "Por hoy el asistente está en pausa" in capsys.readouterr().out
+    assert len(list_orders(conn, lucia)) == 1
+    assert claude.requests == []
+
+
 def test_claude_is_told_about_the_confirmation(conn: Connection, lucia: User, monkeypatch: pytest.MonkeyPatch) -> None:
     set_draft_line(conn, lucia, "LIM-002", 8)
     type_in(monkeypatch, "/confirmar", "¿Cuándo llega?", "")

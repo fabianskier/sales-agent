@@ -9,6 +9,7 @@ from anthropic.types import MessageParam, ToolResultBlockParam
 from psycopg import Connection
 
 from sales_agent.agent.call_log import recorded_call
+from sales_agent.agent.daily_limit import can_call
 from sales_agent.agent.prompt import instructions, with_draft
 from sales_agent.agent.tools import TOOLS, ToolResult, run_tool
 from sales_agent.business.drafts import get_draft
@@ -21,6 +22,7 @@ MAX_MESSAGE_LENGTH = 1_000  # characters
 
 FALLBACK = "Perdón, no pude terminar de responder. Probá de nuevo con otras palabras."
 TOO_LONG = "Tu mensaje es muy largo. Acortalo a 1.000 letras o menos y mandalo de nuevo."
+PAUSED = "Por hoy el asistente está en pausa. Tu borrador sigue guardado y lo podés confirmar igual."
 
 
 @dataclass(frozen=True)
@@ -53,10 +55,13 @@ def answer(
     start: list[MessageParam] = [*history, with_draft(text, get_draft(conn, user))]
     messages = list(start)
     cost = Decimal(0)
-    stop = "too_many_calls"
+    text_if_unfinished, stop = FALLBACK, "too_many_calls"
     calls = 0
 
     while calls < MAX_CALLS:
+        if not can_call(conn, model, MAX_OUTPUT_TOKENS):
+            text_if_unfinished, stop = PAUSED, "daily_limit"
+            break
         response, spent = recorded_call(
             conn,
             user,
@@ -105,4 +110,5 @@ def answer(
         messages.append({"role": "user", "content": results})
 
     # Drop the unfinished work, so that the next customer message starts from a valid conversation.
-    return Reply(FALLBACK, [*start, {"role": "assistant", "content": FALLBACK}], stop, calls, cost)
+    unfinished: MessageParam = {"role": "assistant", "content": text_if_unfinished}
+    return Reply(text_if_unfinished, [*start, unfinished], stop, calls, cost)
