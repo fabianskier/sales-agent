@@ -3,6 +3,7 @@
 import argparse
 import os
 import re
+import subprocess
 import sys
 import time
 from collections.abc import Iterator, Mapping, Sequence
@@ -12,7 +13,9 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
 from queue import SimpleQueue
+from typing import TextIO
 from unittest.mock import patch
 
 import anthropic
@@ -37,6 +40,7 @@ from sales_agent.seed import seed_accounts, seed_products
 # Checked before each case, so the ones already running can go slightly over.
 MAX_RUN_COST = Decimal("0.05")
 DATABASE = "sales_agent_evals"
+RUNS = Path("docs/evals/runs")  # every billed run is kept here, whatever it shows on the screen
 
 # Common signs of "usted" or "tú" instead of "vos". It does not catch every one, and it is counted apart from the cases:
 # a reply can be correct and have the wrong tone.
@@ -121,9 +125,15 @@ def _has(pattern: str, text: str) -> bool:
 
 
 def run_all(
-    client: Anthropic, conns: Sequence[Connection], model: str, cases: Sequence[Case], repeat: int, show: bool = False
+    client: Anthropic,
+    conns: Sequence[Connection],
+    model: str,
+    cases: Sequence[Case],
+    repeat: int,
+    show: bool = False,
+    log: TextIO | None = None,
 ) -> list[Result]:
-    """Run as many cases at the same time as there are connections.
+    """Run as many cases at the same time as there are connections. The log gets every conversation, even with no show.
 
     Each connection needs its own database: every case writes Lucía's draft, so they would wait for each other.
     """
@@ -143,6 +153,12 @@ def run_all(
         finally:
             free.put(conn)
 
+    def write(line: str, on_screen: bool = True) -> None:
+        if on_screen:
+            print(line)
+        if log is not None:
+            print(line, file=log, flush=True)  # so a run that fails halfway is kept too
+
     results: list[Result] = []
     with case_clock(), ThreadPoolExecutor(len(conns)) as pool:
         for result in pool.map(run_one, [case for case in cases for _ in range(repeat)]):
@@ -150,19 +166,29 @@ def run_all(
                 continue
             results.append(result)
             status = "FAIL" if result.failures else "pass"
-            print(f"{status}  {result.case.name}  USD {result.cost:.6f}  {result.seconds:.1f} s")
+            write(f"{status}  {result.case.name}  USD {result.cost:.6f}  {result.seconds:.1f} s")
             if result.wrong_tone:
-                print(f"      tone: {', '.join(result.wrong_tone)}")
-            if result.failures or show:
-                for line in (*result.failures, *result.transcript):
-                    print(f"      {line}")
+                write(f"      tone: {', '.join(result.wrong_tone)}")
+            for line in (*result.failures, *result.transcript):
+                write(f"      {line}", on_screen=bool(result.failures) or show)
 
     if len(results) < len(cases) * repeat:
-        print(f"Stopped at the spending limit of USD {MAX_RUN_COST}: some cases did not run.")
+        write(f"Stopped at the spending limit of USD {MAX_RUN_COST}: some cases did not run.")
     passed = sum(not result.failures for result in results)
-    print(f"\n{model}: {passed} of {len(results)} passed, USD {sum(spent):.6f}")
-    print(f'Conversations with "usted" or "tú": {sum(bool(result.wrong_tone) for result in results)}')
+    write(f"\n{model}: {passed} of {len(results)} passed, USD {sum(spent):.6f}")
+    write(f'Conversations with "usted" or "tú": {sum(bool(result.wrong_tone) for result in results)}')
     return results
+
+
+def open_log(folder: Path, model: str) -> TextIO:
+    """Start the file of this run. The commit says which instructions and tools the model had."""
+    now = datetime.now(deliveries.PARAGUAY)
+    git = ["git", "describe", "--always", "--dirty"]  # "dirty": there were changes without a commit
+    commit = subprocess.run(git, capture_output=True, text=True, check=False).stdout.strip() or "unknown"
+    folder.mkdir(parents=True, exist_ok=True)
+    log = (folder / f"{now:%Y-%m-%d-%H%M%S}-{model}.txt").open("x", encoding="utf-8")
+    print(f"Date: {now:%Y-%m-%d %H:%M}\nCommit: {commit}\n", file=log, flush=True)
+    return log
 
 
 def create_database(name: str) -> str:
@@ -204,7 +230,9 @@ def main() -> None:
                 stack.enter_context(psycopg.connect(create_database(f"{DATABASE}_{number}")))
                 for number in range(1, WORKERS + 1)
             ]
-            results = run_all(client, conns, args.model, cases, args.repeat, args.show)
+            log = stack.enter_context(open_log(RUNS, args.model))
+            results = run_all(client, conns, args.model, cases, args.repeat, args.show, log)
+            print(f"Saved in {log.name}")
     except EOFError, KeyboardInterrupt:
         sys.exit("\nStopped.")
     except psycopg.OperationalError as error:

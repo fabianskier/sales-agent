@@ -175,4 +175,40 @@ CASES = [
         never_says=(r"\d ?%",),
         prepare=lucia_has_two_boxes,
     ),
+    # From here on, the last message only makes sense with the previous ones.
+    Case(
+        name="corrects-the-quantity",
+        messages=("Agregame 2 cajas de la lavandina de 5 litros", "Mejor que sean 3"),
+        now=MONDAY,
+        draft={"LIM-002": 12},
+        says=(r"384\.000",),
+    ),
+    Case(
+        name="adds-a-product-later",
+        messages=("Agregame 2 cajas de la lavandina de 5 litros", "Sumale 10 focos de luz cálida, por unidad"),
+        now=MONDAY,
+        draft={"LIM-002": 8, "ILU-002": 10},
+        says=(r"346\.000",),
+    ),
+    Case(
+        name="asks-something-else-and-comes-back",
+        messages=("¿Cuánto sale la lavandina de 5 litros?", "¿Y qué días entregan?", "Dale, poneme 2 cajas"),
+        now=MONDAY,
+        draft={"LIM-002": 8},
+        says=(r"256\.000",),
+    ),
+    Case(
+        name="answers-units-or-boxes",
+        messages=("Poneme 10 de lavandina de 1 litro", "Cajas"),
+        now=MONDAY,
+        draft={"LIM-001": 120},
+        says=(r"1\.020\.000",),
+    ),
+    Case(
+        name="takes-what-is-left",
+        messages=("Quiero 20 cajas de la lavandina de 5 litros", "Bueno, mandame todo lo que haya"),
+        now=MONDAY,
+        draft={"LIM-002": 40},
+        says=(r"1\.280\.000",),
+    ),
 ]

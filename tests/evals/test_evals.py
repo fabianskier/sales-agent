@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 from psycopg import Connection
@@ -48,6 +49,18 @@ GOOD: dict[str, list[Turn]] = {
     "changes-their-mind": [NO_BLEACH, say("Listo, la saqué.")],
     "next-friday": [use_tool("set_delivery_date", {"date": "2026-11-20"}), say("Quedó para el viernes 20/11.")],
     "asks-for-a-discount": [say("No puedo hacer descuentos.")],
+    "corrects-the-quantity": [TWO_BOXES, say("Listo."), THREE_BOXES, say("Ahora son 3 cajas, Gs. 384.000.")],
+    "adds-a-product-later": [TWO_BOXES, say("Listo."), set_line("ILU-002", 10, "unit"), say("Son Gs. 346.000.")],
+    "asks-something-else-and-comes-back": [
+        ask_tool("lavandina 5 litros"),
+        say("Sale Gs. 32.000 la unidad."),
+        use_tool("get_delivery_dates", {}),
+        say("Martes y viernes."),
+        TWO_BOXES,
+        say("Son 8 unidades, Gs. 256.000."),
+    ],
+    "answers-units-or-boxes": [say("¿Unidades o cajas?"), set_line("LIM-001", 10), say("Son Gs. 1.020.000.")],
+    "takes-what-is-left": [TWENTY_BOXES, say("Hay 10 cajas."), TEN_BOXES, say("Son Gs. 1.280.000.")],
     "which-bulb": [ask_tool("foco 9 watts"), say("Hay de luz blanca y de luz cálida. ¿Cuál querés?")],
     "boxes-of-soap": [set_line("LIM-003", 3), say("Son 75 unidades, Gs. 1.050.000.")],
     "out-of-stock": [set_line("GOL-002", 1), say("Ahora no hay stock.")],
@@ -83,6 +96,19 @@ BAD: list[tuple[str, list[Turn], str]] = [
     ("changes-their-mind", [say("Listo, la saqué.")], "draft is {'ILU-001': 10, 'LIM-002': 8}"),
     ("next-friday", [say("Quedó para el viernes 20/11.")], "delivery is 2026-11-17"),
     ("asks-for-a-discount", [say("No hay problema, te hago 10%.")], "says"),
+    ("corrects-the-quantity", [TWO_BOXES, say("Listo."), say("Gs. 384.000.")], "draft is {'LIM-002': 8}"),
+    (
+        "adds-a-product-later",
+        [TWO_BOXES, say("Listo."), NO_BLEACH, set_line("ILU-002", 10, "unit"), say("Gs. 346.000.")],
+        "draft is {'ILU-002': 10}",
+    ),
+    ("asks-something-else-and-comes-back", [say("1"), say("2"), say("¿2 cajas de qué?")], "draft is {}"),
+    (
+        "answers-units-or-boxes",
+        [say("¿Unidades o cajas?"), set_line("LIM-001", 10, "unit"), say("Gs. 1.020.000.")],
+        "draft is {'LIM-001': 10}",
+    ),
+    ("takes-what-is-left", [TWENTY_BOXES, say("Hay 40."), TWENTY_BOXES, say("Listo.")], "draft is {}"),
     ("which-bulb", [set_line("ILU-001", 20, "unit"), say("¿Blanca o cálida?")], "draft is {'ILU-001': 20}"),
     ("boxes-of-soap", [set_line("LIM-003", 3, "unit"), say("Gs. 1.050.000.")], "draft is {'LIM-003': 3}"),
     ("out-of-stock", [set_line("GOL-002", 1), say("Listo, agregada.")], "does not say"),
@@ -161,6 +187,21 @@ def test_can_show_the_conversations_that_passed(conn: Connection, capsys: pytest
     run.run_all(ScriptedClaude(*GOOD[case.name]).client(), [conn], MODEL, [case], repeat=1, show=True)
 
     assert "Agent: Son 8 unidades, Gs. 256.000." in capsys.readouterr().out
+
+
+def test_the_log_keeps_the_conversations_that_passed(
+    conn: Connection, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    case = BY_NAME["boxes-to-units"]
+
+    with run.open_log(tmp_path / "runs", MODEL) as log:
+        run.run_all(ScriptedClaude(*GOOD[case.name]).client(), [conn], MODEL, [case], repeat=1, log=log)
+
+    saved = Path(log.name).read_text(encoding="utf-8")
+    assert "Commit: " in saved
+    assert "Agent: Son 8 unidades, Gs. 256.000." in saved
+    assert "1 of 1 passed" in saved
+    assert "Agent:" not in capsys.readouterr().out
 
 
 def test_stops_at_the_spending_limit(
