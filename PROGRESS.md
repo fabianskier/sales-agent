@@ -4,13 +4,12 @@
 
 **Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker, tabla `products`, comando
 `setup-db` con datos inventados, `take_stock`, que descuenta sin vender de más, tablas `shops` y `users` con roles, y
-el borrador con versión, total y vencimiento. Todo con pruebas.
+el borrador con versión, total y vencimiento, y `confirm_draft`, que crea el pedido una sola vez. Todo con pruebas.
 
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
-**Lo próximo:** confirmar el pedido. Incluye: límite de espera del bloqueo (`lock_timeout`) y descontar los productos
-siempre en orden de código, para evitar bloqueos cruzados. El login va aparte, antes de la web. Las reglas están en
-`docs/product.md`.
+**Lo próximo:** quién puede ver qué pedidos, y después zonas y fechas de entrega (el pedido todavía no tiene fecha). El
+login va aparte, antes de la web. Las reglas están en `docs/product.md`.
 
 ## Plan
 
@@ -51,3 +50,5 @@ Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
 - 2026-12-23: el stock se verifica y se descuenta en una sola sentencia SQL.
 - 2026-12-23: el borrador guarda el precio que vio el cliente, y su versión nunca se reinicia: un botón viejo no puede
   coincidir con un borrador nuevo.
+- 2026-12-23: confirmar dos veces la misma versión devuelve el mismo pedido. La base también lo impide con una regla única.
+- 2026-12-23: al confirmar, los productos se bloquean en orden de código y se espera como máximo 3 segundos.

@@ -1,10 +1,12 @@
-from collections.abc import Iterator
+import time
+from collections.abc import Callable, Iterator
 
 import psycopg
 import pytest
 from psycopg import Connection
 
 from sales_agent.database import apply_migrations
+from sales_agent.seed import seed_accounts, seed_products
 
 SERVER = "postgresql://sales_agent:local-only@127.0.0.1:5433"
 
@@ -28,3 +30,32 @@ def conn(test_database: str) -> Iterator[Connection]:
     with psycopg.connect(test_database) as connection:
         yield connection
         connection.rollback()
+
+
+@pytest.fixture
+def saved_data(test_database: str) -> Iterator[None]:
+    """Save the example data for real, because two connections cannot see each other's unsaved changes."""
+    with psycopg.connect(test_database) as connection:
+        seed_products(connection)
+        seed_accounts(connection)
+    yield
+    with psycopg.connect(test_database) as connection:
+        connection.execute("TRUNCATE products, shops, users, drafts, draft_lines, orders, order_lines")
+
+
+@pytest.fixture
+def wait_until_blocked(test_database: str) -> Callable[[Connection], None]:
+    """Return a function that waits until another transaction is blocking the given connection."""
+
+    def wait(blocked: Connection) -> None:
+        pid = blocked.info.backend_pid
+        deadline = time.monotonic() + 5
+        with psycopg.connect(test_database, autocommit=True) as observer:
+            while time.monotonic() < deadline:
+                row = observer.execute("SELECT cardinality(pg_blocking_pids(%s))", (pid,)).fetchone()
+                if row is not None and row[0] > 0:
+                    return
+                time.sleep(0.01)
+        pytest.fail("the second connection never had to wait")
+
+    return wait
