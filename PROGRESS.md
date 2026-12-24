@@ -1,7 +1,6 @@
 # Progreso
 
-**Paso actual: 3. Primera llamada a Claude** (en curso). El código está listo y probado con una API simulada; falta la
-clave para hacer la llamada real.
+**Paso actual: 4. Herramientas y bucle** (sin empezar). El paso 3 se cerró el 2026-12-24 con llamadas reales a tres modelos.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
@@ -17,10 +16,12 @@ En `src/sales_agent/agent/`, todo lo que habla con Claude:
 
 **Para revisar todo:** `uv run pytest`, `uv run mypy`, `uv run ruff check .` y `uv run ruff format --check .`
 
-**Lo próximo:** el usuario crea la cuenta de desarrollador, carga crédito y guarda la clave en `.env` (copia de
-`.env.example`). Después se manda el mismo mensaje a Opus, Sonnet y Haiku con
-`uv run --env-file .env first-call --model <modelo>` y se elige el modelo. El login va aparte, antes de la web. Las reglas
-están en `docs/product.md`.
+**Para llamar a Claude (se cobra):** la clave va en `.env`, copia de `.env.example`. Después,
+`uv run --env-file .env first-call --model claude-haiku-5-5`.
+
+**Lo próximo:** `prompt.py`, `tools.py` y `loop.py` en `src/sales_agent/agent/`. Las instrucciones tienen que decir qué
+puede ofrecer el agente y qué hacer si falta un dato. El login va aparte, antes de la web. Las reglas están en
+`docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
 licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea que dice que faltan y su diagrama.
@@ -33,7 +34,7 @@ licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea
 ### Etapa 1: que funcione
 - [x] 1. Definir alcance, reglas y riesgos
 - [x] 2. Productos, stock y pedidos en Postgres, con pruebas y sin IA
-- [ ] 3. Primera llamada a Claude: mensajes, tokens y costo
+- [x] 3. Primera llamada a Claude: mensajes, tokens y costo
 - [ ] 4. Herramientas y bucle: acá nace el agente
 - [ ] 5. Pedido con confirmación: el modelo propone, el código verifica, la persona confirma
 
@@ -48,6 +49,18 @@ licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea
 - [ ] 11. README, video corto y resultados medidos
 
 Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
+
+## Primera llamada (2026-12-24)
+Mensaje: "Hola, necesito 2 cajas de lavandina para el viernes. ¿Cuánto sale?". Un envío por modelo, con esfuerzo `low`.
+
+| Modelo | Entrada | Salida | Costo (USD) |
+|---|---|---|---|
+| Haiku 5.5 | 150 | 131 | 0,00008 |
+| Sonnet 5.6 | 150 | 214 | 0,00244 |
+| Opus 5.6 | 150 | 163 | 0,00386 |
+
+Ninguno inventó precio ni fecha, pero los tres supusieron que hay un vendedor humano, y Haiku prometió que iba a responder.
+Un mensaje por modelo no alcanza para saber cuál es mejor.
 
 ## Decisiones
 - 2026-12-22: una sola función, vender, completa y publicada.
@@ -77,3 +90,5 @@ Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
 - 2026-12-24: el código se separa en `business/` (funciona sin IA) y `agent/` (habla con Claude). El agente usa el negocio
   y nunca al revés; `tests/test_architecture.py` lo controla. No hay una estructura oficial: el principio sale de las guías
   de Anthropic y de 12-Factor Agents, y las carpetas son decisión nuestra.
+- 2026-12-24: Haiku 5.5 es el modelo provisorio, porque en la primera llamada costó unas 30 veces menos que Sonnet. Si falla
+  con las herramientas o las reglas, se prueba el mismo caso con Sonnet. La elección final es en el paso 6.
