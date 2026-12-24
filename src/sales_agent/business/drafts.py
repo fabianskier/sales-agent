@@ -4,9 +4,9 @@ from datetime import date
 from psycopg import Connection
 from psycopg.rows import class_row
 
-from sales_agent import deliveries
-from sales_agent.pricing import line_total
-from sales_agent.users import User
+from sales_agent.business import deliveries
+from sales_agent.business.pricing import line_total
+from sales_agent.business.users import User
 
 
 class ProductNotFound(Exception):

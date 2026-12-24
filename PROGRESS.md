@@ -2,7 +2,7 @@
 
 **Paso actual: 3. Primera llamada a Claude** (sin empezar). El paso 2 está terminado.
 
-**Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/`:
+**Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
 - `products.py`, `stock.py` y `users.py`: catálogo, descuento sin vender de más, comercios y roles.
 - `drafts.py`: borrador con versión, total, fecha de entrega y vencimiento.
@@ -69,3 +69,6 @@ Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
   fecha y se confirma otra vez. Se puede pedir con hasta 30 días de anticipación.
 - 2026-12-24: los feriados son una tabla de fechas y no una regla fija, porque un decreto puede moverlos o agregar otros.
 - 2026-12-24: se probaron FossFLOW y LikeC4 para los diagramas y se descartaron. Se vuelve a ver en el paso 11.
+- 2026-12-24: el código se separa en `business/` (funciona sin IA) y `agent/` (habla con Claude). El agente usa el negocio
+  y nunca al revés; `tests/test_architecture.py` lo controla. No hay una estructura oficial: el principio sale de las guías
+  de Anthropic y de 12-Factor Agents, y las carpetas son decisión nuestra.

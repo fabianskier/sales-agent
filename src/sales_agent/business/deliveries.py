@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 from psycopg import Connection
 
-from sales_agent.users import User
+from sales_agent.business.users import User
 
 PARAGUAY = ZoneInfo("America/Asuncion")
 CUTOFF = time(16, 0)

@@ -1,6 +1,6 @@
 import pytest
 
-from sales_agent.quantities import boxes_to_units
+from sales_agent.business.quantities import boxes_to_units
 
 
 @pytest.mark.parametrize(

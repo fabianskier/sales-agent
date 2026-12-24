@@ -1,7 +1,7 @@
 from psycopg import Connection
 
-from sales_agent.products import Product, add_product, get_product
-from sales_agent.users import add_shop, add_user, get_user
+from sales_agent.business.products import Product, add_product, get_product
+from sales_agent.business.users import add_shop, add_user, get_user
 
 # Invented products. Similar names are deliberate: the agent will have to ask which one the customer wants.
 PRODUCTS = [

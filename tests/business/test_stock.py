@@ -5,8 +5,8 @@ import psycopg
 import pytest
 from psycopg import Connection
 
-from sales_agent.products import Product, add_product, get_product
-from sales_agent.stock import take_stock
+from sales_agent.business.products import Product, add_product, get_product
+from sales_agent.business.stock import take_stock
 
 TROWEL = Product("ALB-002", "Cuchara de albañil Kargo", "building", 35_000, 6, stock_units=6)
 

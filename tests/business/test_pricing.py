@@ -1,6 +1,6 @@
 import pytest
 
-from sales_agent.pricing import line_total
+from sales_agent.business.pricing import line_total
 
 
 @pytest.mark.parametrize(

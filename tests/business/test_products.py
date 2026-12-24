@@ -4,7 +4,7 @@ import pytest
 from psycopg import Connection
 from psycopg.errors import CheckViolation, UniqueViolation
 
-from sales_agent.products import Product, add_product, get_product
+from sales_agent.business.products import Product, add_product, get_product
 
 BLEACH = Product(
     code="LIM-001",

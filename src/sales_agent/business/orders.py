@@ -4,11 +4,11 @@ from typing import Literal
 
 from psycopg import Connection
 
-from sales_agent import deliveries
-from sales_agent.drafts import Draft, get_draft
-from sales_agent.pricing import line_total
-from sales_agent.stock import take_stock
-from sales_agent.users import User
+from sales_agent.business import deliveries
+from sales_agent.business.drafts import Draft, get_draft
+from sales_agent.business.pricing import line_total
+from sales_agent.business.stock import take_stock
+from sales_agent.business.users import User
 
 LOCK_TIMEOUT = "3s"
 IDLE_TIMEOUT = "10s"

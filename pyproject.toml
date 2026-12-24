@@ -31,6 +31,10 @@ extend-select = ["I", "B", "UP"]
 strict = true
 files = ["src", "tests"]
 
+# Used by the Zed editor. mypy is still the strict check.
+[tool.basedpyright]
+typeCheckingMode = "standard"
+
 [dependency-groups]
 dev = [
     "mypy>=2.5.0",

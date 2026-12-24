@@ -2,7 +2,7 @@ import pytest
 from psycopg import Connection
 from psycopg.errors import CheckViolation, ForeignKeyViolation, UniqueViolation
 
-from sales_agent.users import Role, add_shop, add_user, get_user
+from sales_agent.business.users import Role, add_shop, add_user, get_user
 
 
 def test_saves_and_reads_a_buyer(conn: Connection) -> None:

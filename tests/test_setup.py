@@ -1,7 +1,7 @@
 from psycopg import Connection
 
+from sales_agent.business.products import get_product
 from sales_agent.database import apply_migrations
-from sales_agent.products import get_product
 from sales_agent.seed import PRODUCTS, seed_accounts, seed_products
 
 

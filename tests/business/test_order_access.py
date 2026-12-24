@@ -1,10 +1,10 @@
 import pytest
 from psycopg import Connection
 
-from sales_agent.drafts import set_draft_line
-from sales_agent.orders import Confirmed, Order, confirm_draft, get_order, list_orders
+from sales_agent.business.drafts import set_draft_line
+from sales_agent.business.orders import Confirmed, Order, confirm_draft, get_order, list_orders
+from sales_agent.business.users import User, get_user
 from sales_agent.seed import seed_accounts, seed_products
-from sales_agent.users import User, get_user
 
 
 def user_named(conn: Connection, username: str) -> User:

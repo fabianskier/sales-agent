@@ -6,12 +6,12 @@ import pytest
 from psycopg import Connection
 from psycopg.errors import LockNotAvailable
 
-from sales_agent import orders
-from sales_agent.drafts import get_draft, set_draft_line
-from sales_agent.orders import Confirmed, NotConfirmed, Shortage, confirm_draft
-from sales_agent.products import get_product
+from sales_agent.business import orders
+from sales_agent.business.drafts import get_draft, set_draft_line
+from sales_agent.business.orders import Confirmed, NotConfirmed, Shortage, confirm_draft
+from sales_agent.business.products import get_product
+from sales_agent.business.users import User, get_user
 from sales_agent.seed import seed_accounts, seed_products
-from sales_agent.users import User, get_user
 
 
 def user_named(conn: Connection, username: str) -> User:

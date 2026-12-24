@@ -3,13 +3,13 @@ from datetime import UTC, date, datetime
 import pytest
 from psycopg import Connection
 
-from sales_agent import deliveries
-from sales_agent.deliveries import PARAGUAY, DeliveryTooFar, Schedule, list_deliveries, next_delivery
-from sales_agent.drafts import get_draft, set_delivery_date, set_draft_line
-from sales_agent.orders import Confirmed, NotConfirmed, confirm_draft
-from sales_agent.products import get_product
+from sales_agent.business import deliveries
+from sales_agent.business.deliveries import PARAGUAY, DeliveryTooFar, Schedule, list_deliveries, next_delivery
+from sales_agent.business.drafts import get_draft, set_delivery_date, set_draft_line
+from sales_agent.business.orders import Confirmed, NotConfirmed, confirm_draft
+from sales_agent.business.products import get_product
+from sales_agent.business.users import User, get_user
 from sales_agent.seed import seed_accounts, seed_products
-from sales_agent.users import User, get_user
 
 LUQUE = Schedule(weekdays=frozenset({2, 5}))  # Tuesday and Friday
 

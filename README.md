@@ -26,20 +26,19 @@ flowchart LR
 
 Dashed boxes are not built yet.
 
-## What already works
+The folders follow the same split:
 
-| Problem | How it is solved | Code |
-|---|---|---|
-| Two customers want the last 6 units | Checking and deducting stock is one SQL statement, so only one gets them | [`stock.py`](src/sales_agent/stock.py) |
-| Confirm is pressed twice | Same draft version, same order. A unique constraint backs it up | [`orders.py`](src/sales_agent/orders.py) |
-| An old browser tab still shows a Confirm button | Every change gives the draft a new version, and old versions are rejected | [`drafts.py`](src/sales_agent/drafts.py) |
-| The price, stock or delivery date changed meanwhile | No order is created. The customer sees what changed and decides | [`orders.py`](src/sales_agent/orders.py) |
-| Someone asks for another shop's orders | The SQL query filters by the user's role. A forbidden order looks like one that does not exist | [`orders.py`](src/sales_agent/orders.py) |
-| The delivery day is a holiday or its cutoff passed | The next delivery day is used, in Paraguay time | [`deliveries.py`](src/sales_agent/deliveries.py) |
+```
+src/sales_agent/
+├── business/      products, stock, drafts, orders and deliveries; works without AI
+├── agent/         everything that talks to Claude; it may use business/, never the other way around
+├── migrations/    database tables
+└── database.py, seed.py, setup_db.py
+```
 
-The tests cover these cases, some with two real database connections competing for the same rows.
+A [test](tests/test_architecture.py) fails if `business/` imports the agent or the Anthropic SDK.
 
-All the rules are in [`docs/product.md`](docs/product.md).
+The business rules are in [`docs/product.md`](docs/product.md).
 
 ## Run it
 
@@ -59,10 +58,10 @@ uv run python - <<'PY'
 import psycopg
 
 from sales_agent.database import database_url
-from sales_agent.drafts import set_draft_line
-from sales_agent.orders import confirm_draft
-from sales_agent.quantities import boxes_to_units
-from sales_agent.users import get_user
+from sales_agent.business.drafts import set_draft_line
+from sales_agent.business.orders import confirm_draft
+from sales_agent.business.quantities import boxes_to_units
+from sales_agent.business.users import get_user
 
 with psycopg.connect(database_url()) as conn:
     lucia = get_user(conn, "lucia")
