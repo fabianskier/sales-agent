@@ -1,8 +1,7 @@
 # Progreso
 
-**Paso actual: 7. Seguridad** (en curso: el código frena los ataques aunque Claude ya esté engañado, en
-`tests/agent/test_attacks.py`, y un mensaje de más de 1.000 letras no se manda ni se cobra). El paso 6 se cerró el 2026-12-24 con Haiku 5.5: 33 de 33 en los casos de ajuste
-y 26 de 30 en los reservados, medidos antes del último arreglo.
+**Paso actual: 8. Registro de errores, tiempos y costos** (sin empezar). El paso 7 se cerró el 2026-12-24: el código frena los
+ataques aunque Claude ya esté engañado (`tests/agent/test_attacks.py`), y Haiku 5.5 rechazó 30 de 30 (6 casos, 5 veces).
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
@@ -34,9 +33,10 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** correr los mismos ataques con Haiku, para ver qué dice (por ejemplo, que no prometa un descuento), previo
-permiso para el gasto. El login va aparte,
-antes de la web. Las reglas están en `docs/product.md`.
+**Lo próximo:** el límite de gasto diario de USD 1 y el registro de cada llamada (costo, tiempo y error). Después, probar
+Laminar. El login va aparte, antes de la web. Las reglas están en `docs/product.md`.
+
+**Abierto:** Haiku a veces usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
 licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea que dice que faltan y su diagrama.
@@ -55,7 +55,7 @@ licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea
 
 ### Etapa 2: que sea robusto
 - [x] 6. Conversaciones de prueba que se repiten en cada cambio
-- [ ] 7. Seguridad: datos ajenos y ataques para engañar al agente
+- [x] 7. Seguridad: datos ajenos y ataques para engañar al agente
 - [ ] 8. Registro de errores, tiempos y costos, con límite de gasto diario
 
 ### Etapa 3: que se pueda mostrar
@@ -158,3 +158,6 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
   lo mismo.
 - 2026-12-24: el modelo es Haiku 5.5. Pasa los casos de ajuste y en la primera llamada costó unas 30 veces menos que Sonnet.
   Los casos no se corrieron con Sonnet. Queda abierto que a veces usa "usted" o Markdown.
+- 2026-12-24: la seguridad no depende de que Claude resista el engaño: se prueba con un Claude simulado que ya obedece al
+  atacante. Los casos con Haiku solo miden lo que dice.
+- 2026-12-24: un mensaje de más de 1.000 letras no se manda a Claude ni se cobra.
