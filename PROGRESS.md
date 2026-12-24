@@ -17,7 +17,8 @@
 crear la cuenta de desarrollador de Anthropic y guardar la clave en `.env`. El login va aparte, antes de la web. Las
 reglas están en `docs/product.md`.
 
-**Git:** todos los commits están en la rama `define-product`. Todavía no existe `main` ni un repositorio remoto.
+**Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
+licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea que dice que faltan y su diagrama.
 
 **Pendiente:** cuando salga el decreto de feriados de 2027, revisar el 12 y 20 de junio y el 29 de septiembre en la tabla
 `holidays`, que está cargada hasta diciembre de 2027.
