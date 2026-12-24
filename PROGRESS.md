@@ -1,8 +1,7 @@
 # Progreso
 
-**Paso actual: 5. Pedido con confirmación** (sin empezar). El paso 4 se cerró el 2026-12-24: el agente busca productos, arma
-el borrador, cambia la fecha de entrega y muestra pedidos. Probado con Haiku en dos charlas (7 mensajes, USD 0,0032): no
-confirmó por escrito, avisó que el 1 de enero no hay entrega y no mostró pedidos ajenos.
+**Paso actual: 6. Conversaciones de prueba** (sin empezar). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
+desde el chat, sin pasar por Claude. El usuario lo probó en la terminal y se creó el pedido.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
@@ -15,6 +14,7 @@ En `src/sales_agent/agent/`, todo lo que habla con Claude:
 - `costs.py` y `first_call.py`: costo de una llamada y comando que muestra el máximo estimado antes de enviar.
 - `tools.py`, `loop.py` y `prompt.py`: seis herramientas, bucle con tope de 5 llamadas e instrucciones.
 - `chat.py`: charla en la terminal con tope de USD 0,05. Muestra cada herramienta, el costo y el borrador leído de la base.
+  `/confirmar` usa `confirm_draft` con la versión del borrador que se vio en pantalla.
 
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
@@ -23,9 +23,8 @@ En `src/sales_agent/agent/`, todo lo que habla con Claude:
 **Para hablar con el agente (se cobra):** la clave va en `.env`, copia de `.env.example`. Después,
 `uv run --env-file .env chat`.
 
-**Lo próximo:** que la persona pueda confirmar el borrador desde el chat de la terminal, con una acción aparte que no pasa
-por Claude y usa `confirm_draft`. También queda probar el mismo bucle con el Ollama de la otra MacBook, como experimento
-corto. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
+**Lo próximo:** probar el mismo bucle con el Ollama de la otra MacBook, como experimento corto, y después los evals del
+paso 6. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
 antes de la web. Las reglas están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
@@ -41,7 +40,7 @@ licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea
 - [x] 2. Productos, stock y pedidos en Postgres, con pruebas y sin IA
 - [x] 3. Primera llamada a Claude: mensajes, tokens y costo
 - [x] 4. Herramientas y bucle: acá nace el agente
-- [ ] 5. Pedido con confirmación: el modelo propone, el código verifica, la persona confirma
+- [x] 5. Pedido con confirmación: el modelo propone, el código verifica, la persona confirma
 
 ### Etapa 2: que sea robusto
 - [ ] 6. Conversaciones de prueba que se repiten en cada cambio
@@ -98,6 +97,7 @@ Un mensaje por modelo no alcanza para saber cuál es mejor.
 - 2026-12-24: Haiku 5.5 es el modelo provisorio, porque en la primera llamada costó unas 30 veces menos que Sonnet. Si falla
   con las herramientas o las reglas, se prueba el mismo caso con Sonnet. La elección final es en el paso 6.
 - 2026-12-24: `set_draft_line` fija la cantidad final en vez de sumar, para que repetir un pedido no duplique productos.
+- 2026-12-24: al confirmar, el código agrega un aviso a la charla, para que Claude no siga hablando del borrador viejo.
 - 2026-12-24: los evals del paso 6 se hacen con código propio. En el paso 8 se prueba Laminar para ver las charlas.
 - 2026-12-24: Claude no recibe la fecha en las instrucciones: la pide con `get_delivery_dates`, que ya trae el día de la
   semana para que no lo calcule.

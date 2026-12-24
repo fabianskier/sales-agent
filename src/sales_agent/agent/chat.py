@@ -12,15 +12,19 @@ import psycopg
 from anthropic import Anthropic
 from anthropic.types import MessageParam
 from psycopg import Connection
+from psycopg.errors import LockNotAvailable
 
 from sales_agent.agent.costs import PRICES
 from sales_agent.agent.loop import answer
 from sales_agent.agent.tools import ToolResult
 from sales_agent.business.drafts import Draft, get_draft
+from sales_agent.business.orders import Confirmed, NotConfirmed, confirm_draft
 from sales_agent.business.users import User, get_user
 from sales_agent.database import database_url
 
 DEFAULT_MODEL = "claude-haiku-5-5"
+
+CONFIRM = "/confirmar"
 
 # Checked before each message, so the last one can go slightly over.
 MAX_SESSION_COST = Decimal("0.05")
@@ -33,10 +37,46 @@ def show_tool(name: str, tool_input: Mapping[str, object], result: ToolResult) -
 
 def show_draft(draft: Draft) -> None:
     """Show the draft from the database, so a number that Claude copies wrong cannot mislead the customer."""
+    if not draft.lines:
+        print("  [El borrador está vacío]")
+        return
     print("  ┌ Borrador")
     for line in draft.lines:
         print(f"  │ {line.units} x {line.name}: {guaranies(line.total)}")
     print(f"  └ Total: {guaranies(draft.total)}. Entrega: {draft.delivery_date:%d/%m/%Y}")
+    print(f"  Para crear el pedido, escribí {CONFIRM}")
+
+
+def confirm(conn: Connection, user: User, version: int) -> str:
+    """Do what the Confirm button will do on the website, without Claude, and return what happened."""
+    try:
+        with conn.transaction():
+            result = confirm_draft(conn, user, version)
+    except LockNotAvailable:
+        return f"No se creó el pedido: otra persona está comprando lo mismo. Probá {CONFIRM} de nuevo."
+    if isinstance(result, Confirmed):
+        order = result.order
+        return f"Pedido N.º {order.id} creado: {guaranies(order.total)}. Entrega: {order.delivery_date:%d/%m/%Y}."
+    return f"No se creó el pedido: {explain(result)}"
+
+
+def explain(result: NotConfirmed) -> str:
+    names = {line.code: line.name for line in result.draft.lines}
+    shortages = " ".join(
+        f"De {names[item.code]} pediste {item.requested} unidades y quedan {item.available}."
+        for item in result.shortages
+    )
+    match result.reason:
+        case "draft_changed":
+            return "el borrador cambió. Revisalo y confirmá de nuevo."
+        case "draft_empty":
+            return "el borrador está vacío o venció."
+        case "delivery_changed":
+            return "cambió la fecha de entrega. Revisala y confirmá de nuevo."
+        case "price_changed":
+            return f"cambió un precio. Revisá el nuevo total y confirmá de nuevo. {shortages}".strip()
+        case "not_enough_stock":
+            return f"no alcanza el stock. {shortages}"
 
 
 def guaranies(amount: int) -> str:
@@ -48,7 +88,11 @@ def run(client: Anthropic, conn: Connection, user: User, model: str) -> None:
     print("Para salir, apretá Enter sin escribir nada.")
     history: list[MessageParam] = []
     total = Decimal(0)
-    shown_version = get_draft(conn, user).version
+    # Confirming applies to the version on the screen, so a draft from an earlier chat is shown first.
+    draft = get_draft(conn, user)
+    shown_version = draft.version
+    if draft.lines:
+        show_draft(draft)
 
     while total < MAX_SESSION_COST:
         try:
@@ -57,6 +101,19 @@ def run(client: Anthropic, conn: Connection, user: User, model: str) -> None:
             return
         if not text:
             return
+        if text.lower() == CONFIRM:
+            outcome = confirm(conn, user, shown_version)
+            print(f"  {outcome}")
+            # Claude did not see this happen. Without the note it would keep talking about the old draft.
+            history = [*history, {"role": "user", "content": f"[Aviso: la persona apretó Confirmar. {outcome}]"}]
+            draft = get_draft(conn, user)
+            if draft.lines:
+                show_draft(draft)
+            shown_version = draft.version
+            continue
+        if text.startswith("/"):
+            print(f"  Ese comando no existe. Para crear el pedido, escribí {CONFIRM}")
+            continue
         reply = answer(client, conn, user, model, history, text, on_tool=show_tool)
         history = reply.messages
         total += reply.cost

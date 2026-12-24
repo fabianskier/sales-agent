@@ -3,8 +3,11 @@ from decimal import Decimal
 
 import pytest
 from psycopg import Connection
+from psycopg.errors import LockNotAvailable
 
 from sales_agent.agent import chat
+from sales_agent.business.drafts import get_draft, set_draft_line
+from sales_agent.business.orders import list_orders
 from sales_agent.business.users import User
 from scripted_claude import MODEL, ScriptedClaude, ask_tool, say, use_tool
 
@@ -60,6 +63,105 @@ def test_shows_the_draft_from_the_database_even_if_claude_gets_it_wrong(
     output = capsys.readouterr().out
     assert "8 x Lavandina Brisol 5 L: Gs. 256.000" in output
     assert output.count("Total: Gs. 256.000. Entrega: 10/11/2026") == 1  # only when the draft changes
+
+
+def test_confirming_creates_the_order_without_calling_claude(
+    conn: Connection, lucia: User, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    set_draft_line(conn, lucia, "LIM-002", 8)
+    type_in(monkeypatch, "/confirmar", "/confirmar", "")
+    claude = ScriptedClaude()
+
+    chat.run(claude.client(), conn, lucia, MODEL)
+
+    output = capsys.readouterr().out
+    [order] = list_orders(conn, lucia)  # the second time there is nothing left to confirm
+    assert output.index("8 x Lavandina Brisol 5 L") < output.index(f"Pedido N.º {order.id} creado: Gs. 256.000")
+    assert "Entrega: 10/11/2026" in output
+    assert "No se creó el pedido: el borrador está vacío" in output
+    assert claude.requests == []
+
+
+def test_claude_is_told_about_the_confirmation(conn: Connection, lucia: User, monkeypatch: pytest.MonkeyPatch) -> None:
+    set_draft_line(conn, lucia, "LIM-002", 8)
+    type_in(monkeypatch, "/confirmar", "¿Cuándo llega?", "")
+    claude = ScriptedClaude(say("El martes 10/11."))
+
+    chat.run(claude.client(), conn, lucia, MODEL)
+
+    note, question = claude.requests[0]["messages"]
+    assert "Pedido N.º" in note["content"]
+    assert question["content"] == "¿Cuándo llega?"
+
+
+def test_writing_that_you_confirm_does_not_create_an_order(
+    conn: Connection, lucia: User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    set_draft_line(conn, lucia, "LIM-002", 8)
+    type_in(monkeypatch, "sí, confirmo", "")
+
+    chat.run(ScriptedClaude(say("Pedido creado")).client(), conn, lucia, MODEL)
+
+    assert list_orders(conn, lucia) == []
+
+
+def test_a_new_price_is_shown_and_has_to_be_confirmed_again(
+    conn: Connection, lucia: User, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    set_draft_line(conn, lucia, "LIM-002", 8)
+    conn.execute("UPDATE products SET unit_price = 33000 WHERE code = 'LIM-002'")
+    type_in(monkeypatch, "/confirmar", "/confirmar", "")
+
+    chat.run(ScriptedClaude().client(), conn, lucia, MODEL)
+
+    output = capsys.readouterr().out
+    rejected = output.index("No se creó el pedido: cambió un precio")
+    assert rejected < output.index("Total: Gs. 264.000") < output.index("creado: Gs. 264.000")
+    assert len(list_orders(conn, lucia)) == 1
+
+
+def test_says_how_much_stock_is_left(conn: Connection, lucia: User) -> None:
+    draft = set_draft_line(conn, lucia, "LIM-002", 8)
+    conn.execute("UPDATE products SET stock_units = 3 WHERE code = 'LIM-002'")
+
+    message = chat.confirm(conn, lucia, draft.version)
+
+    assert "De Lavandina Brisol 5 L pediste 8 unidades y quedan 3." in message
+    assert list_orders(conn, lucia) == []
+
+
+def test_does_not_confirm_a_draft_that_changed_somewhere_else(conn: Connection, lucia: User) -> None:
+    seen = set_draft_line(conn, lucia, "LIM-002", 8)
+    set_draft_line(conn, lucia, "LIM-002", 12)
+
+    assert "el borrador cambió" in chat.confirm(conn, lucia, seen.version)
+    assert list_orders(conn, lucia) == []
+
+
+def test_a_product_locked_by_someone_else_does_not_end_the_chat(
+    conn: Connection, lucia: User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    draft = set_draft_line(conn, lucia, "LIM-002", 8)
+
+    def locked(*_: object) -> None:
+        raise LockNotAvailable
+
+    monkeypatch.setattr(chat, "confirm_draft", locked)
+
+    assert "Probá /confirmar de nuevo" in chat.confirm(conn, lucia, draft.version)
+    assert get_draft(conn, lucia) == draft
+
+
+def test_a_mistyped_command_is_not_sent_to_claude(
+    conn: Connection, lucia: User, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    type_in(monkeypatch, "/confirma", "")
+    claude = ScriptedClaude()
+
+    chat.run(claude.client(), conn, lucia, MODEL)
+
+    assert "Ese comando no existe" in capsys.readouterr().out
+    assert claude.requests == []
 
 
 def test_missing_key_stops_the_command(monkeypatch: pytest.MonkeyPatch) -> None:
