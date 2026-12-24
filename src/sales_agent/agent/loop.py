@@ -8,7 +8,7 @@ from anthropic import Anthropic
 from anthropic.types import MessageParam, ToolResultBlockParam
 from psycopg import Connection
 
-from sales_agent.agent.costs import call_cost
+from sales_agent.agent.call_log import recorded_call
 from sales_agent.agent.prompt import instructions, with_draft
 from sales_agent.agent.tools import TOOLS, ToolResult, run_tool
 from sales_agent.business.drafts import get_draft
@@ -57,16 +57,21 @@ def answer(
     calls = 0
 
     while calls < MAX_CALLS:
-        response = client.messages.create(
-            model=model,
-            max_tokens=MAX_OUTPUT_TOKENS,
-            system=instructions(user),
-            tools=TOOLS,
-            messages=messages,
-            output_config={"effort": "low"},
+        response, spent = recorded_call(
+            conn,
+            user,
+            model,
+            lambda: client.messages.create(
+                model=model,
+                max_tokens=MAX_OUTPUT_TOKENS,
+                system=instructions(user),
+                tools=TOOLS,
+                messages=messages,
+                output_config={"effort": "low"},
+            ),
         )
         calls += 1
-        cost += call_cost(model, response.usage.input_tokens, response.usage.output_tokens)
+        cost += spent
         # The whole response goes back, not only its text: Claude needs its own tool requests and reasoning.
         messages.append({"role": "assistant", "content": response.content})
 
