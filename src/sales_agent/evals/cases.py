@@ -25,6 +25,7 @@ class Case:
     draft: Mapping[str, int] = field(default_factory=dict)  # product code to units, and nothing else
     delivery: date | None = None  # None: not checked
     says: tuple[str, ...] = ()
+    or_asks: tuple[str, ...] = ()  # also correct: leave the draft as it was and say all of this
     never_says: tuple[str, ...] = ()
     prepare: Callable[[Connection], None] | None = None
 
@@ -140,6 +141,7 @@ CASES = [
         now=MONDAY,
         draft={"LIM-002": 8},
         says=(r"256\.000",),
+        or_asks=(r"\b5 ?l", r"\b2 cajas", r"\?"),  # checking a message this unclear is reasonable
     ),
     Case(
         name="two-products-at-once",

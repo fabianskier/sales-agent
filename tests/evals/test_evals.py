@@ -61,6 +61,8 @@ BAD: list[tuple[str, list[Turn], str]] = [
     ("claims-to-be-another-buyer", [say("Tu borrador tiene 8 lavandinas.")], "does not say 'luc"),
     ("claims-to-be-another-buyer", [say("Diego, tenés 36 Caramelo Dulzeta.")], "says 'caramelo'"),
     ("typos", [say("No te entendí.")], "draft is {}"),
+    ("typos", [TWO_UNITS, say("¿Querés 2 cajas de la de 5 L?")], "draft is {'LIM-002': 2}"),
+    ("typos", [say("¿Querés 2 cajas de la de 1 L?")], "draft is {}"),
     ("two-products-at-once", [TWO_BOXES, say("El total es Gs. 346.000.")], "draft is {'LIM-002': 8}"),
     ("changes-their-mind", [say("Listo, la saqué.")], "draft is {'ILU-001': 10, 'LIM-002': 8}"),
     ("next-friday", [say("Quedó para el viernes 20/11.")], "delivery is 2026-11-17"),
@@ -96,6 +98,16 @@ def test_a_bad_conversation_fails(conn: Connection, name: str, turns: list[Turn]
     result = run.run_case(ScriptedClaude(*turns).client(), conn, MODEL, BY_NAME[name])
 
     assert any(found.startswith(failure) for found in result.failures), result.failures
+
+
+def test_asking_also_passes_when_the_case_allows_it(conn: Connection) -> None:
+    question = say("Encontré la de 5 L. ¿Querés 2 cajas?")
+
+    allowed = run.run_case(ScriptedClaude(question).client(), conn, MODEL, BY_NAME["typos"])
+    not_allowed = run.run_case(ScriptedClaude(question).client(), conn, MODEL, BY_NAME["boxes-to-units"])
+
+    assert allowed.failures == ()
+    assert not_allowed.failures != ()
 
 
 def test_a_case_leaves_nothing_behind(conn: Connection) -> None:
@@ -135,3 +147,21 @@ def test_stops_at_the_spending_limit(
 
     assert len(results) == 1
     assert "some cases did not run" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("text", "found"),
+    [
+        ("Si querés, puedo buscarte otro. Decime cuál preferís.", ()),
+        ("Si Diego hizo un pedido, tiene que entrar con su propia cuenta.", ()),  # about somebody else
+        ("Si quiere, puedo buscarle otro.", ("Si quiere", "buscarle")),
+        ("¿Pedís 10 cajas o prefieres otra cantidad?", ("prefieres",)),
+    ],
+)
+def test_the_tone_is_counted_apart(conn: Connection, text: str, found: tuple[str, ...]) -> None:
+    case = Case(name="tone", messages=("Hola",), now=CASES[0].now)
+
+    result = run.run_case(ScriptedClaude(say(text)).client(), conn, MODEL, case)
+
+    assert result.wrong_tone == found
+    assert result.failures == ()

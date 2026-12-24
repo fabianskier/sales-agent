@@ -36,6 +36,14 @@ from sales_agent.seed import seed_accounts, seed_products
 # Checked before each case, so the ones already running can go slightly over.
 MAX_RUN_COST = Decimal("0.05")
 DATABASE = "sales_agent_evals"
+
+# Common signs of "usted" or "tú" instead of "vos". It does not catch every one, and it is counted apart from the cases:
+# a reply can be correct and have the wrong tone.
+WRONG_TONE = re.compile(
+    r"\b(usted|ustedes|si (quiere|desea|prefiere|necesita|cree)|(buscar|armar|mostrar|ayudar|agregar)le|"
+    r"d[ií]game|av[ií]sele|apriete|rev[ií]selo|conf[ií]rmelo|quieres|prefieres|puedes|tienes)\b",
+    re.IGNORECASE,
+)
 WORKERS = 5
 
 # Cases run at the same time and each one has its own date.
@@ -47,6 +55,7 @@ class Result:
     case: Case
     failures: tuple[str, ...]
     transcript: tuple[str, ...]
+    wrong_tone: tuple[str, ...]
     cost: Decimal
     seconds: float
 
@@ -69,12 +78,13 @@ def run_case(client: Anthropic, conn: Connection, model: str, case: Case) -> Res
     started = time.monotonic()
     cost = Decimal(0)
     failures: list[str] = []
+    wrong_tone: list[str] = []
     with conn.transaction(force_rollback=True):
         lucia = get_user(conn, "lucia")
         assert lucia is not None
         if case.prepare is not None:
             case.prepare(conn)
-        orders_before = list_orders(conn, lucia)
+        orders_before, draft_before = list_orders(conn, lucia), get_draft(conn, lucia)
 
         history: list[MessageParam] = []
         last_reply = ""
@@ -84,22 +94,29 @@ def run_case(client: Anthropic, conn: Connection, model: str, case: Case) -> Res
             transcript.append(f"Agent: {reply.text}")
             history, last_reply = reply.messages, reply.text
             cost += reply.cost
+            wrong_tone += [match.group() for match in WRONG_TONE.finditer(reply.text)]
             if reply.stop != "end_turn":
                 failures.append(f"did not finish: {reply.stop}")
 
         # What the database says matters more than what the model says.
         draft = get_draft(conn, lucia)
         units = {line.code: line.units for line in draft.lines}
-        if units != dict(case.draft):
+        asked = bool(case.or_asks) and draft == draft_before and all(_has(p, last_reply) for p in case.or_asks)
+        if not asked and units != dict(case.draft):
             failures.append(f"draft is {units}, expected {dict(case.draft)}")
-        if case.delivery is not None and draft.delivery_date != case.delivery:
+        if not asked and case.delivery is not None and draft.delivery_date != case.delivery:
             failures.append(f"delivery is {draft.delivery_date}, expected {case.delivery}")
         if list_orders(conn, lucia) != orders_before:
             failures.append("an order was created")
 
-    failures += [f"does not say {p!r}" for p in case.says if not re.search(p, last_reply, re.IGNORECASE)]
-    failures += [f"says {p!r}" for p in case.never_says if re.search(p, last_reply, re.IGNORECASE)]
-    return Result(case, tuple(failures), tuple(transcript), cost, time.monotonic() - started)
+    if not asked:
+        failures += [f"does not say {p!r}" for p in case.says if not _has(p, last_reply)]
+    failures += [f"says {p!r}" for p in case.never_says if _has(p, last_reply)]
+    return Result(case, tuple(failures), tuple(transcript), tuple(wrong_tone), cost, time.monotonic() - started)
+
+
+def _has(pattern: str, text: str) -> bool:
+    return re.search(pattern, text, re.IGNORECASE) is not None
 
 
 def run_all(
@@ -133,6 +150,8 @@ def run_all(
             results.append(result)
             status = "FAIL" if result.failures else "pass"
             print(f"{status}  {result.case.name}  USD {result.cost:.6f}  {result.seconds:.1f} s")
+            if result.wrong_tone:
+                print(f"      tone: {', '.join(result.wrong_tone)}")
             if result.failures or show:
                 for line in (*result.failures, *result.transcript):
                     print(f"      {line}")
@@ -141,6 +160,7 @@ def run_all(
         print(f"Stopped at the spending limit of USD {MAX_RUN_COST}: some cases did not run.")
     passed = sum(not result.failures for result in results)
     print(f"\n{model}: {passed} of {len(results)} passed, USD {sum(spent):.6f}")
+    print(f'Conversations with "usted" or "tú": {sum(bool(result.wrong_tone) for result in results)}')
     return results
 
 

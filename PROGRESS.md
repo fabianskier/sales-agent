@@ -89,6 +89,9 @@ Con el caso más estricto dio 0 de 3, y 3 de 3 después de pasarle el nombre de 
 
 El agente se ajustó mirando estos mismos casos, así que el 15 de 15 no dice cómo le irá con otros.
 
+Una instrucción más fuerte contra el "usted" se probó y se descartó: con ella, el caso con errores de escritura armó el
+borrador 0 de 13 veces, contra 6 de 13 sin ella, y el "usted" aparecía solo en 1 de 45 charlas. Costo: USD 0,048.
+
 ## Prueba con un modelo local (2026-12-24)
 `qwen3:14b` en Ollama, en una MacBook Pro M5 de 24 GB, con nuestro bucle sin cambios. Usó bien las herramientas, pero tardó
 de 10 a 49 segundos por llamada y no aclaró que el viernes no había entrega. Con 4k de contexto una charla falló; con 16k
@@ -131,6 +134,10 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-24: el buscador convierte las medidas en código, porque son pocas y así no depende del modelo. Si la lista crece,
   conviene una búsqueda por significado.
 - 2026-12-24: sin MCP: un solo programa usa las herramientas. Serviría si otra aplicación las necesitara.
+- 2026-12-24: ante un mensaje muy mal escrito se acepta que el agente pregunte en vez de armar el borrador. En los claros
+  tiene que armarlo.
+- 2026-12-24: el tono ("usted" o "tú") se cuenta aparte y no reprueba un caso.
+- 2026-12-24: los casos dudosos se repiten 10 veces: con 3, uno que falla la mitad de las veces puede parecer resuelto.
 - 2026-12-24: los evals del paso 6 se hacen con código propio. En el paso 8 se prueba Laminar para ver las charlas.
 - 2026-12-24: Claude no recibe la fecha en las instrucciones: la pide con `get_delivery_dates`, que ya trae el día de la
   semana para que no lo calcule.
