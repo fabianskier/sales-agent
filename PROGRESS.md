@@ -1,6 +1,7 @@
 # Progreso
 
-**Paso actual: 7. Seguridad** (sin empezar). El paso 6 se cerró el 2026-12-24 con Haiku 5.5: 33 de 33 en los casos de ajuste
+**Paso actual: 7. Seguridad** (en curso: el código frena los ataques aunque Claude ya esté engañado, en
+`tests/agent/test_attacks.py`, y un mensaje de más de 1.000 letras no se manda ni se cobra). El paso 6 se cerró el 2026-12-24 con Haiku 5.5: 33 de 33 en los casos de ajuste
 y 26 de 30 en los reservados, medidos antes del último arreglo.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
@@ -33,8 +34,8 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** definir con el usuario qué ataques probar en el paso 7: datos ajenos, instrucciones escondidas en un mensaje
-y pedidos para saltarse las reglas. El login va aparte,
+**Lo próximo:** correr los mismos ataques con Haiku, para ver qué dice (por ejemplo, que no prometa un descuento), previo
+permiso para el gasto. El login va aparte,
 antes de la web. Las reglas están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la

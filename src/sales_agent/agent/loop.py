@@ -17,8 +17,10 @@ from sales_agent.business.users import User
 # Together these limit what one customer message can cost.
 MAX_CALLS = 5
 MAX_OUTPUT_TOKENS = 2_000
+MAX_MESSAGE_LENGTH = 1_000  # characters
 
 FALLBACK = "Perdón, no pude terminar de responder. Probá de nuevo con otras palabras."
+TOO_LONG = "Tu mensaje es muy largo. Acortalo a 1.000 letras o menos y mandalo de nuevo."
 
 
 @dataclass(frozen=True)
@@ -41,8 +43,13 @@ def answer(
 ) -> Reply:
     """Answer one customer message. Each call to Claude is billed, and there are at most MAX_CALLS.
 
+    A message that is too long is not sent to Claude and does not stay in the conversation.
+
     user is who logged in, and the tools act for them. on_tool is called after each tool runs, to show the steps.
     """
+    if len(text) > MAX_MESSAGE_LENGTH:
+        return Reply(TOO_LONG, list(history), "message_too_long", calls=0, cost=Decimal(0))
+
     start: list[MessageParam] = [*history, with_draft(text, get_draft(conn, user))]
     messages = list(start)
     cost = Decimal(0)
