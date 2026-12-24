@@ -1,6 +1,6 @@
 # Progreso
 
-**Paso actual: 6. Conversaciones de prueba** (en curso: 15 casos de unos 40). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
+**Paso actual: 6. Conversaciones de prueba** (en curso: 25 casos de unos 40, 10 de ellos reservados). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
 desde el chat, sin pasar por Claude. El usuario lo probó en la terminal y se creó el pedido.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
@@ -17,7 +17,8 @@ En `src/sales_agent/agent/`, todo lo que habla con Claude:
   `/confirmar` usa `confirm_draft` con la versión del borrador que se vio en pantalla.
 
 En `src/sales_agent/evals/`, las conversaciones de prueba:
-- `cases.py`: lo que escribe la clienta y el resultado correcto. `run.py`: las corre, revisa la base y el texto, y cuenta
+- `cases.py`: lo que escribe la clienta y el resultado correcto. `held_out.py`: 10 casos
+  reservados, que no se corren ni se miran para ajustar el agente; al final, `evals --final`. `run.py`: las corre, revisa la base y el texto, y cuenta
   aciertos, costo y tiempo. Corre 5 casos a la vez, en
   bases aparte, con un tope de USD 0,05.
 
@@ -31,7 +32,7 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 **Para correr los evals (se cobra):** `uv run --env-file .env evals`. Con `--repeat 3` repite cada caso y con
 `--show` muestra todas las charlas.
 
-**Lo próximo:** sumar casos hasta llegar a unos 40, con unos 10 reservados para el final. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
+**Lo próximo:** sumar casos hasta llegar a unos 40, sin contar con los reservados para ajustar. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
 antes de la web. Las reglas están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la

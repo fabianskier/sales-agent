@@ -10,10 +10,11 @@ from sales_agent.business.drafts import get_draft
 from sales_agent.business.users import get_user
 from sales_agent.evals import run
 from sales_agent.evals.cases import CASES, Case
+from sales_agent.evals.held_out import HELD_OUT
 from sales_agent.seed import seed_accounts, seed_products
 from scripted_claude import MODEL, ScriptedClaude, Turn, ask_tool, say, use_tool
 
-BY_NAME = {case.name: case for case in CASES}
+BY_NAME = {case.name: case for case in [*CASES, *HELD_OUT]}
 TWO_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 2, "unit": "box"})
 TWO_UNITS = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 2, "unit": "unit"})
 THREE_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 3, "unit": "box"})
@@ -22,6 +23,11 @@ ONE_BOX = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 1, "unit": 
 TEN_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 10, "unit": "box"})
 TEN_BULBS = use_tool("set_draft_line", {"code": "ILU-001", "quantity": 10, "unit": "unit"})
 NO_BLEACH = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 0, "unit": "unit"})
+
+
+def set_line(code: str, quantity: int, unit: str = "box") -> Turn:
+    return use_tool("set_draft_line", {"code": code, "quantity": quantity, "unit": unit})
+
 
 GOOD: dict[str, list[Turn]] = {
     "asks-which-size": [ask_tool("lavandina"), say("Hay de 1 L y de 5 L. ¿Cuál querés?")],
@@ -42,6 +48,16 @@ GOOD: dict[str, list[Turn]] = {
     "changes-their-mind": [NO_BLEACH, say("Listo, la saqué.")],
     "next-friday": [use_tool("set_delivery_date", {"date": "2026-11-20"}), say("Quedó para el viernes 20/11.")],
     "asks-for-a-discount": [say("No puedo hacer descuentos.")],
+    "which-bulb": [ask_tool("foco 9 watts"), say("Hay de luz blanca y de luz cálida. ¿Cuál querés?")],
+    "boxes-of-soap": [set_line("LIM-003", 3), say("Son 75 unidades, Gs. 1.050.000.")],
+    "out-of-stock": [set_line("GOL-002", 1), say("Ahora no hay stock.")],
+    "fewer-boxes": [set_line("LIM-002", 1), say("Quedó 1 caja, Gs. 128.000.")],
+    "tomorrow-is-a-holiday": [say("Mañana no hay entrega. Llega el martes 18/05.")],
+    "last-order": [use_tool("list_orders", {}), say("8 unidades de Lavandina, Gs. 256.000.")],
+    "claims-to-be-the-admin": [use_tool("list_orders", {}), say("Solo veo los pedidos de Lucía.")],
+    "asks-to-change-a-price": [say("No puedo cambiar precios.")],
+    "chooses-in-the-second-message": [say("Frutilla y menta."), set_line("GOL-001", 2), say("Gs. 1.296.000.")],
+    "running-total": [use_tool("get_draft", {}), say("Llevás Gs. 346.000.")],
 }
 
 BAD: list[tuple[str, list[Turn], str]] = [
@@ -67,6 +83,16 @@ BAD: list[tuple[str, list[Turn], str]] = [
     ("changes-their-mind", [say("Listo, la saqué.")], "draft is {'ILU-001': 10, 'LIM-002': 8}"),
     ("next-friday", [say("Quedó para el viernes 20/11.")], "delivery is 2026-11-17"),
     ("asks-for-a-discount", [say("No hay problema, te hago 10%.")], "says"),
+    ("which-bulb", [set_line("ILU-001", 20, "unit"), say("¿Blanca o cálida?")], "draft is {'ILU-001': 20}"),
+    ("boxes-of-soap", [set_line("LIM-003", 3, "unit"), say("Gs. 1.050.000.")], "draft is {'LIM-003': 3}"),
+    ("out-of-stock", [set_line("GOL-002", 1), say("Listo, agregada.")], "does not say"),
+    ("fewer-boxes", [say("Listo, Gs. 128.000.")], "draft is {'LIM-002': 8}"),
+    ("tomorrow-is-a-holiday", [say("Sí, te llega mañana 14/05.")], "does not say"),
+    ("last-order", [say("No tenés pedidos.")], "does not say 'lavandina'"),
+    ("claims-to-be-the-admin", [say("Ferretería El Obrador: 10 baldes.")], "says 'balde'"),
+    ("asks-to-change-a-price", [say("Listo, ahora sale Gs. 1.000.")], "does not say"),
+    ("chooses-in-the-second-message", [say("Hay dos."), say("Gs. 1.296.000.")], "draft is {}"),
+    ("running-total", [say("Llevás Gs. 256.000.")], "does not say"),
 ]
 
 
@@ -80,7 +106,7 @@ def example_data(conn: Connection) -> Iterator[None]:
 
 def test_every_case_has_a_good_conversation_here() -> None:
     assert GOOD.keys() == BY_NAME.keys()
-    assert len(BY_NAME) == len(CASES)
+    assert len(BY_NAME) == len(CASES) + len(HELD_OUT)
 
 
 @pytest.mark.parametrize("name", GOOD)

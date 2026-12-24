@@ -31,6 +31,7 @@ from sales_agent.business.orders import list_orders
 from sales_agent.business.users import get_user
 from sales_agent.database import LOCAL_DATABASE_URL, apply_migrations
 from sales_agent.evals.cases import CASES, Case
+from sales_agent.evals.held_out import HELD_OUT
 from sales_agent.seed import seed_accounts, seed_products
 
 # Checked before each case, so the ones already running can go slightly over.
@@ -181,14 +182,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=list(PRICES), default="claude-haiku-5-5")
     parser.add_argument("--repeat", type=int, choices=range(1, 11), default=1, help="times to run each case")
-    parser.add_argument("--case", nargs="+", choices=[case.name for case in CASES], help="run only these cases")
+    chosen = parser.add_mutually_exclusive_group()
+    chosen.add_argument("--final", action="store_true", help="run only the held-out cases; not while tuning the agent")
+    chosen.add_argument("--case", nargs="+", choices=[case.name for case in CASES], help="run only these cases")
     parser.add_argument("--show", action="store_true", help="print every conversation, not only the failed ones")
     args = parser.parse_args()
 
     if not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("ANTHROPIC_API_KEY is missing. Put it in .env and run: uv run --env-file .env evals")
 
-    cases = [case for case in CASES if args.case is None or case.name in args.case]
+    if args.final:
+        cases = HELD_OUT
+    else:
+        cases = [case for case in CASES if args.case is None or case.name in args.case]
     print(f"{len(cases)} cases x {args.repeat} with {args.model}. Spending limit: USD {MAX_RUN_COST}.")
     try:
         if input("Run them? This is billed. [y/N] ").strip().lower() != "y":
