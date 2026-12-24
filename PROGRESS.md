@@ -1,6 +1,6 @@
 # Progreso
 
-**Paso actual: 8. Registro de errores, tiempos y costos** (sin empezar). El paso 7 se cerró el 2026-12-24: el código frena los
+**Paso actual: 8. Registro de errores, tiempos y costos** (en curso). El paso 7 se cerró el 2026-12-24: el código frena los
 ataques aunque Claude ya esté engañado (`tests/agent/test_attacks.py`), y Haiku 5.5 rechazó 30 de 30 (6 casos, 5 veces).
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
@@ -33,8 +33,12 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** el límite de gasto diario de USD 1 y el registro de cada llamada (costo, tiempo y error). Después, probar
-Laminar. El login va aparte, antes de la web. Las reglas están en `docs/product.md`.
+**Lo próximo:** probar Laminar para ver las charlas paso a paso (necesita una cuenta: preguntar antes). El registro de cada
+llamada (`call_log.py`) y el límite de USD 1 por día (`daily_limit.py`) ya están. El login va aparte, antes de la web. Las
+reglas están en `docs/product.md`.
+
+**Para la web (paso 9):** limitar el largo total de una charla. Si Claude recibiera más de 100.000 tokens, `call_cost` falla
+después de la llamada y ese gasto no se registra. En la terminal no pasa, por el tope de USD 0,05.
 
 **Abierto:** Haiku a veces usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
 
@@ -161,3 +165,7 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-24: la seguridad no depende de que Claude resista el engaño: se prueba con un Claude simulado que ya obedece al
   atacante. Los casos con Haiku solo miden lo que dice.
 - 2026-12-24: un mensaje de más de 1.000 letras no se manda a Claude ni se cobra.
+- 2026-12-24: cada llamada a Claude se registra sin el texto de la charla. Si falla, el costo queda vacío: no se inventa.
+- 2026-12-24: el límite diario suma a todos los clientes desde la medianoche de Paraguay y se revisa antes de cada llamada,
+  dejando lugar para la más cara posible. Una falla que quizás se cobró cuenta como la más cara. Llamadas simultáneas
+  pueden pasarse un poco. No cuenta los evals ni `first-call`.
