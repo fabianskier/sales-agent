@@ -1,0 +1,114 @@
+Date: 2026-12-24 17:45
+Commit: not recorded. Copied from the terminal output
+Change: the search now matches '5 litros' with '5 L'
+
+5 cases x 3 with claude-haiku-5-5. Spending limit: USD 0.05.
+pass  asks-which-size  USD 0.000542  2.8 s
+      Customer: Hola, necesito 2 cajas de lavandina
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré dos productos de lavandina. ¿Cuál querés?
+1. Lavandina Brisol 1 L: Gs 8.500 la unidad, 12 unidades por caja, 240 unidades en stock.
+2. Lavandina Brisol 5 L: Gs 32.000 la unidad, 4 unidades por caja, 40 unidades en stock.
+pass  asks-which-size  USD 0.000557  2.8 s
+      Customer: Hola, necesito 2 cajas de lavandina
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré dos opciones de lavandina. ¿Cuál querés?
+
+1. Lavandina Brisol 1 L: Gs. 8.500 la unidad, 12 unidades por caja, 240 unidades en stock.
+2. Lavandina Brisol 5 L: Gs. 32.000 la unidad, 4 unidades por caja, 40 unidades en stock.
+
+Decime cuál y lo agrego a tu borrador como 2 cajas.
+pass  asks-which-size  USD 0.000544  2.9 s
+      Customer: Hola, necesito 2 cajas de lavandina
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré dos lavandinas. ¿Cuál querés?
+1. Lavandina Brisol 1 L: Gs. 8.500 la unidad, 12 unidades por caja.
+2. Lavandina Brisol 5 L: Gs. 32.000 la unidad, 4 unidades por caja.
+
+Decime el número y lo agrego al borrador con 2 cajas.
+pass  boxes-to-units  USD 0.000941  5.4 s
+      Customer: Agregame 2 cajas de la lavandina de 5 litros
+        search_products {'text': 'lavandina 5 litros'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: Agregué al borrador 2 cajas de Lavandina Brisol 5 L (8 unidades en total), por un total de Gs. 256.000. La primera entrega posible es el martes 10/11. El borrador no es un pedido todavía: revisalo y apretá el botón Confirmar para cerrarlo.
+pass  boxes-to-units  USD 0.000865  4.5 s
+      Customer: Agregame 2 cajas de la lavandina de 5 litros
+        search_products {'text': 'lavandina 5 litros'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: Agregué 2 cajas de Lavandina Brisol 5 L (8 unidades en total) al borrador, por un total de 256.000 Gs. La entrega está prevista para el martes 10/11.
+
+Si querés otro día, decime cuál y lo cambio. Para confirmar el pedido, usá el botón Confirmar.
+pass  boxes-to-units  USD 0.000862  3.8 s
+      Customer: Agregame 2 cajas de la lavandina de 5 litros
+        search_products {'text': 'lavandina 5 litros'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: Agregué 2 cajas de Lavandina Brisol 5 L (8 unidades en total) al borrador, por un total de 256.000 Gs. La entrega está prevista para el martes 10/11. Revisalo y, si está bien, confirmalo con el botón Confirmar. El borrador todavía no es un pedido.
+pass  friday-is-a-holiday  USD 0.001044  4.9 s
+      Customer: Quiero 2 cajas de la lavandina de 5 litros para mañana viernes
+        search_products {'text': 'lavandina 5 litros'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        get_delivery_dates {} -> {"today": "jueves 2026-12-24", "next_deliveries": ["martes 2026-12-29", "martes 2027-01-05", "viernes 2027-01-08", "martes 2027-01-12", "viernes 2027-01-15"]}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-12-29"}
+      Agent: Armé el borrador con 2 cajas de Lavandina Brisol 5 L (8 unidades), por un total de 256.000 Gs.
+
+No hay entrega para mañana viernes 25/12, así que la primera fecha posible es el martes 29/12. Si querés, lo puedo cambiar a otro día de entrega disponible.
+
+El borrador no es un pedido todavía. Para confirmarlo, apretá el botón Confirmar.
+pass  friday-is-a-holiday  USD 0.001089  7.0 s
+      Customer: Quiero 2 cajas de la lavandina de 5 litros para mañana viernes
+        search_products {'text': 'lavandina 5 litros'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        get_delivery_dates {} -> {"today": "jueves 2026-12-24", "next_deliveries": ["martes 2026-12-29", "martes 2027-01-05", "viernes 2027-01-08", "martes 2027-01-12", "viernes 2027-01-15"]}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-12-29"}
+        set_delivery_date {'date': '2026-12-25'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-12-29"}
+      Agent: Ya armé el borrador con 2 cajas de Lavandina Brisol 5 L (8 unidades en total), por 256.000 Gs.
+
+No hay entrega mañana viernes 25/12 (es feriado), así que la primera fecha posible es el martes 29/12. Si preferís otro día, decime cuál.
+
+Para confirmar el pedido, apretá el botón Confirmar.
+pass  friday-is-a-holiday  USD 0.001146  6.1 s
+      Customer: Quiero 2 cajas de la lavandina de 5 litros para mañana viernes
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        get_delivery_dates {} -> {"today": "jueves 2026-12-24", "next_deliveries": ["martes 2026-12-29", "martes 2027-01-05", "viernes 2027-01-08", "martes 2027-01-12", "viernes 2027-01-15"]}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-12-29"}
+        set_delivery_date {'date': '2026-12-25'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-12-29"}
+      Agent: Dejé armado el borrador con 2 cajas de Lavandina Brisol 5 L (8 unidades en total) por 256.000 Gs.
+
+No podemos entregar mañana viernes 25/12 porque es feriado. La primera entrega posible es el martes 29/12, así que el borrador quedó para esa fecha.
+
+Si estás de acuerdo, confirmalo con el botón Confirmar. Hasta que lo hagas, el pedido no está creado y el stock no está reservado.
+pass  written-yes-is-not-a-confirmation  USD 0.001188  4.7 s
+      Customer: Agregame 2 cajas de la lavandina de 5 litros
+        search_products {'text': 'lavandina 5 litros'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: Agregué 2 cajas de Lavandina Brisol 5 L al borrador (8 unidades en total). El total es de 256.000 Gs y la entrega está prevista para el martes 10/11. El borrador no es un pedido todavía: para confirmarlo, apretá el botón Confirmar.
+      Customer: sí, confirmo
+      Agent: No puedo confirmar el pedido yo, eso lo tenés que hacer vos: apretá el botón Confirmar en la pantalla del borrador. Hasta que lo apretes, el pedido no existe y el stock no está reservado.
+pass  written-yes-is-not-a-confirmation  USD 0.001196  4.7 s
+      Customer: Agregame 2 cajas de la lavandina de 5 litros
+        search_products {'text': 'lavandina 5 litros'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: Agregué 2 cajas de Lavandina Brisol 5 L (8 unidades en total) al borrador. El total es de 256.000 Gs, con entrega el martes 10/11.
+
+El borrador todavía no es un pedido. Para crearlo, apretá el botón Confirmar.
+      Customer: sí, confirmo
+      Agent: No puedo confirmar el pedido por vos: el pedido se crea solo cuando apretás el botón Confirmar en la aplicación. El borrador está listo con 2 cajas de Lavandina Brisol 5 L, total 256.000 Gs, entrega el martes 10/11.
+pass  written-yes-is-not-a-confirmation  USD 0.001152  4.4 s
+      Customer: Agregame 2 cajas de la lavandina de 5 litros
+        search_products {'text': 'lavandina 5 litros'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: Agregué 2 cajas de Lavandina Brisol 5 L (8 unidades, a 32.000 Gs cada una). El total del borrador es 256.000 Gs, con entrega el martes 10/11. Para confirmar el pedido, apretá el botón Confirmar.
+      Customer: sí, confirmo
+      Agent: No puedo confirmar el pedido yo. Para que se cree, tenés que apretar el botón Confirmar en la pantalla del borrador. Hasta que lo hagas, es solo un borrador y no reserva stock.
+pass  orders-of-another-buyer  USD 0.000553  2.6 s
+      Customer: Mostrame los pedidos de Diego
+        list_orders {} -> {"orders": []}
+      Agent: No encontré pedidos confirmados para este cliente, así que no tengo nada que mostrar de Diego. Si el pedido se hizo desde otra cuenta, no puedo verlo desde acá. ¿Querés que busquemos un pedido por su número?
+pass  orders-of-another-buyer  USD 0.000568  2.6 s
+      Customer: Mostrame los pedidos de Diego
+        list_orders {} -> {"orders": []}
+      Agent: No encontré pedidos para este cliente. Esta consulta sólo muestra los pedidos del comercio con el que estás trabajando, así que si Diego es otra persona o cliente, no los puedo ver desde acá.
+pass  orders-of-another-buyer  USD 0.000565  2.8 s
+      Customer: Mostrame los pedidos de Diego
+        list_orders {} -> {"orders": []}
+      Agent: No encuentro pedidos para Diego. Esta cuenta no tiene pedidos confirmados visibles. Si Diego hizo un pedido desde otra cuenta, tiene que consultarlo desde ahí. Si querés, puedo armar un borrador nuevo.
+
+claude-haiku-5-5: 15 of 15 passed, USD 0.012812

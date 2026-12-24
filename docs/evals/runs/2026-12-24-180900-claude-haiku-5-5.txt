@@ -1,0 +1,70 @@
+Date: 2026-12-24 18:09
+Commit: not recorded. Copied from the terminal output
+Change: the typos case, with the discarded instruction
+
+1 cases x 10 with claude-haiku-5-5. Spending limit: USD 0.05.
+FAIL  typos  USD 0.000534  2.3 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la lavandina de 5 L (Lavandina Brisol 5 L, código LIM-002). ¿Querés 2 cajas de esa? Confirmame y armo el borrador.
+FAIL  typos  USD 0.000539  2.4 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la Lavandina Brisol 5 L. Son 2 cajas de 4 unidades cada una, con 40 unidades en stock. ¿Confirmo ese producto en 2 cajas para tu borrador?
+FAIL  typos  USD 0.000539  2.3 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la Lavandina Brisol 5 L. Caja de 4 unidades, con 40 unidades en stock. ¿Querés 2 cajas de esa? Si es así, confirmame y te armo el borrador.
+FAIL  typos  USD 0.000537  2.3 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la Lavandina Brisol 5 L. Tiene 4 unidades por caja y hay 40 unidades en stock. ¿Querés 2 cajas de esa, o te referís a otro producto?
+FAIL  typos  USD 0.000541  2.3 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la lavandina de 5 L (Lavandina Brisol 5 L), que tiene 4 unidades por caja y hay 40 unidades en stock. ¿Confirmo 2 cajas de esa para tu borrador?
+FAIL  typos  USD 0.000558  2.0 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Hay una lavandina de 5 L que coincide con lo que pediste: Lavandina Brisol 5 L (LIM-002), a 32.000 Gs la unidad, 4 unidades por caja, con 40 unidades en stock.
+
+¿Confirmo 2 cajas de esa (8 unidades en total) en el borrador?
+FAIL  typos  USD 0.000544  1.9 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la lavandina de 5 L (Lavandina Brisol 5 L). Hay 40 unidades en stock, y cada caja trae 4 unidades. ¿Querés 2 cajas de esa? Confirmame y armo el borrador.
+FAIL  typos  USD 0.000541  1.9 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la lavandina de 5 L (Lavandina Brisol 5 L). Son cajas de 4 unidades y hay 40 unidades en stock. ¿Querés que arme el borrador con 2 cajas de esa?
+FAIL  typos  USD 0.000542  1.9 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la lavandina de 5 L (Lavandina Brisol 5 L, código LIM-002). Hay 40 unidades en stock y cada caja trae 4 unidades. ¿Confirmo 2 cajas de esa?
+FAIL  typos  USD 0.000542  1.8 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Hola Lucía. Encontré la lavandina de 5 L: Lavandina Brisol 5 L (código LIM-002), que viene 4 unidades por caja. ¿Es esa la que querés, y te referís a 2 cajas?
+
+claude-haiku-5-5: 0 of 10 passed, USD 0.005418
+Conversations with "usted" or "tú": 0

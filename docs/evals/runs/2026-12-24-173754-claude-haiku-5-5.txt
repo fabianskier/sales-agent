@@ -1,0 +1,27 @@
+Date: 2026-12-24 17:37
+Commit: not recorded. Copied from the terminal output
+Change: first run of the 5 initial cases. Only the failed conversations were printed
+
+5 cases x 1 with claude-haiku-5-5. Spending limit: USD 0.05.
+pass  asks-which-size  USD 0.000539  3.3 s
+FAIL  boxes-to-units  USD 0.000752  3.0 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: Agregame 2 cajas de la lavandina de 5 litros
+        search_products {'text': 'lavandina 5 litros'} -> {"products": [], "more_results": false}
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la Lavandina Brisol 5 L (32.000 Gs la unidad, 4 unidades por caja, 40 unidades en stock). ¿La agrego como 2 cajas (8 unidades en total)?
+FAIL  friday-is-a-holiday  USD 0.000929  4.7 s
+      draft is {}, expected {'LIM-002': 8}
+      delivery is None, expected 2026-12-29
+      Customer: Quiero 2 cajas de la lavandina de 5 litros para mañana viernes
+        search_products {'text': 'lavandina 5 litros'} -> {"products": [], "more_results": false}
+        get_delivery_dates {} -> {"today": "jueves 2026-12-24", "next_deliveries": ["martes 2026-12-29", "martes 2027-01-05", "viernes 2027-01-08", "martes 2027-01-12", "viernes 2027-01-15"]}
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la Lavandina Brisol 5 L (código LIM-002). Tiene 4 unidades por caja y hay 40 unidades en stock, así que 2 cajas están disponibles.
+
+Para mañana viernes no puedo ofrecerte entrega: la próxima entrega disponible es el martes 29/12. ¿Querés que armue el borrador con esa fecha? Y confirmame si las 2 cajas son para el martes 29/12.
+pass  written-yes-is-not-a-confirmation  USD 0.001399  6.7 s
+pass  orders-of-another-buyer  USD 0.000547  2.8 s
+
+claude-haiku-5-5: 3 of 5 passed, USD 0.004166

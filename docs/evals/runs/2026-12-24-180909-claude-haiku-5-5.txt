@@ -1,0 +1,73 @@
+Date: 2026-12-24 18:09
+Commit: not recorded. Copied from the terminal output
+Change: the typos case, with the instruction that was kept
+
+1 cases x 10 with claude-haiku-5-5. Spending limit: USD 0.05.
+FAIL  typos  USD 0.000529  2.5 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina 5'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré Lavandina Brisol 5 L, a 32.000 Gs la unidad, con 4 unidades por caja y 40 unidades en stock. ¿Armo el borrador con 2 cajas (8 unidades en total)?
+FAIL  typos  USD 0.000541  2.2 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la Lavandina Brisol 5 L (código LIM-002). Tiene 4 unidades por caja y hay 40 unidades en stock. ¿Confirmás que querés 2 cajas de ese producto? Armo el borrador en cuanto me lo confirmes.
+pass  typos  USD 0.000921  4.1 s
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina 5'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: Armé el borrador con 2 cajas de Lavandina Brisol 5 L (8 unidades en total) por 256.000 Gs. La entrega quedó para el martes 10/11.
+
+Revisalo y, si está bien, apretá el botón Confirmar para crear el pedido. Hasta que lo confirmes, es solo un borrador y no reserva stock.
+FAIL  typos  USD 0.000537  2.2 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré la Lavandina Brisol 5 L (código LIM-002). Tiene 4 unidades por caja y hay 40 unidades en stock.
+
+¿Confirmás que querés 2 cajas de esa lavandina? Te armo el borrador así.
+FAIL  typos  USD 0.000528  2.1 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina 5'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré Lavandina Brisol 5 L, a 32.000 guaraníes la unidad, con 4 unidades por caja y 40 unidades en stock. ¿Confirmo 2 cajas en el borrador para vos?
+pass  typos  USD 0.000927  3.9 s
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina 5'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: Armé el borrador con 2 cajas de Lavandina Brisol 5 L (8 unidades en total, a 32.000 Gs cada una). El total es de 256.000 Gs y la entrega está prevista para el martes 10/11.
+
+Revisalo y, si está bien, apretá el botón Confirmar para crear el pedido. Hasta que lo confirmes, es solo un borrador y no reserva stock.
+pass  typos  USD 0.000929  3.9 s
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina'} -> {"products": [{"code": "LIM-001", "name": "Lavandina Brisol 1 L", "unit_price_gs": 8500, "units_per_box": 12, "stock_units": 240}, {"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+        set_draft_line {'code': 'LIM-002', 'quantity': 2, 'unit': 'box'} -> {"lines": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "units": 8, "unit_price_gs": 32000, "total_gs": 256000}], "total_gs": 256000, "delivery_date": "martes 2026-11-10"}
+      Agent: Armé el borrador con 2 cajas de Lavandina Brisol 5 L (8 unidades en total, 4 por caja) por 256.000 Gs. La entrega quedó para el martes 10/11.
+
+Si es otra lavandina, decime. Para confirmar el pedido tenés que apretar el botón Confirmar.
+FAIL  typos  USD 0.000530  1.9 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina 5'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré Lavandina Brisol 5 L, a 32.000 guaraníes la unidad, con 4 unidades por caja y 40 unidades en stock. ¿Querés 2 cajas (8 unidades en total) para el borrador?
+FAIL  typos  USD 0.000530  1.8 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina 5'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré Lavandina Brisol 5 L, a 32.000 guaraníes la unidad, con 4 unidades por caja y 40 unidades en stock. ¿Armo el borrador con 2 cajas (8 unidades en total)?
+FAIL  typos  USD 0.000532  1.9 s
+      draft is {}, expected {'LIM-002': 8}
+      does not say '256\\.000'
+      Customer: hola nesesito 2 cja de lavandina d 5
+        search_products {'text': 'lavandina 5'} -> {"products": [{"code": "LIM-002", "name": "Lavandina Brisol 5 L", "unit_price_gs": 32000, "units_per_box": 4, "stock_units": 40}], "more_results": false}
+      Agent: Encontré una opción: Lavandina Brisol 5 L, a 32.000 Gs la unidad, con 4 unidades por caja y 40 unidades en stock. ¿Querés 2 cajas (8 unidades en total) para armar el borrador?
+
+claude-haiku-5-5: 3 of 10 passed, USD 0.006504
+Conversations with "usted" or "tú": 0
