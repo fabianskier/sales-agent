@@ -35,8 +35,8 @@ def seed_accounts(conn: Connection) -> int:
     if get_user(conn, "admin") is not None:
         return 0
 
-    mari = add_shop(conn, "Despensa Ña Mari")
-    obrador = add_shop(conn, "Ferretería El Obrador")
+    mari = add_shop(conn, "Despensa Ña Mari", zone="Luque")
+    obrador = add_shop(conn, "Ferretería El Obrador", zone="San Lorenzo")
     users = [
         add_user(conn, username="mari", name="Mari", role="owner", shop_id=mari),
         add_user(conn, username="lucia", name="Lucía", role="buyer", shop_id=mari),

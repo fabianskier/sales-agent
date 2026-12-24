@@ -5,6 +5,7 @@ description = "A sales agent for a fictional Paraguayan distributor"
 requires-python = ">=3.15"
 dependencies = [
     "psycopg[binary]>=3.3.11",
+    "tzdata>=2026.6",
 ]
 
 [project.scripts]

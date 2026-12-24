@@ -1,15 +1,16 @@
 # Progreso
 
-**Paso actual: 2. Productos, stock y pedidos** (iniciado el 2026-12-22).
+**Paso actual: 2. Productos, stock y pedidos** (terminado, falta que el usuario lo revise).
 
 **Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker, tabla `products`, comando
 `setup-db` con datos inventados, `take_stock`, que descuenta sin vender de más, tablas `shops` y `users` con roles, y
-el borrador con versión, total y vencimiento, `confirm_draft`, que crea el pedido una sola vez, y la consulta de pedidos según el rol. Todo con pruebas.
+el borrador con versión, total y vencimiento, `confirm_draft`, que crea el pedido una sola vez, la consulta de pedidos según el rol y las fechas de
+entrega por zona. Todo con pruebas.
 
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
-**Lo próximo:** zonas y fechas de entrega (el pedido todavía no tiene fecha). El login va aparte, antes de la web. Las
-reglas están en `docs/product.md`.
+**Lo próximo:** decidir si se tienen en cuenta los feriados. Después, paso 3: primera llamada a Claude, que necesita una
+cuenta y una clave de Anthropic. El login va aparte, antes de la web. Las reglas están en `docs/product.md`.
 
 ## Plan
 
@@ -53,3 +54,5 @@ Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
 - 2026-12-23: confirmar dos veces la misma versión devuelve el mismo pedido. La base también lo impide con una regla única.
 - 2026-12-23: al confirmar, los productos se bloquean en orden de código y se espera como máximo 3 segundos.
 - 2026-12-23: un pedido ajeno y uno inexistente responden igual, para no revelar qué pedidos hay.
+- 2026-12-24: el borrador siempre tiene fecha de entrega. Si se pasa el corte antes de confirmar, se muestra la nueva
+  fecha y se confirma otra vez. Se puede pedir con hasta 30 días de anticipación.

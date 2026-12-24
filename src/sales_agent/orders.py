@@ -1,9 +1,10 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from psycopg import Connection
 
+from sales_agent import deliveries
 from sales_agent.drafts import Draft, get_draft
 from sales_agent.pricing import line_total
 from sales_agent.stock import take_stock
@@ -31,6 +32,7 @@ class Order:
     created_at: datetime
     shop: str
     buyer: str
+    delivery_date: date
     lines: tuple[OrderLine, ...]
 
     @property
@@ -54,7 +56,7 @@ class Confirmed:
 class NotConfirmed:
     """No order was created. The draft is the one the customer has to review now."""
 
-    reason: Literal["draft_changed", "draft_empty", "price_changed", "not_enough_stock"]
+    reason: Literal["draft_changed", "draft_empty", "delivery_changed", "price_changed", "not_enough_stock"]
     draft: Draft
     shortages: tuple[Shortage, ...] = ()
 
@@ -86,7 +88,7 @@ def get_order(conn: Connection, user: User, order_id: int) -> Order | None:
 def _find_orders(conn: Connection, user: User, *, order_id: int | None, limit: int) -> list[Order]:
     rows = conn.execute(
         f"""
-        SELECT orders.id, orders.created_at, shops.name, users.name
+        SELECT orders.id, orders.created_at, shops.name, users.name, orders.delivery_date
         FROM orders
         JOIN shops ON shops.id = orders.shop_id
         JOIN users ON users.id = orders.user_id
@@ -112,8 +114,15 @@ def _find_orders(conn: Connection, user: User, *, order_id: int | None, limit: i
         lines[found_id].append(OrderLine(code, name, units, unit_price))
 
     return [
-        Order(id=found_id, created_at=created_at, shop=shop, buyer=buyer, lines=tuple(lines[found_id]))
-        for found_id, created_at, shop, buyer in rows
+        Order(
+            id=found_id,
+            created_at=created_at,
+            shop=shop,
+            buyer=buyer,
+            delivery_date=delivery_date,
+            lines=tuple(lines[found_id]),
+        )
+        for found_id, created_at, shop, buyer, delivery_date in rows
     ]
 
 
@@ -145,7 +154,13 @@ def confirm_draft(conn: Connection, user: User, version: int) -> Confirmed | Not
     if not draft.lines:
         return NotConfirmed("draft_empty", draft)
 
-    # 4. Lock the products, always in the same order, so two customers cannot block each other forever.
+    # 4. The cutoff may have passed since the customer saw the date.
+    weekdays, now = deliveries.delivery_weekdays(conn, user), deliveries.current_time()
+    if draft.delivery_date is None or not deliveries.can_deliver(draft.delivery_date, weekdays, now):
+        _next_version(conn, user, deliveries.next_delivery(weekdays, now, draft.delivery_date))
+        return NotConfirmed("delivery_changed", get_draft(conn, user))
+
+    # 5. Lock the products, always in the same order, so two customers cannot block each other forever.
     current = conn.execute(
         """
         SELECT products.code, products.unit_price, products.stock_units
@@ -160,7 +175,7 @@ def confirm_draft(conn: Connection, user: User, version: int) -> Confirmed | Not
     prices = {code: unit_price for code, unit_price, _ in current}
     stock = {code: stock_units for code, _, stock_units in current}
 
-    # 5. Check everything before changing any stock.
+    # 6. Check everything before changing any stock.
     shortages = tuple(
         Shortage(line.code, requested=line.units, available=stock[line.code])
         for line in draft.lines
@@ -168,17 +183,18 @@ def confirm_draft(conn: Connection, user: User, version: int) -> Confirmed | Not
     )
     if any(line.unit_price != prices[line.code] for line in draft.lines):
         _use_current_prices(conn, user)
+        _next_version(conn, user, draft.delivery_date)
         return NotConfirmed("price_changed", get_draft(conn, user), shortages)
     if shortages:
         return NotConfirmed("not_enough_stock", draft, shortages)
 
-    # 6. Deduct the stock, create the order and empty the draft.
+    # 7. Deduct the stock, create the order and empty the draft.
     for line in draft.lines:
         if not take_stock(conn, line.code, line.units):
             raise RuntimeError(f"stock of {line.code} changed while it was locked")
-    order_id = _save_order(conn, user, version)
+    order_id = _save_order(conn, user, version, draft.delivery_date)
     conn.execute("DELETE FROM draft_lines WHERE user_id = %s", (user.id,))
-    _next_version(conn, user)
+    _next_version(conn, user, delivery_date=None)
     return Confirmed(_own_order(conn, user, order_id))
 
 
@@ -192,17 +208,23 @@ def _use_current_prices(conn: Connection, user: User) -> None:
         """,
         (user.id,),
     )
-    _next_version(conn, user)
 
 
-def _next_version(conn: Connection, user: User) -> None:
-    conn.execute("UPDATE drafts SET version = version + 1, updated_at = now() WHERE user_id = %s", (user.id,))
+def _next_version(conn: Connection, user: User, delivery_date: date | None) -> None:
+    conn.execute(
+        "UPDATE drafts SET version = version + 1, updated_at = now(), delivery_date = %s WHERE user_id = %s",
+        (delivery_date, user.id),
+    )
 
 
-def _save_order(conn: Connection, user: User, version: int) -> int:
+def _save_order(conn: Connection, user: User, version: int, delivery_date: date) -> int:
     row = conn.execute(
-        "INSERT INTO orders (user_id, shop_id, draft_version) VALUES (%s, %s, %s) RETURNING id",
-        (user.id, user.shop_id, version),
+        """
+        INSERT INTO orders (user_id, shop_id, draft_version, delivery_date)
+        VALUES (%s, %s, %s, %s)
+        RETURNING id
+        """,
+        (user.id, user.shop_id, version, delivery_date),
     ).fetchone()
     assert row is not None  # INSERT ... RETURNING always returns the new row.
     order_id: int = row[0]

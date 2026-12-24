@@ -16,10 +16,14 @@ class User:
     shop_id: int | None
 
 
-def add_shop(conn: Connection, name: str) -> int:
-    """Save a shop and return its id."""
-    row = conn.execute("INSERT INTO shops (name) VALUES (%s) RETURNING id", (name,)).fetchone()
-    assert row is not None  # INSERT ... RETURNING always returns the new row.
+def add_shop(conn: Connection, name: str, zone: str) -> int:
+    """Save a shop in a delivery zone and return its id."""
+    row = conn.execute(
+        "INSERT INTO shops (name, zone_id) SELECT %s, id FROM delivery_zones WHERE name = %s RETURNING id",
+        (name, zone),
+    ).fetchone()
+    if row is None:
+        raise ValueError(f"unknown delivery zone: {zone}")
     shop_id: int = row[0]
     return shop_id
 

@@ -1,8 +1,10 @@
 from dataclasses import dataclass
+from datetime import date
 
 from psycopg import Connection
 from psycopg.rows import class_row
 
+from sales_agent import deliveries
 from sales_agent.pricing import line_total
 from sales_agent.users import User
 
@@ -34,6 +36,7 @@ class DraftLine:
 @dataclass(frozen=True)
 class Draft:
     version: int
+    delivery_date: date | None
     lines: tuple[DraftLine, ...]
 
     @property
@@ -45,8 +48,15 @@ def get_draft(conn: Connection, user: User) -> Draft:
     """Return the user's draft. It is empty if they have none or it expired."""
     # Read the version before the lines. If the draft changes in between, the version is the old one
     # and confirming is rejected, instead of confirming lines the customer did not see.
-    row = conn.execute("SELECT version FROM drafts WHERE user_id = %s", (user.id,)).fetchone()
-    version = 0 if row is None else row[0]
+    row = conn.execute(
+        """
+        SELECT version, CASE WHEN updated_at > now() - interval '24 hours' THEN delivery_date END
+        FROM drafts
+        WHERE user_id = %s
+        """,
+        (user.id,),
+    ).fetchone()
+    version, delivery_date = (0, None) if row is None else row
 
     with conn.cursor(row_factory=class_row(DraftLine)) as cur:
         cur.execute(
@@ -60,7 +70,7 @@ def get_draft(conn: Connection, user: User) -> Draft:
             """,
             (user.id,),
         )
-        return Draft(version=version, lines=tuple(cur.fetchall()))
+        return Draft(version=version, delivery_date=delivery_date, lines=tuple(cur.fetchall()))
 
 
 def set_draft_line(conn: Connection, user: User, code: str, units: int) -> Draft:
@@ -105,16 +115,40 @@ def remove_draft_line(conn: Connection, user: User, code: str) -> Draft:
     return get_draft(conn, user)
 
 
+def set_delivery_date(conn: Connection, user: User, requested: date) -> Draft:
+    """Set the delivery date and return the new draft.
+
+    If there is no delivery on the requested day, the draft takes the next one. Compare the date in the returned
+    draft with the requested one to tell the customer.
+    """
+    delivery_date = deliveries.next_delivery(
+        deliveries.delivery_weekdays(conn, user), deliveries.current_time(), requested
+    )
+    _start_change(conn, user)
+    conn.execute("UPDATE drafts SET delivery_date = %s WHERE user_id = %s", (delivery_date, user.id))
+    return get_draft(conn, user)
+
+
 def _start_change(conn: Connection, user: User) -> None:
-    """Lock the user's draft, empty it if it expired and move it to the next version."""
+    """Lock the user's draft, empty it if it expired and move it to the next version.
+
+    A draft without a delivery date gets the first possible one.
+    """
     if user.role == "admin":
         raise PermissionError("admins cannot order")
 
     conn.execute("INSERT INTO drafts (user_id) VALUES (%s) ON CONFLICT DO NOTHING", (user.id,))
     row = conn.execute(
-        "SELECT updated_at <= now() - interval '24 hours' FROM drafts WHERE user_id = %s FOR UPDATE", (user.id,)
+        "SELECT updated_at <= now() - interval '24 hours', delivery_date FROM drafts WHERE user_id = %s FOR UPDATE",
+        (user.id,),
     ).fetchone()
     assert row is not None  # The row was just inserted or already existed.
-    if row[0]:
+    expired, delivery_date = row
+    if expired:
         conn.execute("DELETE FROM draft_lines WHERE user_id = %s", (user.id,))
-    conn.execute("UPDATE drafts SET version = version + 1, updated_at = now() WHERE user_id = %s", (user.id,))
+    if expired or delivery_date is None:
+        delivery_date = deliveries.next_delivery(deliveries.delivery_weekdays(conn, user), deliveries.current_time())
+    conn.execute(
+        "UPDATE drafts SET version = version + 1, updated_at = now(), delivery_date = %s WHERE user_id = %s",
+        (delivery_date, user.id),
+    )
