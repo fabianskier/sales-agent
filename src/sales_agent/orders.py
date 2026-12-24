@@ -155,9 +155,9 @@ def confirm_draft(conn: Connection, user: User, version: int) -> Confirmed | Not
         return NotConfirmed("draft_empty", draft)
 
     # 4. The cutoff may have passed since the customer saw the date.
-    weekdays, now = deliveries.delivery_weekdays(conn, user), deliveries.current_time()
-    if draft.delivery_date is None or not deliveries.can_deliver(draft.delivery_date, weekdays, now):
-        _next_version(conn, user, deliveries.next_delivery(weekdays, now, draft.delivery_date))
+    schedule, now = deliveries.get_schedule(conn, user), deliveries.current_time()
+    if draft.delivery_date is None or not deliveries.can_deliver(draft.delivery_date, schedule, now):
+        _next_version(conn, user, deliveries.next_delivery(schedule, now, draft.delivery_date))
         return NotConfirmed("delivery_changed", get_draft(conn, user))
 
     # 5. Lock the products, always in the same order, so two customers cannot block each other forever.

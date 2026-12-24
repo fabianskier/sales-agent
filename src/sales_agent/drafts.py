@@ -121,9 +121,7 @@ def set_delivery_date(conn: Connection, user: User, requested: date) -> Draft:
     If there is no delivery on the requested day, the draft takes the next one. Compare the date in the returned
     draft with the requested one to tell the customer.
     """
-    delivery_date = deliveries.next_delivery(
-        deliveries.delivery_weekdays(conn, user), deliveries.current_time(), requested
-    )
+    delivery_date = deliveries.next_delivery(deliveries.get_schedule(conn, user), deliveries.current_time(), requested)
     _start_change(conn, user)
     conn.execute("UPDATE drafts SET delivery_date = %s WHERE user_id = %s", (delivery_date, user.id))
     return get_draft(conn, user)
@@ -147,7 +145,7 @@ def _start_change(conn: Connection, user: User) -> None:
     if expired:
         conn.execute("DELETE FROM draft_lines WHERE user_id = %s", (user.id,))
     if expired or delivery_date is None:
-        delivery_date = deliveries.next_delivery(deliveries.delivery_weekdays(conn, user), deliveries.current_time())
+        delivery_date = deliveries.next_delivery(deliveries.get_schedule(conn, user), deliveries.current_time())
     conn.execute(
         "UPDATE drafts SET version = version + 1, updated_at = now(), delivery_date = %s WHERE user_id = %s",
         (delivery_date, user.id),

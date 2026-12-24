@@ -71,7 +71,8 @@ For anything else, it says it cannot do it and shows a fictional contact.
 - WHEN no date is requested, THEN the draft takes the first possible delivery day.
 - WHEN the cutoff passes before confirming, THEN no order is created, the new date is shown and confirmation is asked
   again.
-- A delivery can be requested up to 30 days ahead. Holidays are not considered yet.
+- A delivery can be requested up to 30 days ahead. There is no delivery on national holidays.
+- Holidays are a list of dates in the database, because a decree can move or add them. It covers up to December 2027.
 - The model interprets phrases such as "para mañana"; code calculates and validates the date.
 
 ### Privacy and safety

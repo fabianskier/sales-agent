@@ -1,4 +1,4 @@
-from collections.abc import Collection
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -19,35 +19,44 @@ def current_time() -> datetime:
     return datetime.now(PARAGUAY)
 
 
-def can_deliver(day: date, weekdays: Collection[int], now: datetime) -> bool:
+@dataclass(frozen=True)
+class Schedule:
+    """When a zone has delivery. Weekdays go from 1 (Monday) to 7 (Sunday)."""
+
+    weekdays: frozenset[int]
+    holidays: frozenset[date] = frozenset()
+
+    def __post_init__(self) -> None:
+        if not self.weekdays:
+            raise ValueError("weekdays must not be empty")
+
+
+def can_deliver(day: date, schedule: Schedule, now: datetime) -> bool:
     """Say if an order confirmed now can be delivered that day.
 
-    Weekdays go from 1 (Monday) to 7 (Sunday). The order must be confirmed before 16:00 on the previous day.
+    The order must be confirmed before 16:00 on the previous day. There is no delivery on holidays.
     """
     cutoff = datetime.combine(day - timedelta(days=1), CUTOFF, tzinfo=PARAGUAY)
-    return day.isoweekday() in weekdays and now < cutoff
+    return day.isoweekday() in schedule.weekdays and day not in schedule.holidays and now < cutoff
 
 
-def next_delivery(weekdays: Collection[int], now: datetime, requested: date | None = None) -> date:
+def next_delivery(schedule: Schedule, now: datetime, requested: date | None = None) -> date:
     """Return the requested day if there is delivery, or the first delivery day after it.
 
     Without a requested day, or if it is in the past, return the first possible delivery day.
     """
-    if not weekdays:
-        raise ValueError("weekdays must not be empty")
-
     today = now.astimezone(PARAGUAY).date()
     if requested is not None and requested > today + timedelta(days=MAX_DAYS_AHEAD):
         raise DeliveryTooFar(requested)
 
     day = today if requested is None else max(today, requested)
-    while not can_deliver(day, weekdays, now):
+    while not can_deliver(day, schedule, now):
         day += timedelta(days=1)
     return day
 
 
-def delivery_weekdays(conn: Connection, user: User) -> list[int]:
-    """Return the weekdays with delivery in the zone of the user's shop."""
+def get_schedule(conn: Connection, user: User) -> Schedule:
+    """Return the delivery schedule for the zone of the user's shop."""
     row = conn.execute(
         """
         SELECT delivery_zones.weekdays
@@ -59,15 +68,15 @@ def delivery_weekdays(conn: Connection, user: User) -> list[int]:
     ).fetchone()
     if row is None:
         raise PermissionError("only shop users have deliveries")
-    weekdays: list[int] = row[0]
-    return weekdays
+    holidays = conn.execute("SELECT day FROM holidays").fetchall()
+    return Schedule(weekdays=frozenset(row[0]), holidays=frozenset(day for (day,) in holidays))
 
 
 def list_deliveries(conn: Connection, user: User, count: int = 3) -> list[date]:
     """Return the next delivery days for the user's shop."""
-    weekdays = delivery_weekdays(conn, user)
+    schedule = get_schedule(conn, user)
     now = current_time()
-    days = [next_delivery(weekdays, now)]
+    days = [next_delivery(schedule, now)]
     while len(days) < count:
-        days.append(next_delivery(weekdays, now, requested=days[-1] + timedelta(days=1)))
+        days.append(next_delivery(schedule, now, requested=days[-1] + timedelta(days=1)))
     return days

@@ -1,22 +1,32 @@
 # Progreso
 
-**Paso actual: 2. Productos, stock y pedidos** (terminado, falta que el usuario lo revise).
+**Paso actual: 3. Primera llamada a Claude** (sin empezar). El paso 2 está terminado.
 
-**Hecho:** herramientas de Python, `boxes_to_units`, `line_total`, Postgres en Docker, tabla `products`, comando
-`setup-db` con datos inventados, `take_stock`, que descuenta sin vender de más, tablas `shops` y `users` con roles, y
-el borrador con versión, total y vencimiento, `confirm_draft`, que crea el pedido una sola vez, la consulta de pedidos según el rol y las fechas de
-entrega por zona. Todo con pruebas.
+**Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/`:
+- `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
+- `products.py`, `stock.py` y `users.py`: catálogo, descuento sin vender de más, comercios y roles.
+- `drafts.py`: borrador con versión, total, fecha de entrega y vencimiento.
+- `orders.py`: `confirm_draft` crea el pedido una sola vez; `list_orders` y `get_order` respetan los roles.
+- `deliveries.py`: fechas por zona, corte de las 16:00 y feriados.
 
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
-**Lo próximo:** decidir si se tienen en cuenta los feriados. Después, paso 3: primera llamada a Claude, que necesita una
-cuenta y una clave de Anthropic. El login va aparte, antes de la web. Las reglas están en `docs/product.md`.
+**Para revisar todo:** `uv run pytest`, `uv run mypy`, `uv run ruff check .` y `uv run ruff format --check .`
+
+**Lo próximo:** preparar la primera llamada a Claude y mostrar el costo estimado antes de gastar. El usuario tiene que
+crear la cuenta de desarrollador de Anthropic y guardar la clave en `.env`. El login va aparte, antes de la web. Las
+reglas están en `docs/product.md`.
+
+**Git:** todos los commits están en la rama `define-product`. Todavía no existe `main` ni un repositorio remoto.
+
+**Pendiente:** cuando salga el decreto de feriados de 2027, revisar el 12 y 20 de junio y el 29 de septiembre en la tabla
+`holidays`, que está cargada hasta diciembre de 2027.
 
 ## Plan
 
 ### Etapa 1: que funcione
 - [x] 1. Definir alcance, reglas y riesgos
-- [ ] 2. Productos, stock y pedidos en Postgres, con pruebas y sin IA
+- [x] 2. Productos, stock y pedidos en Postgres, con pruebas y sin IA
 - [ ] 3. Primera llamada a Claude: mensajes, tokens y costo
 - [ ] 4. Herramientas y bucle: acá nace el agente
 - [ ] 5. Pedido con confirmación: el modelo propone, el código verifica, la persona confirma
@@ -56,3 +66,5 @@ Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
 - 2026-12-23: un pedido ajeno y uno inexistente responden igual, para no revelar qué pedidos hay.
 - 2026-12-24: el borrador siempre tiene fecha de entrega. Si se pasa el corte antes de confirmar, se muestra la nueva
   fecha y se confirma otra vez. Se puede pedir con hasta 30 días de anticipación.
+- 2026-12-24: los feriados son una tabla de fechas y no una regla fija, porque un decreto puede moverlos o agregar otros.
+- 2026-12-24: se probaron FossFLOW y LikeC4 para los diagramas y se descartaron. Se vuelve a ver en el paso 11.

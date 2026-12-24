@@ -4,14 +4,14 @@ import pytest
 from psycopg import Connection
 
 from sales_agent import deliveries
-from sales_agent.deliveries import PARAGUAY, DeliveryTooFar, list_deliveries, next_delivery
+from sales_agent.deliveries import PARAGUAY, DeliveryTooFar, Schedule, list_deliveries, next_delivery
 from sales_agent.drafts import get_draft, set_delivery_date, set_draft_line
 from sales_agent.orders import Confirmed, NotConfirmed, confirm_draft
 from sales_agent.products import get_product
 from sales_agent.seed import seed_accounts, seed_products
 from sales_agent.users import User, get_user
 
-LUQUE = [2, 5]  # Tuesday and Friday
+LUQUE = Schedule(weekdays=frozenset({2, 5}))  # Tuesday and Friday
 
 # January 2027: the 4th is a Monday.
 MONDAY, TUESDAY, WEDNESDAY, FRIDAY = date(2027, 1, 4), date(2027, 1, 5), date(2027, 1, 6), date(2027, 1, 8)
@@ -45,6 +45,13 @@ def at(day: date, hour: int, minute: int = 0) -> datetime:
 )
 def test_next_delivery(now: datetime, requested: date | None, expected: date) -> None:
     assert next_delivery(LUQUE, now, requested) == expected
+
+
+def test_skips_holidays() -> None:
+    schedule = Schedule(weekdays=LUQUE.weekdays, holidays=frozenset({TUESDAY, FRIDAY}))
+
+    assert next_delivery(schedule, at(MONDAY, 9)) == NEXT_TUESDAY
+    assert next_delivery(schedule, at(MONDAY, 9), requested=FRIDAY) == NEXT_TUESDAY
 
 
 def test_cutoff_uses_paraguay_time() -> None:
@@ -161,3 +168,20 @@ def test_admin_has_no_deliveries(conn: Connection, lucia: User) -> None:
 
     with pytest.raises(PermissionError):
         list_deliveries(conn, admin)
+
+
+def test_no_delivery_on_christmas_or_new_year(conn: Connection, lucia: User, monkeypatch: pytest.MonkeyPatch) -> None:
+    set_clock(monkeypatch, at(date(2026, 12, 24), 9))  # Both holidays are Fridays, a delivery day in Luque.
+
+    assert list_deliveries(conn, lucia) == [date(2026, 12, 29), date(2027, 1, 5), date(2027, 1, 8)]
+
+
+def test_new_holiday_needs_a_new_confirmation(conn: Connection, lucia: User) -> None:
+    draft = set_draft_line(conn, lucia, "LIM-001", 1)
+    conn.execute("INSERT INTO holidays (day, name) VALUES (%s, 'Feriado por decreto')", (TUESDAY,))
+
+    result = confirm_draft(conn, lucia, draft.version)
+
+    assert isinstance(result, NotConfirmed)
+    assert result.reason == "delivery_changed"
+    assert result.draft.delivery_date == FRIDAY
