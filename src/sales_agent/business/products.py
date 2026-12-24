@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 
 from psycopg import Connection
@@ -44,8 +45,25 @@ def get_product(conn: Connection, code: str) -> Product | None:
         return cur.fetchone()
 
 
+# The catalog writes sizes as "5 L", "800 g" and "9 W". Customers write them in many ways.
+UNIT_NAMES = {
+    "l": r"litros?|lts?|l",
+    "g": r"gramos?|grs?|g",
+    "w": r"watts?|vatios?|w",
+}
+
+
+def _use_catalog_units(text: str) -> str:
+    for unit, names in UNIT_NAMES.items():
+        text = re.sub(rf"(\d)\s*(?:{names})\b", rf"\1 {unit}", text, flags=re.IGNORECASE)
+    return text
+
+
 def search_products(conn: Connection, text: str, limit: int) -> list[Product]:
-    """Return the products whose name has every word in text, ignoring case, accents and plurals."""
+    """Return the products whose name has every word in text, ignoring case, accents and plurals.
+
+    Sizes match however they are written: '5 litros', '5 lts' and '5L' find '5 L'.
+    """
     with conn.cursor(row_factory=class_row(Product)) as cur:
         cur.execute(
             """
@@ -56,6 +74,6 @@ def search_products(conn: Connection, text: str, limit: int) -> list[Product]:
             ORDER BY code
             LIMIT %s
             """,
-            (text, limit),
+            (_use_catalog_units(text), limit),
         )
         return cur.fetchall()

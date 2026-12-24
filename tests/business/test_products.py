@@ -76,3 +76,27 @@ def test_search_returns_at_most_the_limit(conn: Connection) -> None:
     seed_products(conn)
 
     assert [product.code for product in search_products(conn, "brisol", limit=2)] == ["LIM-001", "LIM-002"]
+
+
+@pytest.mark.parametrize(
+    ("text", "code"),
+    [
+        ("lavandina 5 litros", "LIM-002"),
+        ("lavandina 5 L", "LIM-002"),
+        ("lavandina 5lts", "LIM-002"),
+        ("lavandina 1 litro", "LIM-001"),
+        ("jabón 800 gramos", "LIM-003"),
+        ("jabón 800gr", "LIM-003"),
+        ("foco 9 watts cálida", "ILU-002"),
+    ],
+)
+def test_search_understands_sizes_written_in_other_ways(conn: Connection, text: str, code: str) -> None:
+    seed_products(conn)
+
+    assert [product.code for product in search_products(conn, text, limit=10)] == [code]
+
+
+def test_search_does_not_ignore_the_size(conn: Connection) -> None:
+    seed_products(conn)
+
+    assert search_products(conn, "lavandina 3 litros", limit=10) == []

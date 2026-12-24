@@ -1,6 +1,6 @@
 # Progreso
 
-**Paso actual: 6. Conversaciones de prueba** (sin empezar). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
+**Paso actual: 6. Conversaciones de prueba** (en curso: 5 casos de unos 40). El paso 5 se cerró el 2026-12-24: `/confirmar` crea el pedido
 desde el chat, sin pasar por Claude. El usuario lo probó en la terminal y se creó el pedido.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
@@ -16,6 +16,11 @@ En `src/sales_agent/agent/`, todo lo que habla con Claude:
 - `chat.py`: charla en la terminal con tope de USD 0,05. Muestra cada herramienta, el costo y el borrador leído de la base.
   `/confirmar` usa `confirm_draft` con la versión del borrador que se vio en pantalla.
 
+En `src/sales_agent/evals/`, las conversaciones de prueba:
+- `cases.py`: lo que escribe la clienta y el resultado correcto. `run.py`: las corre, revisa la base y el texto, y cuenta
+  aciertos, costo y tiempo. Corre 5 casos a la vez, en
+  bases aparte, con un tope de USD 0,05.
+
 **Para levantar la base:** `docker compose up -d --wait` y después `uv run setup-db`.
 
 **Para revisar todo:** `uv run pytest`, `uv run mypy`, `uv run ruff check .` y `uv run ruff format --check .`
@@ -23,8 +28,10 @@ En `src/sales_agent/agent/`, todo lo que habla con Claude:
 **Para hablar con el agente (se cobra):** la clave va en `.env`, copia de `.env.example`. Después,
 `uv run --env-file .env chat`.
 
-**Lo próximo:** probar el mismo bucle con el Ollama de la otra MacBook, como experimento corto, y después los evals del
-paso 6. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
+**Para correr los evals (se cobra):** `uv run --env-file .env evals`. Con `--repeat 3` repite cada caso y con
+`--show` muestra todas las charlas.
+
+**Lo próximo:** sumar casos hasta llegar a unos 40, con unos 10 reservados para el final. Los casos para los evals del paso 6 se anotan en `docs/eval-cases.md` a medida que aparecen. El login va aparte,
 antes de la web. Las reglas están en `docs/product.md`.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
@@ -66,6 +73,22 @@ Mensaje: "Hola, necesito 2 cajas de lavandina para el viernes. ¿Cuánto sale?".
 Ninguno inventó precio ni fecha, pero los tres supusieron que hay un vendedor humano, y Haiku prometió que iba a responder.
 Un mensaje por modelo no alcanza para saber cuál es mejor.
 
+## Primeros evals con Haiku 5.5 (2026-12-24)
+Los mismos 5 casos después de cada cambio. Costo total: USD 0,031.
+
+| Cambio | Aprobados |
+|---|---|
+| Sin cambios | 3 de 5 |
+| Regla: si está todo claro, armar el borrador sin pedir permiso | 12 de 15 |
+| El buscador entiende "5 litros" como "5 L" | 15 de 15 |
+
+El agente se ajustó mirando estos mismos casos, así que el 15 de 15 no dice cómo le irá con otros.
+
+## Prueba con un modelo local (2026-12-24)
+`qwen3:14b` en Ollama, en una MacBook Pro M5 de 24 GB, con nuestro bucle sin cambios. Usó bien las herramientas, pero tardó
+de 10 a 49 segundos por llamada y no aclaró que el viernes no había entrega. Con 4k de contexto una charla falló; con 16k
+terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
+
 ## Decisiones
 - 2026-12-22: una sola función, vender, completa y publicada.
 - 2026-12-22: sin OpenSpec; alcanza con `docs/product.md` y reglas CUANDO / ENTONCES.
@@ -98,6 +121,11 @@ Un mensaje por modelo no alcanza para saber cuál es mejor.
   con las herramientas o las reglas, se prueba el mismo caso con Sonnet. La elección final es en el paso 6.
 - 2026-12-24: `set_draft_line` fija la cantidad final en vez de sumar, para que repetir un pedido no duplique productos.
 - 2026-12-24: al confirmar, el código agrega un aviso a la charla, para que Claude no siga hablando del borrador viejo.
+- 2026-12-24: los evals se corrigen con código (borrador, fecha, pedidos y palabras de la respuesta), sin otro modelo como
+  juez: es gratis y da siempre el mismo resultado. Lo que no se pueda revisar así se verá aparte.
+- 2026-12-24: el buscador convierte las medidas en código, porque son pocas y así no depende del modelo. Si la lista crece,
+  conviene una búsqueda por significado.
+- 2026-12-24: sin MCP: un solo programa usa las herramientas. Serviría si otra aplicación las necesitara.
 - 2026-12-24: los evals del paso 6 se hacen con código propio. En el paso 8 se prueba Laminar para ver las charlas.
 - 2026-12-24: Claude no recibe la fecha en las instrucciones: la pide con `get_delivery_dates`, que ya trae el día de la
   semana para que no lo calcule.

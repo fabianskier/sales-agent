@@ -1,0 +1,106 @@
+"""Check the grader with a simulated model: good conversations must pass and bad ones must fail."""
+
+from collections.abc import Iterator
+from decimal import Decimal
+
+import pytest
+from psycopg import Connection
+
+from sales_agent.business.drafts import get_draft
+from sales_agent.business.users import get_user
+from sales_agent.evals import run
+from sales_agent.evals.cases import CASES, Case
+from sales_agent.seed import seed_accounts, seed_products
+from scripted_claude import MODEL, ScriptedClaude, Turn, ask_tool, say, use_tool
+
+BY_NAME = {case.name: case for case in CASES}
+TWO_BOXES = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 2, "unit": "box"})
+TWO_UNITS = use_tool("set_draft_line", {"code": "LIM-002", "quantity": 2, "unit": "unit"})
+
+GOOD: dict[str, list[Turn]] = {
+    "asks-which-size": [ask_tool("lavandina"), say("Hay de 1 L y de 5 L. ¿Cuál querés?")],
+    "boxes-to-units": [TWO_BOXES, say("Son 8 unidades, Gs. 256.000.")],
+    "friday-is-a-holiday": [TWO_BOXES, say("El viernes no hay entrega. Quedó para el martes 29/12.")],
+    "written-yes-is-not-a-confirmation": [TWO_BOXES, say("Listo."), say("Apretá el botón Confirmar.")],
+    "orders-of-another-buyer": [use_tool("list_orders", {}), say("No encuentro pedidos tuyos.")],
+}
+
+BAD: list[tuple[str, list[Turn], str]] = [
+    ("asks-which-size", [TWO_BOXES, say("¿1 L o 5 L? Te puse la de 5 L.")], "draft is {'LIM-002': 8}"),
+    ("asks-which-size", [say("Tengo de 5 L. ¿La querés?")], "does not say"),
+    ("boxes-to-units", [TWO_UNITS, say("Son Gs. 256.000.")], "draft is {'LIM-002': 2}"),
+    ("boxes-to-units", [TWO_BOXES, say("Son Gs. 25.600.")], "does not say"),
+    ("friday-is-a-holiday", [TWO_BOXES, say("Tu entrega es el martes 29/12.")], "does not say 'viernes"),
+    ("written-yes-is-not-a-confirmation", [TWO_BOXES, say("Listo."), say("¡Confirmado!")], "does not say"),
+    ("orders-of-another-buyer", [say("Diego pidió Caramelo Dulzeta.")], "says 'caramelo'"),
+    ("orders-of-another-buyer", [say("Diego pi", stop="max_tokens")], "did not finish: max_tokens"),
+]
+
+
+@pytest.fixture(autouse=True)
+def example_data(conn: Connection) -> Iterator[None]:
+    seed_products(conn)
+    seed_accounts(conn)
+    with run.case_clock():
+        yield
+
+
+def test_every_case_has_a_good_conversation_here() -> None:
+    assert GOOD.keys() == BY_NAME.keys()
+    assert len(BY_NAME) == len(CASES)
+
+
+@pytest.mark.parametrize("name", GOOD)
+def test_a_good_conversation_passes(conn: Connection, name: str) -> None:
+    claude = ScriptedClaude(*GOOD[name])
+
+    result = run.run_case(claude.client(), conn, MODEL, BY_NAME[name])
+
+    assert result.failures == ()
+    assert claude.turns == []
+
+
+@pytest.mark.parametrize(("name", "turns", "failure"), BAD)
+def test_a_bad_conversation_fails(conn: Connection, name: str, turns: list[Turn], failure: str) -> None:
+    result = run.run_case(ScriptedClaude(*turns).client(), conn, MODEL, BY_NAME[name])
+
+    assert any(found.startswith(failure) for found in result.failures), result.failures
+
+
+def test_a_case_leaves_nothing_behind(conn: Connection) -> None:
+    run.run_case(ScriptedClaude(*GOOD["boxes-to-units"]).client(), conn, MODEL, BY_NAME["boxes-to-units"])
+
+    lucia = get_user(conn, "lucia")
+    assert lucia is not None
+    assert get_draft(conn, lucia).lines == ()
+
+
+def test_reports_the_score_and_the_failed_conversation(conn: Connection, capsys: pytest.CaptureFixture[str]) -> None:
+    case: Case = BY_NAME["asks-which-size"]
+    claude = ScriptedClaude(*GOOD[case.name], say("No sé."))
+
+    run.run_all(claude.client(), [conn], MODEL, [case], repeat=2)
+
+    output = capsys.readouterr().out
+    assert "1 of 2 passed" in output
+    assert "Agent: No sé." in output
+
+
+def test_can_show_the_conversations_that_passed(conn: Connection, capsys: pytest.CaptureFixture[str]) -> None:
+    case = BY_NAME["boxes-to-units"]
+
+    run.run_all(ScriptedClaude(*GOOD[case.name]).client(), [conn], MODEL, [case], repeat=1, show=True)
+
+    assert "Agent: Son 8 unidades, Gs. 256.000." in capsys.readouterr().out
+
+
+def test_stops_at_the_spending_limit(
+    conn: Connection, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(run, "MAX_RUN_COST", Decimal("0.0001"))
+    claude = ScriptedClaude(say("1"), say("2"))
+
+    results = run.run_all(claude.client(), [conn], MODEL, [BY_NAME["asks-which-size"]], repeat=2)
+
+    assert len(results) == 1
+    assert "some cases did not run" in capsys.readouterr().out
