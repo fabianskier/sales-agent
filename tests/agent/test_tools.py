@@ -5,7 +5,8 @@ import pytest
 from psycopg import Connection
 
 from sales_agent.agent.tools import MAX_PRODUCTS, TOOLS, ToolResult, run_tool
-from sales_agent.business.drafts import get_draft
+from sales_agent.business.drafts import get_draft, set_draft_line
+from sales_agent.business.orders import Confirmed, confirm_draft
 from sales_agent.business.products import Product, add_product
 from sales_agent.business.users import User, get_user
 
@@ -90,7 +91,7 @@ def test_code_converts_boxes_and_calculates_the_total(conn: Connection, lucia: U
             }
         ],
         "total_gs": 256_000,
-        "delivery_date": "martes 10/11/2026",
+        "delivery_date": "martes 2026-11-10",
     }
     assert json.loads(result.content) == expected
     assert json.loads(run_tool(conn, lucia, "get_draft", {}).content) == expected
@@ -151,3 +152,65 @@ def test_the_draft_is_saved_for_the_next_connection(saved_data: None, test_datab
 
     with psycopg.connect(test_database) as other:
         assert [line.units for line in get_draft(other, lucia).lines] == [12]
+
+
+def test_delivery_dates_come_with_today_and_weekdays(conn: Connection, lucia: User) -> None:
+    assert json.loads(run_tool(conn, lucia, "get_delivery_dates", {}).content) == {
+        "today": "lunes 2026-11-09",
+        "next_deliveries": [
+            "martes 2026-11-10",
+            "viernes 2026-11-13",
+            "martes 2026-11-17",
+            "viernes 2026-11-20",
+            "martes 2026-11-24",
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    ("requested", "expected"),
+    [
+        ("2026-11-20", "viernes 2026-11-20"),
+        ("2026-11-14", "martes 2026-11-17"),  # a Saturday
+        ("2020-01-01", "martes 2026-11-10"),
+    ],
+    ids=["delivery day", "no delivery", "past"],
+)
+def test_sets_the_delivery_date_or_the_next_one(conn: Connection, lucia: User, requested: str, expected: str) -> None:
+    result = run_tool(conn, lucia, "set_delivery_date", {"date": requested})
+
+    assert json.loads(result.content)["delivery_date"] == expected
+
+
+@pytest.mark.parametrize("requested", ["mañana", "2026-02-30", "2027-06-01", None, 5])
+def test_bad_dates_change_nothing(conn: Connection, lucia: User, requested: object) -> None:
+    assert run_tool(conn, lucia, "set_delivery_date", {"date": requested}).is_error
+    assert get_draft(conn, lucia).version == 0
+
+
+def place_order(conn: Connection, username: str, code: str) -> int:
+    user = get_user(conn, username)
+    assert user is not None
+    result = confirm_draft(conn, user, set_draft_line(conn, user, code, 2).version)
+    assert isinstance(result, Confirmed)
+    return result.order.id
+
+
+def test_lists_only_the_orders_the_user_can_see(conn: Connection, lucia: User) -> None:
+    own = place_order(conn, "lucia", "LIM-001")
+    others = place_order(conn, "diego", "LIM-002")
+
+    [order] = json.loads(run_tool(conn, lucia, "list_orders", {}).content)["orders"]
+    assert (order["order_number"], order["buyer"], order["total_gs"]) == (own, "Lucía", 17_000)
+    assert order["delivery_date"] == "martes 2026-11-10"
+    assert order["lines"][0]["name"] == "Lavandina Brisol 1 L"
+
+    assert json.loads(run_tool(conn, lucia, "list_orders", {"order_number": own}).content)["orders"] == [order]
+    hidden = run_tool(conn, lucia, "list_orders", {"order_number": others})
+    missing = run_tool(conn, lucia, "list_orders", {"order_number": others + 1_000})
+    assert hidden == missing  # nobody can find out which orders exist
+
+
+@pytest.mark.parametrize("number", [0, -1, "1", True, 2**63])
+def test_bad_order_numbers_return_an_error(conn: Connection, lucia: User, number: object) -> None:
+    assert run_tool(conn, lucia, "list_orders", {"order_number": number}).is_error

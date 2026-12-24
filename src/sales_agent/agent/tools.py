@@ -1,26 +1,34 @@
 """The tools that Claude can ask for. Each one checks its input, calls the business code and returns the result."""
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date
 from typing import TypeIs
 
 from anthropic.types import ToolParam
 from psycopg import Connection
 
+from sales_agent.business import deliveries
+from sales_agent.business.deliveries import MAX_DAYS_AHEAD, PARAGUAY, DeliveryTooFar
 from sales_agent.business.drafts import (
     Draft,
+    DraftLine,
     NotEnoughStock,
     ProductNotFound,
     get_draft,
     remove_draft_line,
+    set_delivery_date,
     set_draft_line,
 )
+from sales_agent.business.orders import OrderLine, get_order, list_orders
 from sales_agent.business.products import get_product, search_products
 from sales_agent.business.quantities import boxes_to_units
 from sales_agent.business.users import User
 
 MAX_PRODUCTS = 10
+MAX_ORDERS = 5
+SHOWN_DELIVERIES = 5
 MAX_TEXT_LENGTH = 100
 WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 
@@ -79,7 +87,63 @@ SET_DRAFT_LINE: ToolParam = {
     },
 }
 
-TOOLS: list[ToolParam] = [SEARCH_PRODUCTS, GET_DRAFT, SET_DRAFT_LINE]
+GET_DELIVERY_DATES: ToolParam = {
+    "name": "get_delivery_dates",
+    "description": (
+        "Return today's date and the next days with delivery for the customer's shop. Use it when the customer asks "
+        "when an order can arrive, and always before set_delivery_date, because you do not know today's date. It "
+        "already leaves out holidays and days whose cutoff has passed."
+    ),
+    "strict": True,
+    "input_schema": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+}
+
+SET_DELIVERY_DATE: ToolParam = {
+    "name": "set_delivery_date",
+    "description": (
+        "Change the delivery date of the customer's draft and return the whole draft. Call get_delivery_dates first to "
+        "turn words such as 'mañana' or 'el viernes que viene' into a date. If there is no delivery on the requested "
+        "day, the draft takes the next day that has one: compare both dates and tell the customer when they differ. It "
+        f"accepts dates up to {MAX_DAYS_AHEAD} days ahead."
+    ),
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "date": {"type": "string", "format": "date", "description": "Requested date. Example: '2026-12-29'"},
+        },
+        "required": ["date"],
+        "additionalProperties": False,
+    },
+}
+
+LIST_ORDERS: ToolParam = {
+    "name": "list_orders",
+    "description": (
+        f"Return the latest {MAX_ORDERS} confirmed orders that this customer is allowed to see, newest first, with "
+        "their products, total and delivery date. Send order_number only to look up one order. If an order is not in "
+        "the result, say that you cannot find it: the result does not tell whether it exists for somebody else. The "
+        "draft is not an order; use get_draft for it."
+    ),
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "order_number": {"type": "integer", "description": "Only when the customer asks for a specific order"},
+        },
+        "required": [],
+        "additionalProperties": False,
+    },
+}
+
+TOOLS: list[ToolParam] = [
+    SEARCH_PRODUCTS,
+    GET_DRAFT,
+    SET_DRAFT_LINE,
+    GET_DELIVERY_DATES,
+    SET_DELIVERY_DATE,
+    LIST_ORDERS,
+]
 
 
 @dataclass(frozen=True)
@@ -99,6 +163,12 @@ def run_tool(conn: Connection, user: User, name: str, tool_input: Mapping[str, o
         return _draft_result(get_draft(conn, user))
     if name == "set_draft_line":
         return _set_draft_line(conn, user, tool_input)
+    if name == "get_delivery_dates":
+        return _get_delivery_dates(conn, user)
+    if name == "set_delivery_date":
+        return _set_delivery_date(conn, user, tool_input)
+    if name == "list_orders":
+        return _list_orders(conn, user, tool_input)
     return ToolResult(f"Unknown tool: {name}", is_error=True)
 
 
@@ -162,20 +232,76 @@ def _set_draft_line(conn: Connection, user: User, tool_input: Mapping[str, objec
     return _draft_result(draft)
 
 
-def _draft_result(draft: Draft) -> ToolResult:
-    day = draft.delivery_date
+def _get_delivery_dates(conn: Connection, user: User) -> ToolResult:
     result = {
-        "lines": [
+        "today": _day(deliveries.current_time().date()),
+        "next_deliveries": [_day(day) for day in deliveries.list_deliveries(conn, user, count=SHOWN_DELIVERIES)],
+    }
+    return ToolResult(json.dumps(result, ensure_ascii=False))
+
+
+def _set_delivery_date(conn: Connection, user: User, tool_input: Mapping[str, object]) -> ToolResult:
+    try:
+        requested = date.fromisoformat(str(tool_input.get("date")))
+    except ValueError:
+        return ToolResult("date must be a real date written as YYYY-MM-DD", is_error=True)
+
+    try:
+        with conn.transaction():
+            draft = set_delivery_date(conn, user, requested)
+    except DeliveryTooFar:
+        return ToolResult(f"The draft did not change: dates can be up to {MAX_DAYS_AHEAD} days ahead", is_error=True)
+    return _draft_result(draft)
+
+
+def _list_orders(conn: Connection, user: User, tool_input: Mapping[str, object]) -> ToolResult:
+    number = tool_input.get("order_number")
+    if number is None:
+        orders = list_orders(conn, user, limit=MAX_ORDERS)
+    elif type(number) is int and 0 < number < 2**63:  # what fits in the id column
+        order = get_order(conn, user, number)
+        orders = [] if order is None else [order]
+    else:
+        return ToolResult("order_number must be a whole number, 1 or more", is_error=True)
+
+    result = {
+        "orders": [
             {
-                "code": line.code,
-                "name": line.name,
-                "units": line.units,
-                "unit_price_gs": line.unit_price,
-                "total_gs": line.total,
+                "order_number": order.id,
+                "ordered_on": _day(order.created_at.astimezone(PARAGUAY).date()),
+                "buyer": order.buyer,
+                "delivery_date": _day(order.delivery_date),
+                "lines": _lines(order.lines),
+                "total_gs": order.total,
             }
-            for line in draft.lines
-        ],
+            for order in orders
+        ]
+    }
+    return ToolResult(json.dumps(result, ensure_ascii=False))
+
+
+def _day(day: date) -> str:
+    """Write the weekday too, so Claude does not have to work it out."""
+    return f"{WEEKDAYS[day.weekday()]} {day.isoformat()}"
+
+
+def _lines(lines: Sequence[DraftLine | OrderLine]) -> list[dict[str, object]]:
+    return [
+        {
+            "code": line.code,
+            "name": line.name,
+            "units": line.units,
+            "unit_price_gs": line.unit_price,
+            "total_gs": line.total,
+        }
+        for line in lines
+    ]
+
+
+def _draft_result(draft: Draft) -> ToolResult:
+    result = {
+        "lines": _lines(draft.lines),
         "total_gs": draft.total,
-        "delivery_date": None if day is None else f"{WEEKDAYS[day.weekday()]} {day:%d/%m/%Y}",
+        "delivery_date": None if draft.delivery_date is None else _day(draft.delivery_date),
     }
     return ToolResult(json.dumps(result, ensure_ascii=False))
