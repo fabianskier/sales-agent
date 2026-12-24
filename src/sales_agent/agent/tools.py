@@ -90,7 +90,8 @@ SET_DRAFT_LINE: ToolParam = {
 GET_DELIVERY_DATES: ToolParam = {
     "name": "get_delivery_dates",
     "description": (
-        "Return today's date and the next days with delivery for the customer's shop. Use it when the customer asks "
+        "Return today's date, the next days with delivery for the customer's shop and the last day that can be "
+        "chosen. Do not work out other dates yourself. Use it when the customer asks "
         "when an order can arrive, and always before set_delivery_date, because you do not know today's date. It "
         "already leaves out holidays and days whose cutoff has passed."
     ),
@@ -236,6 +237,7 @@ def _get_delivery_dates(conn: Connection, user: User) -> ToolResult:
     result = {
         "today": _day(deliveries.current_time().date()),
         "next_deliveries": [_day(day) for day in deliveries.list_deliveries(conn, user, count=SHOWN_DELIVERIES)],
+        "last_possible_delivery": _day(deliveries.last_delivery(conn, user)),
     }
     return ToolResult(json.dumps(result, ensure_ascii=False))
 
@@ -250,7 +252,12 @@ def _set_delivery_date(conn: Connection, user: User, tool_input: Mapping[str, ob
         with conn.transaction():
             draft = set_delivery_date(conn, user, requested)
     except DeliveryTooFar:
-        return ToolResult(f"The draft did not change: dates can be up to {MAX_DAYS_AHEAD} days ahead", is_error=True)
+        last = _day(deliveries.last_delivery(conn, user))
+        return ToolResult(
+            f"The draft did not change: dates can be up to {MAX_DAYS_AHEAD} days ahead. The last possible delivery is "
+            f"{last}",
+            is_error=True,
+        )
     return _draft_result(draft)
 
 

@@ -4,7 +4,14 @@ import pytest
 from psycopg import Connection
 
 from sales_agent.business import deliveries
-from sales_agent.business.deliveries import PARAGUAY, DeliveryTooFar, Schedule, list_deliveries, next_delivery
+from sales_agent.business.deliveries import (
+    PARAGUAY,
+    DeliveryTooFar,
+    Schedule,
+    last_delivery,
+    list_deliveries,
+    next_delivery,
+)
 from sales_agent.business.drafts import get_draft, set_delivery_date, set_draft_line
 from sales_agent.business.orders import Confirmed, NotConfirmed, confirm_draft
 from sales_agent.business.products import get_product
@@ -92,6 +99,22 @@ def test_lists_the_next_deliveries_of_the_zone(conn: Connection, lucia: User) ->
 
     assert list_deliveries(conn, lucia) == [TUESDAY, FRIDAY, NEXT_TUESDAY]
     assert list_deliveries(conn, sofia, count=1) == [date(2027, 1, 7)]  # San Lorenzo: Monday and Thursday
+
+
+@pytest.mark.parametrize(
+    ("today", "last"),
+    [
+        (date(2026, 12, 6), TUESDAY),  # exactly 30 days ahead
+        (date(2026, 12, 7), TUESDAY),
+        (date(2026, 12, 2), date(2026, 12, 29)),  # Friday, January 1 is a holiday
+    ],
+)
+def test_last_delivery_is_within_the_limit(
+    conn: Connection, lucia: User, monkeypatch: pytest.MonkeyPatch, today: date, last: date
+) -> None:
+    set_clock(monkeypatch, at(today, 9))
+
+    assert last_delivery(conn, lucia) == last
 
 
 def test_draft_starts_with_the_first_delivery(conn: Connection, lucia: User) -> None:

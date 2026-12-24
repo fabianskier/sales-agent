@@ -80,3 +80,12 @@ def list_deliveries(conn: Connection, user: User, count: int = 3) -> list[date]:
     while len(days) < count:
         days.append(next_delivery(schedule, now, requested=days[-1] + timedelta(days=1)))
     return days
+
+
+def last_delivery(conn: Connection, user: User) -> date:
+    """Return the last delivery day within MAX_DAYS_AHEAD for the user's shop."""
+    schedule = get_schedule(conn, user)
+    now = current_time()
+    today = now.astimezone(PARAGUAY).date()
+    days = (today + timedelta(days=ahead) for ahead in range(MAX_DAYS_AHEAD + 1))
+    return max(day for day in days if can_deliver(day, schedule, now))

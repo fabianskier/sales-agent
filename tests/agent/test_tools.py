@@ -164,7 +164,15 @@ def test_delivery_dates_come_with_today_and_weekdays(conn: Connection, lucia: Us
             "viernes 2026-11-20",
             "martes 2026-11-24",
         ],
+        "last_possible_delivery": "martes 2026-12-08",
     }
+
+
+def test_a_date_too_far_ahead_says_which_is_the_last_one(conn: Connection, lucia: User) -> None:
+    result = run_tool(conn, lucia, "set_delivery_date", {"date": "2027-01-20"})
+
+    assert result.is_error
+    assert "martes 2026-12-08" in result.content
 
 
 @pytest.mark.parametrize(
