@@ -11,7 +11,7 @@ from psycopg.errors import LockNotAvailable
 
 from sales_agent.business.users import Role, User, get_shop_name
 from sales_agent.login import SESSION_LENGTH, log_in, log_out, session_user
-from sales_agent.web import ordering
+from sales_agent.web import chat, ordering
 from sales_agent.web.session import COOKIE, CurrentUser, SessionToken, connect
 
 
@@ -45,8 +45,9 @@ def reject_other_sites(request: Request) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "request from another site")
 
 
-app = FastAPI(title="sales-agent", dependencies=[Depends(reject_other_sites)])
+app = FastAPI(title="sales-agent", lifespan=chat.lifespan, dependencies=[Depends(reject_other_sites)])
 app.include_router(ordering.router)
+app.include_router(chat.router)
 
 
 @app.exception_handler(PermissionError)

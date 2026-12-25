@@ -33,39 +33,41 @@ function explain({ reason, shortages, draft }: Confirmation): string {
   return `No creamos el pedido. ${REASONS[reason ?? ""] ?? ""}${missing.join("")}`
 }
 
+/** The draft as a slip to review, with the only button that creates an order. */
 export function DraftPanel({
   draft,
-  order,
+  disabled,
   onChange,
   onOrder,
   onAnswer,
   onError,
 }: {
   draft: Draft
-  order: Order | null
+  disabled: boolean
   onChange: (draft: Draft) => void
   onOrder: (order: Order, draft: Draft) => void
   /** The server answered: prices or stock may have changed. */
   onAnswer: () => void
   onError: (error: unknown) => void
 }) {
-  const [busy, setBusy] = useState(false)
+  const [working, setWorking] = useState(false)
+  const busy = working || disabled
   const [confirming, setConfirming] = useState(false)
   // It belongs to one version of the draft: when the draft changes, it is no longer true.
   const [notice, setNotice] = useState({ version: -1, text: "" })
 
   async function change(request: Promise<Draft>) {
-    setBusy(true)
+    setWorking(true)
     try {
       onChange(await request)
     } catch (error) {
       onError(error)
     }
-    setBusy(false)
+    setWorking(false)
   }
 
   async function confirm() {
-    setBusy(true)
+    setWorking(true)
     setConfirming(true)
     try {
       const result = await confirmDraft(draft.version)
@@ -87,35 +89,7 @@ export function DraftPanel({
       }
     }
     setConfirming(false)
-    setBusy(false)
-  }
-
-  if (order) {
-    return (
-      <OrderSlip
-        lines={order.lines}
-        total={order.total}
-        orderNumber={order.number}
-      >
-        <p role="status" className="mt-3">
-          Pedido confirmado. Llega el {longDate(order.delivery_date)}.
-        </p>
-      </OrderSlip>
-    )
-  }
-
-  if (draft.lines.length === 0) {
-    return (
-      <section
-        aria-label="Nota de pedido"
-        className="rounded-sm border border-dashed border-input px-5 py-10 text-center"
-      >
-        <h2 className="font-medium">Tu nota está vacía</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Agregá productos del catálogo y acá vas a ver el total.
-        </p>
-      </section>
-    )
+    setWorking(false)
   }
 
   const chosen = draft.delivery_date ?? ""

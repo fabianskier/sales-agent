@@ -5,16 +5,13 @@ The screen only shows numbers that come from here. It never calculates a price o
 
 from dataclasses import dataclass
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Query, status
-from psycopg import Connection
 from pydantic import Field
 
-from sales_agent.business.deliveries import DeliveryTooFar, list_deliveries
+from sales_agent.business.deliveries import DeliveryTooFar
 from sales_agent.business.drafts import (
-    Draft,
-    DraftLine,
     NotEnoughStock,
     ProductNotFound,
     get_draft,
@@ -22,17 +19,17 @@ from sales_agent.business.drafts import (
     set_delivery_date,
     set_draft_line,
 )
-from sales_agent.business.orders import Confirmed, OrderLine, Shortage, confirm_draft
+from sales_agent.business.orders import Confirmed, Shortage, confirm_draft
 from sales_agent.business.pricing import line_total
 from sales_agent.business.products import Product, get_product, list_products, search_products
 from sales_agent.business.quantities import boxes_to_units
 from sales_agent.business.users import User
+from sales_agent.web.conversations import add_order
 from sales_agent.web.session import CurrentUser, connect
+from sales_agent.web.views import DraftView, OrderView, Unit, draft_view, order_view
 
 MAX_PRODUCTS = 50
-SHOWN_DELIVERIES = 8
 
-type Unit = Literal["box", "unit"]
 type Code = Annotated[str, Path(pattern=r"^[A-Za-z0-9-]{1,20}$")]
 
 
@@ -45,36 +42,6 @@ class ProductView:
     box_price: int
     stock_units: int
     stock_boxes: int
-
-
-@dataclass(frozen=True)
-class LineView:
-    """A line in boxes when they are full, and in units when they are not."""
-
-    code: str
-    name: str
-    quantity: int
-    unit: Unit
-    units_per_box: int
-    price: int
-    total: int
-
-
-@dataclass(frozen=True)
-class DraftView:
-    version: int
-    lines: list[LineView]
-    total: int
-    delivery_date: date | None
-    delivery_options: list[date]
-
-
-@dataclass(frozen=True)
-class OrderView:
-    number: int
-    lines: list[LineView]
-    total: int
-    delivery_date: date
 
 
 @dataclass(frozen=True)
@@ -120,7 +87,7 @@ def products(
 @router.get("/draft")
 def draft(user: CurrentUser) -> DraftView:
     with connect() as conn:
-        return _draft_view(conn, user, get_draft(conn, user))
+        return draft_view(conn, user, get_draft(conn, user))
 
 
 @router.put("/draft/lines/{code}")
@@ -136,13 +103,13 @@ def set_line(code: Code, wanted: Quantity, user: CurrentUser) -> DraftView:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "product not found") from None
         except NotEnoughStock as error:
             raise HTTPException(status.HTTP_409_CONFLICT, {"available": error.available}) from None
-        return _draft_view(conn, user, changed)
+        return draft_view(conn, user, changed)
 
 
 @router.delete("/draft/lines/{code}")
 def remove_line(code: Code, user: CurrentUser) -> DraftView:
     with connect() as conn:
-        return _draft_view(conn, user, remove_draft_line(conn, user, code))
+        return draft_view(conn, user, remove_draft_line(conn, user, code))
 
 
 @router.put("/draft/delivery")
@@ -152,19 +119,27 @@ def set_delivery(delivery: Delivery, user: CurrentUser) -> DraftView:
             changed = set_delivery_date(conn, user, delivery.date)
         except DeliveryTooFar:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "date too far away") from None
-        return _draft_view(conn, user, changed)
+        return draft_view(conn, user, changed)
 
 
 @router.post("/draft/confirm")
 def confirm(seen: Version, user: CurrentUser) -> Confirmation:
     """Create the order. Pressing twice, or retrying after a lost connection, returns the same order."""
+    confirmation = _confirm(seen, user)
+    # Afterwards and apart: a problem with the chat must never undo an order.
+    if confirmation.order is not None:
+        with connect() as conn:
+            add_order(conn, user, confirmation.order)
+    return confirmation
+
+
+def _confirm(seen: Version, user: User) -> Confirmation:
     with connect() as conn:
         result = confirm_draft(conn, user, seen.version)
         if not isinstance(result, Confirmed):
-            return Confirmation(_draft_view(conn, user, result.draft), reason=result.reason, shortages=result.shortages)
-        order = result.order
-        view = OrderView(order.id, _line_views(conn, order.lines), order.total, order.delivery_date)
-        return Confirmation(_draft_view(conn, user, get_draft(conn, user)), order=view)
+            return Confirmation(draft_view(conn, user, result.draft), reason=result.reason, shortages=result.shortages)
+        order = order_view(conn, result.order)
+        return Confirmation(draft_view(conn, user, get_draft(conn, user)), order=order)
 
 
 def _product_view(product: Product) -> ProductView:
@@ -177,36 +152,3 @@ def _product_view(product: Product) -> ProductView:
         stock_units=product.stock_units,
         stock_boxes=product.stock_units // product.units_per_box,
     )
-
-
-def _draft_view(conn: Connection, user: User, draft: Draft) -> DraftView:
-    return DraftView(
-        version=draft.version,
-        lines=_line_views(conn, draft.lines),
-        total=draft.total,
-        delivery_date=draft.delivery_date,
-        delivery_options=list_deliveries(conn, user, SHOWN_DELIVERIES),
-    )
-
-
-def _line_views(conn: Connection, lines: tuple[DraftLine, ...] | tuple[OrderLine, ...]) -> list[LineView]:
-    views = []
-    for line in lines:
-        product = get_product(conn, line.code)
-        assert product is not None  # Lines point to a product that exists.
-        boxes, loose = divmod(line.units, product.units_per_box)
-        in_boxes = loose == 0
-        views.append(
-            LineView(
-                code=line.code,
-                name=line.name,
-                quantity=boxes if in_boxes else line.units,
-                unit="box" if in_boxes else "unit",
-                units_per_box=product.units_per_box,
-                price=line_total(units=product.units_per_box, unit_price=line.unit_price)
-                if in_boxes
-                else line.unit_price,
-                total=line.total,
-            )
-        )
-    return views

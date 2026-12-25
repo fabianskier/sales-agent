@@ -44,9 +44,9 @@ export function Catalog({
 
   return (
     <section aria-labelledby="catalog">
-      <h1 id="catalog" className="text-xl font-medium">
+      <h2 id="catalog" className="text-xl font-medium">
         Catálogo
-      </h1>
+      </h2>
       <Input
         type="search"
         aria-label="Buscar productos"
@@ -116,7 +116,7 @@ function ProductRow({
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b py-4">
       <div className="min-w-56 flex-1">
-        <h2 className="font-medium">{product.name}</h2>
+        <h3 className="font-medium">{product.name}</h3>
         <p className="text-sm text-muted-foreground">
           Caja de {product.units_per_box}, {guaranies(product.box_price)}.
           Unidad, {guaranies(product.unit_price)}.

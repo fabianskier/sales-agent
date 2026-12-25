@@ -26,9 +26,9 @@ Note = Callable[..., Any]
 class Tracing:
     """One conversation. Without a Langfuse client it does nothing."""
 
-    def __init__(self, langfuse: Langfuse | None = None) -> None:
+    def __init__(self, langfuse: Langfuse | None = None, conversation: str | None = None) -> None:
         self._langfuse = langfuse
-        self._conversation = str(uuid4())
+        self._conversation = conversation or str(uuid4())
 
     @contextmanager
     def message(self, user: User, text: str) -> Iterator[Note]:
@@ -59,6 +59,10 @@ class Tracing:
             return
         with self._langfuse.start_as_current_observation(as_type="tool", name=name, input=tool_input) as step:
             yield step.update
+
+    def for_conversation(self, conversation: str) -> Tracing:
+        """Use the same connection for another conversation. The website has many at once."""
+        return Tracing(self._langfuse, conversation)
 
     def close(self) -> None:
         """Send what is still waiting. Call it before the program ends."""

@@ -49,6 +49,27 @@ export type Confirmation = {
   shortages: { code: string; requested: number; available: number }[]
 }
 
+export type Step = {
+  tool: string
+  input: Record<string, unknown>
+  output: string
+  is_error: boolean
+}
+
+export type Entry = {
+  kind: "customer" | "agent" | "order"
+  text: string
+  steps: Step[]
+  order: Order | null
+}
+
+export type Chat = {
+  entries: Entry[]
+  draft: Draft
+  is_paused: boolean
+  is_full: boolean
+}
+
 /** The session ended: the customer has to log in again. */
 export class LoggedOut extends Error {}
 
@@ -93,8 +114,18 @@ export function getProducts(search: string): Promise<Product[]> {
   return ask(`/products?search=${encodeURIComponent(search)}`)
 }
 
-export function getDraft(): Promise<Draft> {
-  return ask("/draft")
+export function getChat(): Promise<Chat> {
+  return ask("/chat")
+}
+
+/** Send a message and wait for the whole answer. */
+export function sendMessage(text: string): Promise<Chat> {
+  return ask("/chat", send("POST", { text }))
+}
+
+/** Leave this conversation. The draft stays. */
+export function startAgain(): Promise<Chat> {
+  return ask("/chat", { method: "DELETE" })
 }
 
 export function setLine(

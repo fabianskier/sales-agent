@@ -14,13 +14,14 @@ COOKIE = "session"
 type SessionToken = Annotated[str | None, Cookie(alias=COOKIE)]
 
 
-def connect() -> psycopg.Connection:
+def connect(autocommit: bool = False) -> psycopg.Connection:
     """Open a connection for one request.
 
     Use it with "with" inside the endpoint: that commits before the response leaves. A FastAPI dependency would commit
-    after it, and the browser could use a session that is not saved yet.
+    after it, and the browser could use a session that is not saved yet. The agent needs autocommit: it waits for Claude
+    in the middle, and what it already did must stay saved.
     """
-    return psycopg.connect(database_url(), connect_timeout=5)
+    return psycopg.connect(database_url(), autocommit=autocommit, connect_timeout=5)
 
 
 def current_user(token: SessionToken = None) -> User:
