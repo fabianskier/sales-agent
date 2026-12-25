@@ -112,7 +112,8 @@ These are targets, not results.
 
 ## Technology
 
-- Server and agent: Python. Screens: TypeScript and React, starting in step 9.
+- Server and agent: Python, with FastAPI for the web server.
+- Screens: TypeScript, React and shadcn/ui, in `web/`.
 - Data: Postgres. Local setup: Docker.
 - The agent does not depend on the channel, so WhatsApp can be added without rewriting it.
 - Libraries are chosen in step 2 and the Claude model in step 3, using current documentation.
