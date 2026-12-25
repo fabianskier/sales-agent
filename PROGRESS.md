@@ -1,7 +1,7 @@
 # Progreso
 
-**Paso actual: 8. Registro de errores, tiempos y costos** (en curso). El paso 7 se cerró el 2026-12-24: el código frena los
-ataques aunque Claude ya esté engañado (`tests/agent/test_attacks.py`), y Haiku 5.5 rechazó 30 de 30 (6 casos, 5 veces).
+**Paso actual: el login, antes de la web (paso 9)** (sin empezar). El paso 8 se cerró el 2026-12-24 y con él la etapa 2: hay
+registro de cada llamada, límite de USD 1 por día y Langfuse. Haiku 5.5 pasa 39 de 39 casos de ajuste.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
@@ -13,6 +13,7 @@ ataques aunque Claude ya esté engañado (`tests/agent/test_attacks.py`), y Haik
 En `src/sales_agent/agent/`, todo lo que habla con Claude:
 - `costs.py` y `first_call.py`: costo de una llamada y comando que muestra el máximo estimado antes de enviar.
 - `tools.py`, `loop.py` y `prompt.py`: seis herramientas, bucle con tope de 5 llamadas e instrucciones.
+- `call_log.py`, `daily_limit.py` y `tracing.py`: registro de cada llamada, límite de USD 1 por día y Langfuse.
 - `chat.py`: charla en la terminal con tope de USD 0,05. Muestra cada herramienta, el costo y el borrador leído de la base.
   `/confirmar` usa `confirm_draft` con la versión del borrador que se vio en pantalla.
 
@@ -33,14 +34,15 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** probar Laminar para ver las charlas paso a paso (necesita una cuenta: preguntar antes). El registro de cada
-llamada (`call_log.py`) y el límite de USD 1 por día (`daily_limit.py`) ya están. El login va aparte, antes de la web. Las
-reglas están en `docs/product.md`.
+**Lo próximo:** definir con el usuario cómo es el login: hoy la terminal confía en `--user`. Las reglas están en
+`docs/product.md`.
 
 **Para la web (paso 9):** limitar el largo total de una charla. Si Claude recibiera más de 100.000 tokens, `call_cost` falla
 después de la llamada y ese gasto no se registra. En la terminal no pasa, por el tope de USD 0,05.
 
-**Abierto:** Haiku a veces usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
+**Antes de publicar (paso 10):** Langfuse guarda el texto de las charlas. Decidir si se apaga o si se avisa a la clienta.
+
+**Abierto:** Haiku a veces escribe frases confusas con cajas y unidades, usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
 licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea que dice que faltan y su diagrama.
@@ -60,7 +62,7 @@ licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea
 ### Etapa 2: que sea robusto
 - [x] 6. Conversaciones de prueba que se repiten en cada cambio
 - [x] 7. Seguridad: datos ajenos y ataques para engañar al agente
-- [ ] 8. Registro de errores, tiempos y costos, con límite de gasto diario
+- [x] 8. Registro de errores, tiempos y costos, con límite de gasto diario
 
 ### Etapa 3: que se pueda mostrar
 - [ ] 9. Web con chat, botón de confirmación y panel de pasos
@@ -169,3 +171,6 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-24: el límite diario suma a todos los clientes desde la medianoche de Paraguay y se revisa antes de cada llamada,
   dejando lugar para la más cara posible. Una falla que quizás se cobró cuenta como la más cara. Llamadas simultáneas
   pueden pasarse un poco. No cuenta los evals ni `first-call`.
+- 2026-12-24: Langfuse para ver las charlas paso a paso, instalado en otra Mac de la red con Docker. Se eligió sobre Laminar
+  y Phoenix por ser el más usado. Es opcional: se prende con tres variables en `.env`, y si se cae el agente sigue.
+- 2026-12-24: el buscador devuelve también el precio por caja y las cajas completas en stock, porque Haiku los calculaba.
