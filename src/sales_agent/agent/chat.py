@@ -17,6 +17,7 @@ from psycopg.errors import LockNotAvailable
 from sales_agent.agent.costs import PRICES
 from sales_agent.agent.loop import answer
 from sales_agent.agent.tools import ToolResult
+from sales_agent.agent.tracing import NO_TRACING, Tracing, tracing_from_env
 from sales_agent.business.drafts import Draft, get_draft
 from sales_agent.business.orders import Confirmed, NotConfirmed, confirm_draft
 from sales_agent.business.users import User, get_user
@@ -83,7 +84,7 @@ def guaranies(amount: int) -> str:
     return "Gs. " + f"{amount:,}".replace(",", ".")
 
 
-def run(client: Anthropic, conn: Connection, user: User, model: str) -> None:
+def run(client: Anthropic, conn: Connection, user: User, model: str, tracing: Tracing = NO_TRACING) -> None:
     print(f"Usuario: {user.name}. Modelo: {model}. Cada mensaje se cobra. Tope de la charla: USD {MAX_SESSION_COST}.")
     print("Para salir, apretá Enter sin escribir nada.")
     history: list[MessageParam] = []
@@ -114,7 +115,7 @@ def run(client: Anthropic, conn: Connection, user: User, model: str) -> None:
         if text.startswith("/"):
             print(f"  Ese comando no existe. Para crear el pedido, escribí {CONFIRM}")
             continue
-        reply = answer(client, conn, user, model, history, text, on_tool=show_tool)
+        reply = answer(client, conn, user, model, history, text, on_tool=show_tool, tracing=tracing)
         history = reply.messages
         total += reply.cost
         print(f"Agente: {reply.text}")
@@ -145,7 +146,11 @@ def main() -> None:
             user = get_user(conn, args.user)
             if user is None or user.role == "admin":
                 sys.exit(f"{args.user} no es un comprador ni un dueño. Si falta cargar los datos: uv run setup-db")
-            run(client, conn, user, args.model)
+            tracing = tracing_from_env()
+            try:
+                run(client, conn, user, args.model, tracing)
+            finally:
+                tracing.close()
     except KeyboardInterrupt:
         print()
     except psycopg.OperationalError:

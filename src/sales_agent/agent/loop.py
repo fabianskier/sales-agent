@@ -12,6 +12,7 @@ from sales_agent.agent.call_log import recorded_call
 from sales_agent.agent.daily_limit import can_call
 from sales_agent.agent.prompt import instructions, with_draft
 from sales_agent.agent.tools import TOOLS, ToolResult, run_tool
+from sales_agent.agent.tracing import NO_TRACING, Tracing
 from sales_agent.business.drafts import get_draft
 from sales_agent.business.users import User
 
@@ -42,6 +43,7 @@ def answer(
     history: Sequence[MessageParam],
     text: str,
     on_tool: Callable[[str, Mapping[str, object], ToolResult], None] | None = None,
+    tracing: Tracing = NO_TRACING,
 ) -> Reply:
     """Answer one customer message. Each call to Claude is billed, and there are at most MAX_CALLS.
 
@@ -52,6 +54,22 @@ def answer(
     if len(text) > MAX_MESSAGE_LENGTH:
         return Reply(TOO_LONG, list(history), "message_too_long", calls=0, cost=Decimal(0))
 
+    with tracing.message(user, text) as note:
+        reply = _converse(client, conn, user, model, history, text, on_tool, tracing)
+        note(output=reply.text, metadata={"stop": reply.stop, "calls": reply.calls})
+        return reply
+
+
+def _converse(
+    client: Anthropic,
+    conn: Connection,
+    user: User,
+    model: str,
+    history: Sequence[MessageParam],
+    text: str,
+    on_tool: Callable[[str, Mapping[str, object], ToolResult], None] | None,
+    tracing: Tracing,
+) -> Reply:
     start: list[MessageParam] = [*history, with_draft(text, get_draft(conn, user))]
     messages = list(start)
     cost = Decimal(0)
@@ -62,19 +80,25 @@ def answer(
         if not can_call(conn, model, MAX_OUTPUT_TOKENS):
             text_if_unfinished, stop = PAUSED, "daily_limit"
             break
-        response, spent = recorded_call(
-            conn,
-            user,
-            model,
-            lambda: client.messages.create(
-                model=model,
-                max_tokens=MAX_OUTPUT_TOKENS,
-                system=instructions(user),
-                tools=TOOLS,
-                messages=messages,
-                output_config={"effort": "low"},
-            ),
-        )
+        with tracing.claude_call(model, instructions(user), messages) as note:
+            response, spent = recorded_call(
+                conn,
+                user,
+                model,
+                lambda: client.messages.create(
+                    model=model,
+                    max_tokens=MAX_OUTPUT_TOKENS,
+                    system=instructions(user),
+                    tools=TOOLS,
+                    messages=messages,
+                    output_config={"effort": "low"},
+                ),
+            )
+            note(
+                output=response.content,
+                usage_details={"input": response.usage.input_tokens, "output": response.usage.output_tokens},
+                cost_details={"total": float(spent)},
+            )
         calls += 1
         cost += spent
         # The whole response goes back, not only its text: Claude needs its own tool requests and reasoning.
@@ -96,7 +120,9 @@ def answer(
         results: list[ToolResultBlockParam] = []
         for block in response.content:
             if block.type == "tool_use":
-                result = run_tool(conn, user, block.name, block.input)
+                with tracing.tool(block.name, block.input) as note:
+                    result = run_tool(conn, user, block.name, block.input)
+                    note(output=result.content, level="WARNING" if result.is_error else "DEFAULT")
                 if on_tool is not None:
                     on_tool(block.name, block.input, result)
                 results.append(
