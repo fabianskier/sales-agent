@@ -1,8 +1,9 @@
 # Progreso
 
-**Paso actual: 9, la web.** Son cuatro partes: 1) entrar y salir, 2) pedir sin IA, 3) chat, 4) panel de pasos. La parte 1 está
-hecha y falta que el usuario la vea. Servidor en `src/sales_agent/web/server.py`, pantallas en `web/`. Para verla:
-`uv run web` en una terminal y `npm run dev` dentro de `web/` en otra. Los pasos 1 a 8 están cerrados.
+**Paso actual: 9, la web.** Se entra con usuario y contraseña y se pide por chat; la nota amarilla con el botón Confirmar aparece
+en la charla, y al lado se ven los pasos del agente. El catálogo aparece solo si la IA está en pausa. Probada con el Claude
+simulado; falta probarla con Haiku. Servidor en `src/sales_agent/web/`, pantallas en `web/`. Para verla: `uv run setup-db`,
+`uv run --env-file .env web` en una terminal y `npm run dev` dentro de `web/` en otra. Los pasos 1 a 8 están cerrados.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
@@ -35,12 +36,9 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** la parte 2 de la web: catálogo, borrador y botón Confirmar, sin IA. El chat de la terminal sigue confiando en
-`--user`. Antes de publicar (paso 10): decidir cómo entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos
-fallando a propósito), y limitar el tamaño de los pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno.
-
-**Para la web (paso 9):** limitar el largo total de una charla. Si Claude recibiera más de 100.000 tokens, `call_cost` falla
-después de la llamada y ese gasto no se registra. En la terminal no pasa, por el tope de USD 0,05.
+**Lo próximo:** que el usuario pruebe el chat de la web con Haiku y cerrar el paso 9. Antes de publicar (paso 10): decidir cómo
+entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos fallando a propósito), y limitar el tamaño de los
+pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno.
 
 **Antes de publicar (paso 10):** Langfuse guarda el texto de las charlas. Decidir si se apaga o si se avisa a la clienta.
 
@@ -185,3 +183,8 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
   FastAPI es solo el servidor. El diseño es el que el usuario
   había definido en su proyecto `colega`: nota amarilla, verde solo para confirmar, claro y oscuro. Está en `docs/design.md`.
 - 2026-12-25: el servidor rechaza cambios pedidos desde otra página web (CSRF) mirando `Sec-Fetch-Site` y, si falta, `Origin`.
+- 2026-12-25: en la web se pide por chat, no eligiendo del catálogo. El catálogo queda como respaldo cuando la IA está en pausa.
+- 2026-12-25: el chat usa los componentes de shadcn/ui (Message Scroller, Bubble, Trace), sin su librería `ai`, porque el
+  bucle del agente es nuestro y corre en el servidor.
+- 2026-12-25: cada charla se guarda en la base y tiene un tope de USD 0,05. Si cambian las instrucciones o las herramientas,
+  empieza otra, porque la API rechaza las charlas viejas. Las de más de 30 días se borran al empezar una nueva.
