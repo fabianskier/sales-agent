@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -22,6 +22,8 @@ export function App() {
     load().then(setState)
   }, [])
 
+  const leave = useCallback(() => setState({ me: null }), [])
+
   if (state === "loading") {
     return (
       <div className="grid min-h-svh place-items-center">
@@ -40,5 +42,5 @@ export function App() {
   if (state.me === null) {
     return <Login onLogin={(me) => setState({ me })} />
   }
-  return <Home me={state.me} onLogout={() => setState({ me: null })} />
+  return <Home me={state.me} onLogout={leave} />
 }

@@ -1,20 +1,18 @@
 """The HTTP server that the screens in web/ talk to."""
 
 from dataclasses import dataclass
-from typing import Annotated
 from urllib.parse import urlsplit
 
 import psycopg
 import uvicorn
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
+from fastapi.responses import JSONResponse
+from psycopg.errors import LockNotAvailable
 
 from sales_agent.business.users import Role, User, get_shop_name
-from sales_agent.database import database_url
 from sales_agent.login import SESSION_LENGTH, log_in, log_out, session_user
-
-COOKIE = "session"
-
-type SessionToken = Annotated[str | None, Cookie(alias=COOKIE)]
+from sales_agent.web import ordering
+from sales_agent.web.session import COOKIE, CurrentUser, SessionToken, connect
 
 
 @dataclass(frozen=True)
@@ -33,15 +31,6 @@ class Me:
     shop: str | None
 
 
-def connect() -> psycopg.Connection:
-    """Open a connection for one request.
-
-    Use it with "with" inside the endpoint: that commits before the response leaves. A FastAPI dependency would commit
-    after it, and the browser could use a session that is not saved yet.
-    """
-    return psycopg.connect(database_url(), connect_timeout=5)
-
-
 def reject_other_sites(request: Request) -> None:
     """Refuse changes that another website asks for from the customer's browser (CSRF)."""
     if request.method in ("GET", "HEAD", "OPTIONS"):
@@ -56,17 +45,19 @@ def reject_other_sites(request: Request) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "request from another site")
 
 
-def current_user(token: SessionToken = None) -> User:
-    """Return who is logged in. This is the only source of identity for the endpoints."""
-    if token is not None:
-        with connect() as conn:
-            user = session_user(conn, token)
-        if user is not None:
-            return user
-    raise HTTPException(status.HTTP_401_UNAUTHORIZED, "not logged in")
-
-
 app = FastAPI(title="sales-agent", dependencies=[Depends(reject_other_sites)])
+app.include_router(ordering.router)
+
+
+@app.exception_handler(PermissionError)
+def not_allowed(request: Request, error: PermissionError) -> JSONResponse:
+    return JSONResponse({"detail": "not allowed"}, status.HTTP_403_FORBIDDEN)
+
+
+@app.exception_handler(LockNotAvailable)
+def busy(request: Request, error: LockNotAvailable) -> JSONResponse:
+    """Another customer is confirming the same products. Nothing was saved, so trying again is safe."""
+    return JSONResponse({"detail": "busy"}, status.HTTP_503_SERVICE_UNAVAILABLE)
 
 
 @app.post("/api/login")
@@ -91,7 +82,7 @@ def login(credentials: Credentials, request: Request, response: Response) -> Me:
 
 
 @app.get("/api/me")
-def me(user: Annotated[User, Depends(current_user)]) -> Me:
+def me(user: CurrentUser) -> Me:
     with connect() as conn:
         return _me(conn, user)
 

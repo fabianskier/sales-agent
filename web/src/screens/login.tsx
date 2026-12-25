@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
-import { logIn, type Me } from "@/lib/api"
+import { type Line, logIn, type Me } from "@/lib/api"
 
 const REJECTED = {
   title: "Usuario o contraseña incorrectos",
@@ -16,6 +16,27 @@ const OFFLINE = {
   title: "No pudimos conectarnos",
   text: "Probá de nuevo en un momento.",
 }
+
+const EXAMPLE: Line[] = [
+  {
+    code: "LIM-002",
+    name: "Lavandina Brisol 5 L",
+    quantity: 2,
+    unit: "box",
+    units_per_box: 4,
+    price: 128_000,
+    total: 256_000,
+  },
+  {
+    code: "LIM-003",
+    name: "Jabón en polvo Brisol 800 g",
+    quantity: 10,
+    unit: "unit",
+    units_per_box: 25,
+    price: 14_000,
+    total: 140_000,
+  },
+]
 
 export function Login({ onLogin }: { onLogin: (me: Me) => void }) {
   const [error, setError] = useState<typeof REJECTED | null>(null)
@@ -119,25 +140,11 @@ export function Login({ onLogin }: { onLogin: (me: Me) => void }) {
               Hay stock de todo. Te preparé el pedido, revisalo antes de
               confirmar:
             </p>
-            <OrderSlip
-              lines={[
-                {
-                  quantity: "2 cajas",
-                  product: "Lavandina Brisol 5 L",
-                  pack: "caja de 4",
-                  price: 128_000,
-                  subtotal: 256_000,
-                },
-                {
-                  quantity: "10 un.",
-                  product: "Jabón en polvo Brisol 800 g",
-                  pack: "unidad",
-                  price: 14_000,
-                  subtotal: 140_000,
-                },
-              ]}
-              total={396_000}
-            />
+            <OrderSlip lines={EXAMPLE} total={396_000}>
+              <p className="mt-3 text-sm text-slip-muted">
+                No se descuenta stock hasta que confirmes.
+              </p>
+            </OrderSlip>
           </figure>
         </aside>
       </div>

@@ -45,6 +45,14 @@ def get_product(conn: Connection, code: str) -> Product | None:
         return cur.fetchone()
 
 
+def list_products(conn: Connection) -> list[Product]:
+    with conn.cursor(row_factory=class_row(Product)) as cur:
+        cur.execute(
+            "SELECT code, name, category, unit_price, units_per_box, stock_units FROM products ORDER BY category, code"
+        )
+        return cur.fetchall()
+
+
 # The catalog writes sizes as "5 L", "800 g" and "9 W". Customers write them in many ways.
 UNIT_NAMES = {
     "l": r"litros?|lts?|l",
