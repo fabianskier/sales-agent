@@ -48,3 +48,8 @@ def get_user(conn: Connection, username: str) -> User | None:
     with conn.cursor(row_factory=class_row(User)) as cur:
         cur.execute("SELECT id, username, name, role, shop_id FROM users WHERE username = %s", (username,))
         return cur.fetchone()
+
+
+def get_shop_name(conn: Connection, shop_id: int) -> str | None:
+    row = conn.execute("SELECT name FROM shops WHERE id = %s", (shop_id,)).fetchone()
+    return None if row is None else row[0]

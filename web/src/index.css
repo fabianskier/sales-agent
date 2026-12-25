@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+/* Follow the light or dark setting of the device. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Instrument Sans Variable', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-human: var(--human);
+    --color-confirm: var(--confirm);
+    --color-slip: var(--slip);
+    --color-slip-foreground: var(--slip-foreground);
+    --color-slip-muted: var(--slip-muted);
+    --color-stamp-pending: var(--stamp-pending);
+    --color-stamp-confirmed: var(--stamp-confirmed);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* The meaning of each color is in docs/design.md. */
+:root {
+    color-scheme: light dark;
+    --radius: 0.5rem;
+    --background: #fafafa;
+    --foreground: #171717;
+    --card: #ffffff;
+    --card-foreground: #171717;
+    --popover: #ffffff;
+    --popover-foreground: #171717;
+    --primary: #171717;
+    --primary-foreground: #ffffff;
+    --secondary: #f1f1f2;
+    --secondary-foreground: #171717;
+    --muted: #f1f1f2;
+    --muted-foreground: #525252;
+    --accent: #f1f1f2;
+    --accent-foreground: #171717;
+    --destructive: #b42318;
+    --border: color-mix(in srgb, #171717 9%, transparent);
+    --input: color-mix(in srgb, #171717 50%, transparent);
+    --ring: #525252;
+    --human: #1e6b3c;
+    --slip: #ffe58a;
+    --confirm: #1e6b3c;
+    --slip-foreground: #2a2410;
+    --slip-muted: #5f4f18;
+    --stamp-pending: #744a00;
+    --stamp-confirmed: #1a5e34;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #141415;
+    --foreground: #ededed;
+    --card: #19191b;
+    --card-foreground: #ededed;
+    --popover: #19191b;
+    --popover-foreground: #ededed;
+    --primary: #ededed;
+    --primary-foreground: #171717;
+    --secondary: #232325;
+    --secondary-foreground: #ededed;
+    --muted: #232325;
+    --muted-foreground: #a8a8ad;
+    --accent: #232325;
+    --accent-foreground: #ededed;
+    --destructive: #ff9a90;
+    --border: color-mix(in srgb, #ededed 11%, transparent);
+    --input: color-mix(in srgb, #ededed 50%, transparent);
+    --ring: #a8a8ad;
+    --human: #7fd09b;
+    --slip: #efd27a;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+    }
+  html {
+    @apply font-sans;
+    }
+}
