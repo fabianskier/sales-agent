@@ -1,7 +1,8 @@
 # Progreso
 
-**Paso actual: el login, antes de la web (paso 9)** (sin empezar). El paso 8 se cerró el 2026-12-24 y con él la etapa 2: hay
-registro de cada llamada, límite de USD 1 por día y Langfuse. Haiku 5.5 pasa 39 de 39 casos de ajuste.
+**Paso actual: 9, la web** (sin empezar). El 2026-12-25 se terminó el login por dentro, todavía sin pantalla:
+`src/sales_agent/login.py` guarda contraseñas y sesiones, y `uv run set-password lucia` elige una contraseña. Los pasos 1 a 8
+están cerrados. Haiku 5.5 pasa 39 de 39 casos de ajuste.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
@@ -34,8 +35,9 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** definir con el usuario cómo es el login: hoy la terminal confía en `--user`. Las reglas están en
-`docs/product.md`.
+**Lo próximo:** definir con el usuario cómo es la web (paso 9), empezando por la pantalla para entrar. El chat de la terminal
+sigue confiando en `--user`. Antes de publicar (paso 10) hay que decidir cómo entran los visitantes: cualquiera puede bloquear
+una cuenta 15 minutos fallando a propósito.
 
 **Para la web (paso 9):** limitar el largo total de una charla. Si Claude recibiera más de 100.000 tokens, `call_cost` falla
 después de la llamada y ese gasto no se registra. En la terminal no pasa, por el tope de USD 0,05.
@@ -174,3 +176,8 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-24: Langfuse para ver las charlas paso a paso, instalado en otra Mac de la red con Docker. Se eligió sobre Laminar
   y Phoenix por ser el más usado. Es opcional: se prende con tres variables en `.env`, y si se cae el agente sigue.
 - 2026-12-24: el buscador devuelve también el precio por caja y las cajas completas en stock, porque Haiku los calculaba.
+- 2026-12-25: login con sesiones guardadas en la base y no con JWT, porque así salir o cambiar la contraseña las anula en el
+  momento. Duran 12 horas. La base guarda solo el hash del código de sesión.
+- 2026-12-25: contraseñas de 15 a 128 letras con Argon2id. No hay ninguna de fábrica, para no dejar claves en el repo.
+- 2026-12-25: 5 contraseñas incorrectas bloquean 15 minutos. La respuesta es la misma si el usuario no existe, si la
+  contraseña está mal o si está bloqueado.
