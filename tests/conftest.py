@@ -40,7 +40,9 @@ def saved_data(test_database: str) -> Iterator[None]:
         seed_accounts(connection)
     yield
     with psycopg.connect(test_database) as connection:
-        connection.execute("TRUNCATE products, shops, users, drafts, draft_lines, orders, order_lines, claude_calls")
+        connection.execute(
+            "TRUNCATE products, shops, users, drafts, draft_lines, orders, order_lines, claude_calls, sessions"
+        )
 
 
 @pytest.fixture
