@@ -22,18 +22,31 @@ def test_returns_real_prices_and_stock(conn: Connection, lucia: User) -> None:
                 "name": "Lavandina Brisol 1 L",
                 "unit_price_gs": 8_500,
                 "units_per_box": 12,
+                "box_price_gs": 102_000,
                 "stock_units": 240,
+                "stock_full_boxes": 20,
             },
             {
                 "code": "LIM-002",
                 "name": "Lavandina Brisol 5 L",
                 "unit_price_gs": 32_000,
                 "units_per_box": 4,
+                "box_price_gs": 128_000,
                 "stock_units": 40,
+                "stock_full_boxes": 10,
             },
         ],
         "more_results": False,
     }
+
+
+def test_a_box_that_is_not_full_does_not_count_as_stock(conn: Connection, lucia: User) -> None:
+    conn.execute("UPDATE products SET stock_units = 7 WHERE code = 'LIM-002'")  # boxes of 4
+
+    result = run_tool(conn, lucia, "search_products", {"text": "lavandina 5 l"})
+
+    [product] = json.loads(result.content)["products"]
+    assert (product["stock_units"], product["stock_full_boxes"]) == (7, 1)
 
 
 def test_nothing_found_is_not_an_error(conn: Connection, lucia: User) -> None:

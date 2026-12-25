@@ -22,6 +22,7 @@ from sales_agent.business.drafts import (
     set_draft_line,
 )
 from sales_agent.business.orders import OrderLine, get_order, list_orders
+from sales_agent.business.pricing import line_total
 from sales_agent.business.products import get_product, search_products
 from sales_agent.business.quantities import boxes_to_units
 from sales_agent.business.users import User
@@ -39,7 +40,8 @@ SEARCH_PRODUCTS: ToolParam = {
         "a price or for stock, because this is the only source of that data. Every word must be in the product name, so "
         "send only the key words, without quantities or packaging: for '2 cajas de lavandina' send 'lavandina'. Case, "
         "accents and plurals do not matter. If nothing is found, try once with fewer words or a synonym. It returns the "
-        "code, the name, the price of one unit in guaraníes, the units per box and the units in stock. When several "
+        "code, the name, the price of one unit and of one full box in guaraníes, the units per box, and the stock in units "
+        "and in full boxes. Use those numbers and do not work out others. When several "
         "products match, show them and let the customer choose. It does not calculate totals or give delivery dates."
     ),
     "strict": True,
@@ -192,7 +194,9 @@ def _search_products(conn: Connection, tool_input: Mapping[str, object]) -> Tool
                 "name": product.name,
                 "unit_price_gs": product.unit_price,
                 "units_per_box": product.units_per_box,
+                "box_price_gs": line_total(units=product.units_per_box, unit_price=product.unit_price),
                 "stock_units": product.stock_units,
+                "stock_full_boxes": product.stock_units // product.units_per_box,
             }
             for product in found[:MAX_PRODUCTS]
         ],
