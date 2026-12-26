@@ -1,0 +1,11 @@
+# Only what the image needs. This keeps .env and its keys out.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+!web
+web/node_modules
+web/dist
+**/__pycache__
+**/.env*

@@ -1,0 +1,39 @@
+# The demo, apart from the development database. Start it with ./demo
+name: sales-agent-demo
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      # No port is published: only the web container reaches this database.
+      POSTGRES_USER: sales_agent
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: sales_agent_demo
+    # In memory: every start is a clean demo.
+    tmpfs: /var/lib/postgresql
+    healthcheck:
+      # Over TCP, because while Postgres prepares itself it only listens on its socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sales_agent -d sales_agent_demo"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "setup-demo && exec uvicorn sales_agent.web.server:app --host 0.0.0.0 --port 8000"
+    environment:
+      DATABASE_URL: postgresql://sales_agent:local-only@db:5432/sales_agent_demo
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      # From .env. Without it, the demo works with the catalog instead of the chat.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      # Only this computer can open it.
+      - "127.0.0.1:${DEMO_PORT:-8080}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/')"]
+      interval: 1s
+      timeout: 3s
+      retries: 60

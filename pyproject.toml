@@ -19,6 +19,7 @@ evals = "sales_agent.evals.run:main"
 first-call = "sales_agent.agent.first_call:main"
 set-password = "sales_agent.set_password:main"
 setup-db = "sales_agent.setup_db:main"
+setup-demo = "sales_agent.demo:main"
 web = "sales_agent.web.server:main"
 
 [build-system]

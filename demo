@@ -1,0 +1,65 @@
+#!/bin/sh
+# Start the whole demo with one command: ./demo   Stop it and delete its data: ./demo stop
+set -eu
+cd "$(dirname "$0")"
+
+compose() { docker compose -f compose.demo.yaml "$@"; }
+
+if ! docker info >/dev/null 2>&1; then
+    echo "Docker no está abierto. Abrilo y volvé a correr ./demo" >&2
+    exit 1
+fi
+
+case "${1:-}" in
+"") ;;
+stop)
+    compose down --volumes
+    exit
+    ;;
+*)
+    echo "Uso: ./demo (empezar) o ./demo stop (terminar)" >&2
+    exit 1
+    ;;
+esac
+
+# A new password each time, so none is written in the repository.
+if [ -z "${DEMO_PASSWORD:-}" ]; then
+    letters=$(LC_ALL=C tr -dc a-z </dev/urandom | head -c 16)
+    DEMO_PASSWORD=$(echo "$letters" | sed 's/..../&-/g; s/-$//')
+fi
+export DEMO_PASSWORD
+
+echo "Preparando la demo. La primera vez tarda unos minutos, porque descarga todo."
+compose build --quiet
+compose down --volumes >/dev/null 2>&1
+if ! compose up --detach --wait >/dev/null 2>&1; then
+    compose logs --tail 30 >&2
+    echo "La demo no arrancó. Arriba está el motivo." >&2
+    exit 1
+fi
+
+# Not "localhost": browsers would share the session with the development website.
+url="http://127.0.0.1:${DEMO_PORT:-8080}"
+if compose exec -T web sh -c 'test -n "$ANTHROPIC_API_KEY"'; then
+    chat="prendido, con tu clave de Anthropic. Cada mensaje se cobra: el tope es USD 1 por día."
+else
+    chat="en pausa, porque falta ANTHROPIC_API_KEY en .env. Se puede pedir desde el catálogo."
+fi
+cat <<TEXT
+
+La demo está lista: $url
+
+  Contraseña:  $DEMO_PASSWORD   (la misma para todos)
+
+  benjamin     Autoservicio Las Lomas: chatea, pide y ve los pedidos de su comercio
+  diana        Ferretería El Obrador: lo mismo, con los de su comercio
+  lucia        compra para Autoservicio Las Lomas y ve solo lo suyo
+  oscar        la distribuidora: ve los pedidos de todos y le pregunta al agente por las ventas
+  admin        ve los pedidos de todos y lee las charlas, con sus pasos y su costo
+
+  Chat:        $chat
+
+Para terminar: ./demo stop
+TEXT
+[ -t 1 ] || exit 0
+if command -v open >/dev/null; then open "$url"; elif command -v xdg-open >/dev/null; then xdg-open "$url"; fi

@@ -3,12 +3,26 @@
 A sales agent for a fictional Paraguayan distributor. Shops order in plain Spanish, the agent prepares a priced draft, and
 the order is created only when a person presses Confirm.
 
-The ordering system works. The agent and the web chat are not built yet: see [`PROGRESS.md`](PROGRESS.md) (in Spanish).
-All products, shops and prices are invented.
+All products, shops and prices are invented. The plan and the decisions are in [`PROGRESS.md`](PROGRESS.md) (in Spanish).
+
+## Try the demo
+
+You only need [Docker](https://docs.docker.com/get-started/get-docker/), open and running. On macOS or Linux:
+
+```sh
+./demo
+```
+
+It builds everything, fills its own database with invented shops and past orders, prints the users and a password, and opens
+http://127.0.0.1:8080. Every start is a clean demo. `./demo stop` ends it.
+
+The chat needs an [Anthropic API key](https://platform.claude.com/): copy `.env.example` to `.env` and put it there. Each
+message is billed to that key, and the agent pauses at USD 1 per day. The demo forgets that count when it starts again.
+Without a key, the chat is paused and you can order from the catalog.
 
 ## The main idea
 
-**The model proposes, the code decides.** Claude will understand the message and ask for actions. Prices, totals, stock,
+**The model proposes, the code decides.** Claude understands the message and asks for actions. Prices, totals, stock,
 dates and permissions always come from ordinary, tested code. Confirming an order does not go through the model at all.
 
 ```mermaid
@@ -19,12 +33,7 @@ flowchart LR
     agent -->|runs it, if allowed| business[Business code]
     web ==>|Confirm button| business
     business --> db[(Postgres)]
-
-    classDef planned stroke-dasharray: 5 5
-    class web,agent,claude planned
 ```
-
-Dashed boxes are not built yet.
 
 The folders follow the same split:
 
@@ -32,18 +41,20 @@ The folders follow the same split:
 src/sales_agent/
 ├── business/      products, stock, drafts, orders and deliveries; works without AI
 ├── agent/         everything that talks to Claude; it may use business/, never the other way around
+├── web/           login, orders and chat over HTTP
 ├── migrations/    database tables
-└── database.py, seed.py, setup_db.py
+└── database.py, login.py, seed.py, demo.py
+web/               the screens, with React and shadcn/ui
 ```
 
 A [test](tests/test_architecture.py) fails if `business/` imports the agent or the Anthropic SDK.
 
 The business rules are in [`docs/product.md`](docs/product.md).
 
-## Run it
+## Develop
 
 You need [Docker](https://docs.docker.com/get-started/get-docker/) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-uv installs the right Python version. No API key is needed yet.
+uv installs the right Python version. The screens also need [Node](https://nodejs.org/).
 
 ```sh
 docker compose up -d --wait   # Postgres, on port 5433
@@ -51,30 +62,15 @@ uv run setup-db               # tables and example data
 uv run pytest                 # tests, in a separate database
 ```
 
-There is no screen yet. This places an order from the terminal and then undoes it:
+Choose a password for an example user, and start the server and the screens in two terminals:
 
 ```sh
-uv run python - <<'PY'
-import psycopg
+uv run set-password lucia
+uv run --env-file .env web
+```
 
-from sales_agent.database import database_url
-from sales_agent.business.drafts import set_draft_line
-from sales_agent.business.orders import confirm_draft
-from sales_agent.business.quantities import boxes_to_units
-from sales_agent.business.users import get_user
-
-with psycopg.connect(database_url()) as conn:
-    lucia = get_user(conn, "lucia")
-    draft = set_draft_line(conn, lucia, "LIM-001", boxes_to_units(2, 12))
-    print("Draft total:", draft.total)
-
-    first = confirm_draft(conn, lucia, draft.version)
-    second = confirm_draft(conn, lucia, draft.version)
-    print("Order lines:", first.order.lines)
-    print("Pressing twice gives the same order:", first == second)
-
-    conn.rollback()
-PY
+```sh
+cd web && npm install && npm run dev   # http://localhost:5173
 ```
 
 To stop the database, run `docker compose down`. Adding `-v` also deletes its data.
@@ -83,7 +79,7 @@ To stop the database, run `docker compose down`. Adding `-v` also deletes its da
 
 - **Python** with strict type checking (mypy), Ruff and pytest.
 - **Postgres with plain SQL**, no ORM. There are few tables, and the locking stays visible.
-- **No agent framework.** The loop between Claude and the tools will be written here, because understanding it is part of
+- **No agent framework.** The loop between Claude and the tools is written here, because understanding it is part of
   the goal.
 - **Money is integer guaraníes.** Floats are never used for prices.
 
