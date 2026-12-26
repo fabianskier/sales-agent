@@ -5,6 +5,7 @@ import DefaultTheme from "vitepress/theme-without-fonts"
 
 import Camino from "./Camino.vue"
 import Captura from "./Captura.vue"
+import Traza from "./Traza.vue"
 import "./style.css"
 
 export default {
@@ -12,5 +13,6 @@ export default {
   enhanceApp({ app }) {
     app.component("Camino", Camino)
     app.component("Captura", Captura)
+    app.component("Traza", Traza)
   },
 } satisfies Theme

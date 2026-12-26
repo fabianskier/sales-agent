@@ -22,12 +22,12 @@ export default defineConfig({
         items: [
           { text: "Cómo funciona", link: "/como-funciona" },
           { text: "Seguridad", link: "/seguridad" },
+          { text: "Resultados", link: "/resultados" },
         ],
       },
       {
         text: "En preparación",
         items: [
-          { text: "Resultados" },
           { text: "Decisiones" },
         ],
       },
