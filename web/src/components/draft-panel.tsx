@@ -37,6 +37,7 @@ function explain({ reason, shortages, draft }: Confirmation): string {
 export function DraftPanel({
   draft,
   disabled,
+  fill,
   onChange,
   onOrder,
   onAnswer,
@@ -44,6 +45,7 @@ export function DraftPanel({
 }: {
   draft: Draft
   disabled: boolean
+  fill?: boolean
   onChange: (draft: Draft) => void
   onOrder: (order: Order, draft: Draft) => void
   /** The server answered: prices or stock may have changed. */
@@ -102,6 +104,7 @@ export function DraftPanel({
       lines={draft.lines}
       total={draft.total}
       disabled={busy}
+      fill={fill}
       onRemove={(code) => change(removeLine(code))}
     >
       <label className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -110,7 +113,7 @@ export function DraftPanel({
           value={chosen}
           disabled={busy}
           onChange={(event) => change(setDelivery(event.target.value))}
-          className="[&_select]:h-11 [&_select]:rounded-sm [&_select]:border-slip-foreground/60 [&_select]:bg-transparent [&_svg]:text-slip-foreground"
+          className="[&_select]:h-11 [&_select]:bg-muted"
         >
           {options.map((date) => (
             <NativeSelectOption key={date} value={date}>
@@ -122,20 +125,16 @@ export function DraftPanel({
       {notice.version === draft.version && (
         <p
           role="alert"
-          className="mt-4 rounded-sm border-2 border-slip-foreground/60 px-3 py-2"
+          className="mt-4 rounded-xl border border-foreground/60 px-3 py-2"
         >
           {notice.text}
         </p>
       )}
-      <Button
-        className="mt-4 h-12 w-full rounded-sm bg-confirm text-white hover:bg-confirm/90"
-        disabled={busy}
-        onClick={confirm}
-      >
+      <Button className="mt-4 h-12 w-full" disabled={busy} onClick={confirm}>
         {confirming && <Spinner aria-hidden />}
         Confirmar pedido por {guaranies(draft.total)}
       </Button>
-      <p className="mt-3 text-sm text-slip-muted">
+      <p className="mt-3 text-sm text-muted-foreground">
         No se descuenta stock hasta que confirmes.
       </p>
     </OrderSlip>

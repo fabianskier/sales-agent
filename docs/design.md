@@ -3,43 +3,51 @@
 The screens in `web/` use shadcn/ui with its `rhea` style, the neutral theme and the blue accent, and the chat follows its
 [AI Elements](https://ui.shadcn.com/docs/ai-elements) patterns. The theme follows the light or dark setting of the device.
 
-Only the order slip has its own look. It was first designed for an earlier project of the same author.
+On a wide screen there are three columns: the conversations, the chat and the order slip, so the total and the confirm button
+stay in sight. On a phone the slip goes at the end of the chat and the conversations open from the menu. The owner
+and the admin also have a list of orders, with the chosen one in the same slip. Next to the
+login there are phrases that customers write; on a phone, only the form.
 
 ## Direction
 
 - **Product:** takes orders from small grocery stores and leaves them ready to confirm.
 - **Character:** direct, orderly, trustworthy.
-- **World:** the warehouse and the paper order pad.
-- **Moment:** the order looks like the yellow copy from an order pad. It is the only strong color on the screen.
-- **Signature:** a stamp that changes from "Pendiente" to "Confirmado" when a person confirms.
+- **World:** the messages that a shop sends to its seller.
+- **Moment:** the order slip, always in sight, with the largest figure on the screen: the total.
+- **Signature:** a status that changes from "Pendiente" to "Confirmado" when a person confirms.
 
-**Decision (2026-12-22):** chosen over four alternatives (shipping label, neighborhood store, ledger, messaging) because it
-is the cleanest and explains "proposal, then approval" on its own. Keep it clean: before adding an element, try removing
-one.
+**Decision (2026-12-25):** the slip is a neutral card, like the rest of the interface. Until then it was the yellow copy of a
+paper order pad, with a stamp. In a gray interface it looked like a piece of another design. Chosen over a panel without a
+card and over light gray paper, because it fits the interface and is still a separate object to review.
 
 ## Rules
 
-1. **Yellow means "a proposal to review".** Use it only for the slip.
-2. **Green means "a person confirms".** Use it for the confirm button, the confirmed stamp. Never for
-   decoration or other buttons.
+1. **Color means something.** Blue is the main action, amber is an order to review and green is a confirmed order. Red is only
+   for real errors. Nothing else is colored.
+2. **Confirm is the only wide button after logging in.** It says the total, so nobody confirms without seeing it.
 3. **"Nothing has happened yet" is good news.** Say it calmly next to the button, never in red. Keep red for real errors.
 4. **Show what the agent did** above each answer: one line per tool, which opens to show what the model asked for and what
    the code returned.
-5. **The total is the largest figure.** Every line shows quantity, unit price and subtotal.
-6. **The stamp follows the server.** It changes only after the server accepts the action, never on click alone.
+5. **The total is the largest figure**, next to how many products there are, because a long list scrolls. Every line shows
+   quantity, price and subtotal.
+6. **The status follows the server.** It changes only after the server accepts the action, never on click alone.
 
-## Colors of the slip
+## Keyboard and touch
 
-| Role | Light | Dark | shadcn/ui variable |
+- Focus is always visible. Inside the slip it is a strong outline, because those controls change or create
+  the order.
+- When a button disappears after pressing it, focus goes to what replaced it: the confirmed order or the message field.
+- On touch screens, everything that can be pressed is at least 44px tall.
+
+## Colors of the status
+
+| Role | Light | Dark | Variable |
 |---|---|---|---|
-| Confirm button | `#1e6b3c`, white text | same | custom: `--confirm` |
-| Slip | `#ffe58a` | `#efd27a` | custom: `--slip` |
-| Slip text | `#2a2410` | same | custom: `--slip-foreground` |
-| Slip secondary text | `#5f4f18` | same | custom: `--slip-muted` |
-| Stamp, pending | `#744a00` | same | custom: `--stamp-pending` |
-| Stamp, confirmed | `#1a5e34` | same | custom: `--stamp-confirmed` |
+| Pending | `#8a5a00` | `#e6b95c` | `--pending` |
+| Confirmed | `#1a6b3a` | `#7dd3a0` | `--confirmed` |
 
-The slip stays yellow paper in dark mode. Quantities and amounts use IBM Plex Mono; everything else uses Geist.
+The color always comes with its word, so it does not depend on seeing it. Amounts use Geist with digits of equal width, so
+they line up. IBM Plex Mono is only for the agent's data.
 
 ## Credit
 

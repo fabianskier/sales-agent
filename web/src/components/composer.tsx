@@ -1,5 +1,5 @@
 import { ArrowUp } from "lucide-react"
-import type { SubmitEvent } from "react"
+import type { Ref, SubmitEvent } from "react"
 
 import {
   InputGroup,
@@ -9,12 +9,16 @@ import {
 } from "@/components/ui/input-group"
 
 export function Composer({
+  ref,
   text,
+  placeholder,
   busy,
   onText,
   onSend,
 }: {
+  ref: Ref<HTMLTextAreaElement>
   text: string
+  placeholder: string
   busy: boolean
   onText: (text: string) => void
   onSend: () => void
@@ -30,9 +34,10 @@ export function Composer({
     <form onSubmit={submit}>
       <InputGroup>
         <InputGroupTextarea
+          ref={ref}
           aria-label="Mensaje"
-          placeholder="Escribí tu pedido"
-          className="max-h-40 min-h-14"
+          placeholder={placeholder}
+          className="max-h-40 min-h-14 [@media(max-height:480px)]:min-h-11 [@media(max-height:480px)]:pr-14"
           maxLength={1000}
           autoFocus
           value={text}
@@ -49,7 +54,11 @@ export function Composer({
             }
           }}
         />
-        <InputGroupAddon align="block-end" className="pt-1">
+        {/* On a very low screen, like a page with a lot of zoom, the button goes beside the text. */}
+        <InputGroupAddon
+          align="block-end"
+          className="pt-1 [@media(max-height:480px)]:-mt-11"
+        >
           <InputGroupButton
             type="submit"
             variant="default"
@@ -64,7 +73,8 @@ export function Composer({
         </InputGroupAddon>
       </InputGroup>
       <p className="mt-3 text-center text-xs text-balance text-muted-foreground">
-        Las charlas se guardan 30 días y el texto se envía a Anthropic.
+        Las charlas se guardan 30 días, la administración puede leerlas y el
+        texto se envía a Anthropic.
       </p>
     </form>
   )

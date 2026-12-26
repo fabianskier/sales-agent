@@ -1,12 +1,13 @@
 import { useRef, useState, type SubmitEvent } from "react"
 
-import { OrderSlip } from "@/components/order-slip"
+import { Brand } from "@/components/brand"
+import { Phrases } from "@/components/phrases"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
-import { type Line, logIn, type Me } from "@/lib/api"
+import { logIn, type Me } from "@/lib/api"
 
 const REJECTED = {
   title: "Usuario o contraseña incorrectos",
@@ -16,27 +17,6 @@ const OFFLINE = {
   title: "No pudimos conectarnos",
   text: "Probá de nuevo en un momento.",
 }
-
-const EXAMPLE: Line[] = [
-  {
-    code: "LIM-002",
-    name: "Lavandina Brisol 5 L",
-    quantity: 2,
-    unit: "box",
-    units_per_box: 4,
-    price: 128_000,
-    total: 256_000,
-  },
-  {
-    code: "LIM-003",
-    name: "Jabón en polvo Brisol 800 g",
-    quantity: 10,
-    unit: "unit",
-    units_per_box: 25,
-    price: 14_000,
-    total: 140_000,
-  },
-]
 
 export function Login({ onLogin }: { onLogin: (me: Me) => void }) {
   const [error, setError] = useState<typeof REJECTED | null>(null)
@@ -64,13 +44,19 @@ export function Login({ onLogin }: { onLogin: (me: Me) => void }) {
   }
 
   return (
-    <div className="grid min-h-svh lg:place-items-center lg:p-8">
-      <div className="grid w-full max-lg:content-start lg:max-w-5xl lg:grid-cols-[2fr_3fr] lg:rounded-3xl lg:border">
-        <main className="flex flex-col justify-center px-6 py-10 sm:px-10">
-          <div className="mx-auto w-full max-w-sm">
-            <h1 className="text-2xl font-semibold">Pedidos mayoristas</h1>
-            <p className="mt-1 text-muted-foreground">
-              Entrá con el usuario de tu comercio.
+    <div className="flex min-h-svh flex-col lg:grid lg:grid-cols-[3fr_2fr]">
+      <Phrases />
+      <main className="flex flex-1 flex-col px-6 py-8 sm:px-10 lg:px-16 lg:py-10">
+        <p className="font-semibold">
+          <Brand />
+        </p>
+        <div className="flex flex-1 flex-col justify-center py-10">
+          <div className="w-full max-w-sm">
+            <h1 className="text-3xl leading-tight font-medium text-balance">
+              Pedí como le escribís a tu vendedor
+            </h1>
+            <p className="mt-3 text-muted-foreground">
+              Entrá con el usuario de tu comercio
             </p>
             <form onSubmit={submit} className="mt-8">
               <FieldGroup>
@@ -126,28 +112,11 @@ export function Login({ onLogin }: { onLogin: (me: Me) => void }) {
               </FieldGroup>
             </form>
           </div>
-        </main>
-
-        <aside className="border-t px-6 py-10 sm:px-10 lg:border-t-0 lg:border-l">
-          <figure className="mx-auto flex max-w-lg flex-col gap-3">
-            <figcaption className="mb-3 text-sm text-muted-foreground">
-              Así se arma un pedido. Ejemplo con datos inventados.
-            </figcaption>
-            <p className="ml-auto max-w-[85%] rounded-3xl bg-muted px-4 py-3 text-sm">
-              Mandame 2 cajas de lavandina de 5 litros y 10 jabones en polvo
-            </p>
-            <p className="my-2 text-sm">
-              Hay stock de todo. Te preparé el pedido, revisalo antes de
-              confirmar:
-            </p>
-            <OrderSlip lines={EXAMPLE} total={396_000}>
-              <p className="mt-3 text-sm text-slip-muted">
-                No se descuenta stock hasta que confirmes.
-              </p>
-            </OrderSlip>
-          </figure>
-        </aside>
-      </div>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Demostración con comercios y productos inventados.
+        </p>
+      </main>
     </div>
   )
 }

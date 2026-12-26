@@ -1,6 +1,7 @@
 import {
   CalendarCheck,
   CalendarDays,
+  ChartColumn,
   History,
   NotebookPen,
   ReceiptText,
@@ -27,6 +28,7 @@ const TITLES: Record<string, string> = {
   get_delivery_dates: "Miró los días de entrega",
   set_delivery_date: "Cambió el día de entrega",
   list_orders: "Buscó pedidos anteriores",
+  sum_sales: "Sumó las ventas",
 }
 
 const ICONS: Record<string, ReactNode> = {
@@ -36,6 +38,7 @@ const ICONS: Record<string, ReactNode> = {
   get_delivery_dates: <CalendarDays />,
   set_delivery_date: <CalendarCheck />,
   list_orders: <History />,
+  sum_sales: <ChartColumn />,
 }
 
 /** The tools that the model asked for and our code ran before an answer. Each one opens to show its data. */
@@ -44,7 +47,7 @@ export function AgentSteps({ steps }: { steps: Step[] }) {
     <Trace>
       {steps.map((step, index) => (
         <TraceCollapsible key={index}>
-          <TraceCollapsibleTrigger>
+          <TraceCollapsibleTrigger className="pointer-coarse:min-h-11">
             <TraceLine status={step.is_error ? "error" : undefined}>
               <TraceIcon>{ICONS[step.tool] ?? <Wrench />}</TraceIcon>
               <TraceTitle>

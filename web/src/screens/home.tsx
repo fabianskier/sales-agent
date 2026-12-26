@@ -1,56 +1,64 @@
-import { LoaderCircle, MessageCircleDashed, RotateCw } from "lucide-react"
-import { type ReactNode, useCallback, useEffect, useState } from "react"
+import { Menu } from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
-import { AgentSteps } from "@/components/agent-steps"
+import { Brand } from "@/components/brand"
 import { Catalog } from "@/components/catalog"
 import { Composer } from "@/components/composer"
+import { ConversationList, type Section } from "@/components/conversation-list"
 import { DraftPanel } from "@/components/draft-panel"
-import { OrderSlip } from "@/components/order-slip"
-import { Bubble, BubbleContent } from "@/components/ui/bubble"
+import { ConfirmedSlip } from "@/components/order-slip"
+import { Thread } from "@/components/thread"
 import { Button } from "@/components/ui/button"
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
-import { Message, MessageContent } from "@/components/ui/message"
-import {
-  MessageScroller,
-  MessageScrollerButton,
-  MessageScrollerContent,
-  MessageScrollerItem,
-  MessageScrollerProvider,
-  MessageScrollerViewport,
-  useMessageScroller,
-} from "@/components/ui/message-scroller"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace"
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import {
   type Chat,
   type Draft,
   type Entry,
   getChat,
+  getPrevious,
   LoggedOut,
   logOut,
   type Me,
   sendMessage,
   startAgain,
 } from "@/lib/api"
-import { longDate } from "@/lib/format"
+import { useMedia } from "@/lib/use-media"
 import { cn } from "@/lib/utils"
+import { AllChats } from "@/screens/all-chats"
+import { Orders } from "@/screens/orders"
 
-const EXAMPLES = [
-  "Mandame 2 cajas de lavandina de 5 litros",
-  "¿Qué focos tenés?",
-  "¿Qué día me pueden entregar?",
-]
+/** What the chat says to someone from a shop, who orders, and to the distributor, who only asks. */
+const SHOP = {
+  empty: {
+    title: "¿Qué necesitás pedir?",
+    text: "Escribilo como se lo dirías a tu vendedor. El asistente arma la nota y vos la confirmás.",
+  },
+  placeholder: "Escribí tu pedido",
+  examples: [
+    "Mandame 2 cajas de lavandina de 5 litros",
+    "¿Qué focos tenés?",
+    "¿Qué día me pueden entregar?",
+  ],
+}
+const DISTRIBUTOR = {
+  empty: {
+    title: "¿Qué querés saber?",
+    text: "Preguntá por las ventas, los pedidos o el stock. El asistente solo consulta: no cambia nada.",
+  },
+  placeholder: "Escribí tu consulta",
+  examples: [
+    "¿Cuánto vendimos en los últimos 7 días?",
+    "¿Qué comercio compra más?",
+    "¿Qué pidió Diana la última vez?",
+  ],
+}
 
 export function Home({ me, onLogout }: { me: Me; onLogout: () => void }) {
   const [problem, setProblem] = useState<string | null>(null)
@@ -58,6 +66,18 @@ export function Home({ me, onLogout }: { me: Me; onLogout: () => void }) {
   const [text, setText] = useState("")
   const [sending, setSending] = useState<string | null>(null)
   const [stockVersion, setStockVersion] = useState(0)
+  // The previous conversation on the screen. They never change, so each one is read once.
+  const [selected, setSelected] = useState<string | null>(null)
+  const [previous, setPrevious] = useState<Record<string, Entry[]>>({})
+  const [listOpen, setListOpen] = useState(false)
+  const [newOrder, setNewOrder] = useState<number>()
+  // Without a shop there is nothing to order: they start with the orders of everyone.
+  const isShop = me.shop !== null
+  const canChat = me.role !== "admin"
+  const words = isShop ? SHOP : DISTRIBUTOR
+  const [section, setSection] = useState<Section>(isShop ? "chat" : "orders")
+  const composer = useRef<HTMLTextAreaElement>(null)
+  const isWide = useMedia("(min-width: 1100px)")
 
   const onError = useCallback(
     (error: unknown) => {
@@ -68,8 +88,8 @@ export function Home({ me, onLogout }: { me: Me; onLogout: () => void }) {
   )
 
   useEffect(() => {
-    if (me.role !== "admin") getChat().then(setChat, onError)
-  }, [me.role, onError])
+    if (canChat) getChat().then(setChat, onError)
+  }, [canChat, onError])
 
   async function leave() {
     try {
@@ -82,6 +102,7 @@ export function Home({ me, onLogout }: { me: Me; onLogout: () => void }) {
 
   async function send() {
     const message = text.trim()
+    setNewOrder(undefined)
     setText("")
     setSending(message)
     setProblem(null)
@@ -105,293 +126,288 @@ export function Home({ me, onLogout }: { me: Me; onLogout: () => void }) {
   const changeDraft = (draft: Draft) =>
     setChat((now) => now && { ...now, draft })
 
+  function select(id: string | null) {
+    setNewOrder(undefined)
+    setSection("chat")
+    setSelected(id)
+    setListOpen(false)
+    setProblem(null)
+    if (id !== null && !previous[id]) {
+      getPrevious(id).then(
+        (entries) => setPrevious((now) => ({ ...now, [id]: entries })),
+        onError
+      )
+    }
+  }
+
+  function start() {
+    setSection("chat")
+    setSelected(null)
+    setListOpen(false)
+    setProblem(null)
+    startAgain().then((next) => {
+      setChat(next)
+      composer.current?.focus()
+    }, onError)
+  }
+
+  const menu = canChat ? "Charlas" : "Menú"
   const isEmpty = chat?.entries.length === 0 && sending === null
+  const lastOrder = chat?.entries.findLast((entry) => entry.order)?.order
+  // Next to a previous conversation goes the order that came out of it.
+  const pastOrder =
+    selected !== null &&
+    previous[selected]?.findLast((entry) => entry.order)?.order
+  const hasDraft = (chat?.draft?.lines.length ?? 0) > 0
 
-  return (
-    <div className="flex h-svh flex-col">
-      <header className="flex items-center justify-between px-4 pt-2 text-sm sm:px-6">
-        <p className="text-muted-foreground">
-          {me.shop ? `${me.name}, ${me.shop}` : me.name}
-        </p>
-        <Button variant="ghost" className="h-11 px-3" onClick={leave}>
-          Salir
-        </Button>
-      </header>
-      {/* On a small screen, the paused chat and the catalog are one page that scrolls as a whole. */}
-      <main
-        className={cn(
-          "mx-auto flex min-h-0 w-full flex-1 justify-center gap-4 p-2 max-lg:flex-col sm:p-4 sm:pt-2",
-          chat?.is_paused && "max-lg:justify-start max-lg:overflow-y-auto"
-        )}
-      >
-        <section
-          className={cn(
-            "flex min-h-0 w-full max-w-2xl flex-1 flex-col rounded-3xl border max-lg:mx-auto",
-            chat?.is_paused && "max-lg:flex-none"
-          )}
-        >
-          <div className="flex items-start justify-between gap-4 p-5 pb-4 sm:p-8 sm:pb-4">
-            <div className="flex flex-col gap-1">
-              <h1 className="font-medium">Pedidos mayoristas</h1>
-              {!chat?.is_paused && (
-                <p className="text-sm text-muted-foreground">
-                  Armá el pedido por chat y confirmá la nota
-                </p>
-              )}
-            </div>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="rounded-full pointer-coarse:size-11"
-                    aria-label="Nueva charla"
-                    disabled={sending !== null || !chat || isEmpty}
-                    onClick={() => startAgain().then(setChat, onError)}
-                  >
-                    <RotateCw aria-hidden />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Nueva charla</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
+  const list = (
+    <ConversationList
+      me={me}
+      current={sending ?? chat?.entries[0]?.text ?? null}
+      previous={chat?.previous ?? []}
+      selected={selected}
+      canStart={
+        chat !== null &&
+        sending === null &&
+        (!isEmpty || section !== "chat" || selected !== null)
+      }
+      section={section}
+      onSection={(next) => {
+        setSection(next)
+        setListOpen(false)
+      }}
+      onSelect={select}
+      onStart={start}
+      onLeave={leave}
+    />
+  )
 
-          <div className="min-h-0 flex-1">
-            {me.role === "admin" && (
-              <p className="px-5 sm:px-8">
-                La cuenta de administración no hace pedidos. Entrá con el
-                usuario de un comercio.
-              </p>
-            )}
-            {chat && (
-              <Thread
-                chat={chat}
-                sending={sending}
-                slip={
-                  chat.draft.lines.length > 0 && (
-                    <DraftPanel
-                      draft={chat.draft}
-                      disabled={sending !== null}
-                      onChange={changeDraft}
-                      onOrder={(order, draft) =>
-                        setChat({
-                          ...chat,
-                          draft,
-                          entries: [
-                            ...chat.entries,
-                            { kind: "order", text: "", steps: [], order },
-                          ],
-                        })
-                      }
-                      onAnswer={() => setStockVersion((version) => version + 1)}
-                      onError={onError}
-                    />
-                  )
-                }
-              />
-            )}
-          </div>
+  const slip = chat?.draft && hasDraft && (
+    <DraftPanel
+      draft={chat.draft}
+      disabled={sending !== null}
+      fill={isWide}
+      onChange={changeDraft}
+      onOrder={(order, draft) => {
+        setNewOrder(order.number)
+        setChat({
+          ...chat,
+          draft,
+          entries: [
+            ...chat.entries,
+            { kind: "order", text: "", steps: [], order },
+          ],
+        })
+      }}
+      onAnswer={() => setStockVersion((version) => version + 1)}
+      onError={onError}
+    />
+  )
 
-          <div className="flex flex-col gap-3 p-5 pt-3 sm:p-8 sm:pt-3">
-            {problem && (
-              <p role="alert" className="text-sm text-destructive">
-                {problem}
-              </p>
-            )}
-            {chat?.is_paused && (
-              <p
-                role="status"
-                className="rounded-2xl bg-muted px-4 py-3 text-sm"
-              >
-                El asistente está en pausa. Mientras tanto podés armar la nota
-                desde el catálogo.
-              </p>
-            )}
-            {chat && !chat.is_paused && chat.is_full && (
-              <p
-                role="status"
-                className="rounded-2xl bg-muted px-4 py-3 text-sm"
-              >
-                Esta charla llegó a su límite. Empezá una nueva con el botón de
-                arriba: tu nota no se pierde.
-              </p>
-            )}
-            {chat && !chat.is_paused && !chat.is_full && (
-              <>
-                {isEmpty && (
-                  <div className="flex flex-wrap gap-2">
-                    {EXAMPLES.map((example) => (
-                      <Button
-                        key={example}
-                        variant="outline"
-                        size="sm"
-                        className="pointer-coarse:h-11"
-                        onClick={() => setText(example)}
-                      >
-                        {example}
-                      </Button>
-                    ))}
-                  </div>
-                )}
-                <Composer
-                  text={text}
-                  busy={sending !== null}
-                  onText={setText}
-                  onSend={send}
-                />
-              </>
-            )}
-          </div>
-        </section>
+  const alert = problem && (
+    <p role="alert" className="text-sm text-destructive">
+      {problem}
+    </p>
+  )
 
-        {chat?.is_paused && (
-          <aside className="min-h-0 w-full max-w-2xl flex-1 rounded-3xl border p-5 max-lg:mx-auto max-lg:flex-none sm:p-8 lg:overflow-y-auto">
-            <Catalog
-              draft={chat.draft}
-              stockVersion={stockVersion}
-              onChange={changeDraft}
-              onError={onError}
+  let center = null
+  if (selected !== null) {
+    center = (
+      <>
+        <div className="min-h-0 flex-1">
+          {previous[selected] && (
+            <Thread
+              key={selected}
+              entries={previous[selected]}
+              shownOrder={isWide && pastOrder ? pastOrder.number : undefined}
             />
-          </aside>
+          )}
+        </div>
+        <div className="flex flex-col gap-3 p-5">
+          {alert}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-muted py-2 pr-2 pl-4 text-sm">
+            Esta charla ya terminó
+            <Button
+              variant="outline"
+              className="pointer-coarse:h-11"
+              onClick={() => select(null)}
+            >
+              Volver a la actual
+            </Button>
+          </div>
+        </div>
+      </>
+    )
+  } else if (chat?.is_paused) {
+    // One page that scrolls as a whole: on a small screen the slip goes first.
+    center = (
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-5">
+        {alert}
+        <p role="status" className="rounded-2xl bg-muted px-4 py-3 text-sm">
+          El asistente está en pausa.{" "}
+          {isShop
+            ? "Mientras tanto podés armar la nota desde el catálogo."
+            : "Los pedidos se siguen viendo en Todos los pedidos."}
+        </p>
+        {!isWide &&
+          (slip ||
+            (lastOrder && (
+              <ConfirmedSlip
+                order={lastOrder}
+                takesFocus={lastOrder.number === newOrder}
+              />
+            )))}
+        {chat.draft && (
+          <Catalog
+            draft={chat.draft}
+            stockVersion={stockVersion}
+            onChange={changeDraft}
+            onError={onError}
+          />
         )}
-      </main>
-    </div>
-  )
-}
-
-function Thread({
-  chat,
-  sending,
-  slip,
-}: {
-  chat: Chat
-  sending: string | null
-  slip: ReactNode
-}) {
-  // A draft from an earlier conversation is still there to confirm, so then the thread is not empty.
-  if (chat.entries.length === 0 && sending === null && !slip) {
-    return (
-      <Empty className="h-full">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <MessageCircleDashed />
-          </EmptyMedia>
-          <EmptyTitle>
-            {chat.is_paused ? "Tu nota está vacía" : "¿Qué necesitás pedir?"}
-          </EmptyTitle>
-          <EmptyDescription>
-            {chat.is_paused
-              ? "Los productos que agregues van a aparecer acá."
-              : "Escribilo como se lo dirías a tu vendedor. El asistente arma la nota y vos la confirmás."}
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      </div>
     )
-  }
-
-  return (
-    <MessageScrollerProvider autoScroll>
-      {slip && sending === null && <ShowSlip version={chat.draft.version} />}
-      <MessageScroller>
-        <MessageScrollerViewport aria-label="Mensajes">
-          <MessageScrollerContent
-            aria-busy={sending !== null}
-            className="gap-6 px-5 py-2 sm:px-8"
-          >
-            {chat.entries.map((entry, index) => (
-              <MessageScrollerItem
-                key={index}
-                messageId={String(index)}
-                scrollAnchor={entry.kind === "customer"}
+  } else if (chat) {
+    center = (
+      <>
+        <div className="min-h-0 flex-1">
+          <Thread
+            entries={chat.entries}
+            sending={sending}
+            slip={!isWide && slip}
+            slipVersion={chat.draft?.version}
+            shownOrder={isWide && !hasDraft ? lastOrder?.number : undefined}
+            newOrder={newOrder}
+            empty={words.empty}
+          />
+        </div>
+        <div className="flex flex-col gap-3 p-5 pt-3 [@media(max-height:480px)]:py-2">
+          {alert}
+          {chat.is_full ? (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-muted py-2 pr-2 pl-4 text-sm"
+            >
+              Esta charla llegó a su límite.{isShop && " Tu nota no se pierde."}
+              <Button
+                variant="outline"
+                className="pointer-coarse:h-11"
+                onClick={start}
               >
-                <EntryView entry={entry} />
-              </MessageScrollerItem>
-            ))}
-            {sending !== null && (
-              <>
-                <MessageScrollerItem messageId="sending" scrollAnchor>
-                  <CustomerMessage text={sending} />
-                </MessageScrollerItem>
-                <MessageScrollerItem messageId="thinking">
-                  <div role="status">
-                    <TraceLine status="running">
-                      <TraceIcon>
-                        <LoaderCircle className="animate-spin" />
-                      </TraceIcon>
-                      <TraceTitle>Pensando</TraceTitle>
-                    </TraceLine>
-                  </div>
-                </MessageScrollerItem>
-              </>
-            )}
-            {slip && (
-              <MessageScrollerItem messageId="slip">
-                {chat.entries.length === 0 && sending === null && (
-                  <p className="mb-4 text-sm">Tenés una nota sin confirmar:</p>
-                )}
-                {slip}
-              </MessageScrollerItem>
-            )}
-          </MessageScrollerContent>
-        </MessageScrollerViewport>
-        <MessageScrollerButton aria-label="Ir al final" />
-      </MessageScroller>
-    </MessageScrollerProvider>
-  )
-}
-
-/** The scroller keeps the last question at the top, which can leave Confirm out of sight. So when the draft changes, go
- * down to the slip. After any other answer, the question stays where it was. */
-function ShowSlip({ version }: { version: number }) {
-  const { scrollToMessage } = useMessageScroller()
-  useEffect(() => {
-    // After the scroller has placed the new messages.
-    const timer = setTimeout(
-      () => scrollToMessage("slip", { align: "end", scrollMargin: 8 }),
-      100
-    )
-    return () => clearTimeout(timer)
-  }, [version, scrollToMessage])
-  return null
-}
-
-function CustomerMessage({ text }: { text: string }) {
-  return (
-    <Message align="end">
-      <MessageContent>
-        <Bubble align="end" variant="muted">
-          <BubbleContent className="whitespace-pre-wrap">{text}</BubbleContent>
-        </Bubble>
-      </MessageContent>
-    </Message>
-  )
-}
-
-function EntryView({ entry }: { entry: Entry }) {
-  if (entry.order) {
-    return (
-      <OrderSlip
-        lines={entry.order.lines}
-        total={entry.order.total}
-        orderNumber={entry.order.number}
-      >
-        <p role="status" className="mt-3">
-          Pedido confirmado. Llega el {longDate(entry.order.delivery_date)}.
-        </p>
-      </OrderSlip>
+                Nueva charla
+              </Button>
+            </div>
+          ) : (
+            <>
+              {isEmpty && (
+                <div className="flex flex-wrap gap-2">
+                  {words.examples.map((example) => (
+                    <Button
+                      key={example}
+                      variant="outline"
+                      size="sm"
+                      className="pointer-coarse:h-11"
+                      onClick={() => {
+                        setText(example)
+                        composer.current?.focus()
+                      }}
+                    >
+                      {example}
+                    </Button>
+                  ))}
+                </div>
+              )}
+              <Composer
+                ref={composer}
+                placeholder={words.placeholder}
+                text={text}
+                busy={sending !== null}
+                onText={setText}
+                onSend={send}
+              />
+            </>
+          )}
+        </div>
+      </>
     )
   }
-  if (entry.kind === "customer") return <CustomerMessage text={entry.text} />
+
   return (
-    <Message>
-      <MessageContent className="gap-3">
-        {entry.steps.length > 0 && <AgentSteps steps={entry.steps} />}
-        <p className="text-sm leading-relaxed whitespace-pre-wrap">
-          {entry.text}
-        </p>
-      </MessageContent>
-    </Message>
+    <div className={cn("flex h-svh", !isWide && "flex-col")}>
+      {isWide ? (
+        <aside
+          aria-label="Menú"
+          className="flex w-64 shrink-0 flex-col border-r"
+        >
+          <h1 className="px-6 py-5 font-semibold">
+            <Brand />
+          </h1>
+          <div className="min-h-0 flex-1">{list}</div>
+        </aside>
+      ) : (
+        <header className="flex items-center gap-2 border-b px-2 py-1.5">
+          <Sheet open={listOpen} onOpenChange={setListOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" className="size-11" aria-label={menu}>
+                <Menu aria-hidden />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" showCloseButton={false}>
+              <SheetHeader className="px-6 py-5">
+                <SheetTitle>{menu}</SheetTitle>
+                <SheetDescription className="sr-only">
+                  {canChat
+                    ? "Tus charlas de los últimos 30 días y tu cuenta"
+                    : "Las secciones y tu cuenta"}
+                </SheetDescription>
+              </SheetHeader>
+              <div className="min-h-0 flex-1">{list}</div>
+            </SheetContent>
+          </Sheet>
+          <h1 className="font-semibold">
+            <Brand />
+          </h1>
+        </header>
+      )}
+
+      {section === "all-chats" ? (
+        <AllChats key="all-chats" isWide={isWide} onLogout={onLogout} />
+      ) : section === "orders" ? (
+        <Orders me={me} isWide={isWide} onLogout={onLogout} />
+      ) : (
+        <>
+          <main className="mx-auto flex min-h-0 w-full max-w-3xl min-w-0 flex-1 flex-col">
+            {center}
+          </main>
+
+          {isWide && isShop && chat && (
+            <aside
+              aria-label="Tu pedido"
+              className="w-[clamp(20rem,30vw,27rem)] shrink-0 py-4 pr-4"
+            >
+              {pastOrder ? (
+                <ConfirmedSlip order={pastOrder} fill />
+              ) : (
+                slip ||
+                (lastOrder ? (
+                  <ConfirmedSlip
+                    order={lastOrder}
+                    fill
+                    takesFocus={lastOrder.number === newOrder}
+                  />
+                ) : (
+                  <section className="flex h-full flex-col items-center justify-center rounded-3xl border border-dashed p-8 text-center text-sm">
+                    <h2 className="font-medium">Tu nota de pedido</h2>
+                    <p className="mt-1 text-balance text-muted-foreground">
+                      Los productos que pidas van a aparecer acá.
+                    </p>
+                  </section>
+                ))
+              )}
+            </aside>
+          )}
+        </>
+      )}
+    </div>
   )
 }

@@ -1,7 +1,7 @@
 export type Me = {
   username: string
   name: string
-  role: "buyer" | "owner" | "admin"
+  role: "buyer" | "owner" | "distributor" | "admin"
   shop: string | null
 }
 
@@ -42,6 +42,16 @@ export type Order = {
   delivery_date: string
 }
 
+/** An order in the list of the owner or the admin. */
+export type OrderSummary = {
+  number: number
+  created_at: string
+  shop: string
+  buyer: string
+  delivery_date: string
+  total: number
+}
+
 export type Confirmation = {
   draft: Draft
   order: Order | null
@@ -63,11 +73,30 @@ export type Entry = {
   order: Order | null
 }
 
+/** A finished conversation in the list of previous ones. */
+export type Summary = {
+  id: string
+  title: string
+  updated_at: string
+  order_number: number | null
+}
+
+/** Anybody's conversation, for the admin. */
+export type CustomerSummary = Summary & {
+  buyer: string
+  /** null for the distributor. */
+  shop: string | null
+  /** A decimal number, as text. */
+  cost_usd: string
+}
+
 export type Chat = {
   entries: Entry[]
-  draft: Draft
+  /** Only for people from a shop. */
+  draft: Draft | null
   is_paused: boolean
   is_full: boolean
+  previous: Summary[]
 }
 
 /** The session ended: the customer has to log in again. */
@@ -114,8 +143,30 @@ export function getProducts(search: string): Promise<Product[]> {
   return ask(`/products?search=${encodeURIComponent(search)}`)
 }
 
+/** The latest orders that this person is allowed to see. */
+export function getOrders(): Promise<OrderSummary[]> {
+  return ask("/orders")
+}
+
+export function getOrder(number: number): Promise<Order> {
+  return ask(`/orders/${number}`)
+}
+
+export function getAllChats(): Promise<CustomerSummary[]> {
+  return ask("/all-chats")
+}
+
+export function getAnyChat(id: string): Promise<Entry[]> {
+  return ask(`/all-chats/${id}`)
+}
+
 export function getChat(): Promise<Chat> {
   return ask("/chat")
+}
+
+/** Read a previous conversation. */
+export function getPrevious(id: string): Promise<Entry[]> {
+  return ask(`/chat/${id}`)
 }
 
 /** Send a message and wait for the whole answer. */
