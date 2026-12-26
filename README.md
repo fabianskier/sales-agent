@@ -8,8 +8,8 @@ The agent prepares a priced order slip, and the order exists only when a person 
   <img src="site/public/capturas/pendiente-light.png" alt="The chat with the agent's steps and answer. On the right, the order slip is pending, with its total and the Confirm button">
 </picture>
 
-**[Watch the two-minute video and read the documentation](https://fabianskier.github.io/sales-agent/)** (in Spanish), or
-[run it](#try-the-demo) with one command. All the products, shops and people are invented.
+**[Watch the two-minute video](https://fabianskier.github.io/sales-agent/english)**, [read the documentation](https://fabianskier.github.io/sales-agent/)
+(in Spanish), or [run it](#try-the-demo) with one command. All the products, shops and people are invented.
 
 ## The main idea
 

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { withBase } from "vitepress"
+
+const { english } = defineProps<{ english?: boolean }>()
+const file = english ? "/demo-en" : "/demo"
 </script>
 
 <template>
@@ -10,9 +13,13 @@ import { withBase } from "vitepress"
     preload="none"
     width="1920"
     height="1080"
-    :poster="withBase('/demo.jpg')"
-    :src="withBase('/demo.mp4')"
-    aria-label="Video de la demo, de dos minutos, narrado y con subtítulos"
+    :poster="withBase(`${file}.jpg`)"
+    :src="withBase(`${file}.mp4`)"
+    :aria-label="
+      english
+        ? 'Two-minute video of the demo, with narration and captions'
+        : 'Video de la demo, de dos minutos, narrado y con subtítulos'
+    "
   />
 </template>
 

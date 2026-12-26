@@ -18,6 +18,7 @@ export default defineConfig({
         items: [
           { text: "Qué es", link: "/" },
           { text: "Recorrido guiado", link: "/recorrido" },
+          { text: "Video in English", link: "/english" },
         ],
       },
       {
