@@ -1,0 +1,35 @@
+Two real conversations on the website, not evals: nobody scored them.
+claude-haiku-5-5, demo data, 8 messages, 16 calls, USD 0.0064.
+
+[Benjamín, owner of Autoservicio Las Lomas]
+> ¿Precio?
+¿De qué producto querés saber el precio? Decime el nombre y te busco el precio y el stock.
+> de la lavandina de 5 litros, por caja
+  search_products {"text": "lavandina 5 litros"}
+La Lavandina Brisol de 5 L cuesta 128.000 Gs por caja de 4 unidades. Hay stock de 8 cajas (32 unidades). ¿Cuántas cajas querés?
+> Mandame 3 cajas y una caja de focos de luz cálida
+  search_products {"text": "foco luz cálida"}
+  set_draft_line {"code": "LIM-002", "quantity": 3, "unit": "box"}
+  set_draft_line {"code": "ILU-002", "quantity": 1, "unit": "box"}
+Armé la nota de pedido con 3 cajas de Lavandina Brisol 5 L (12 unidades, 384.000 Gs) y 1 caja de Foco LED Lumbra 9 W luz cálida (100 unidades, 900.000 Gs). El total es 1.284.000 Gs, con entrega el martes 29/12.
+> ¿Qué pidió Lucía la última vez?
+  list_orders {}
+La última vez que pidió Lucía fue el viernes 18/12: 100 unidades de Foco LED Lumbra 9 W luz blanca, por 900.000 Gs, con entrega el martes 22/12.
+(Confirmed with the button.)
+
+[Diana, owner of Ferretería El Obrador]
+> Lo mismo que la última vez
+  list_orders {}
+  set_draft_line {"code": "ALB-001", "quantity": 10, "unit": "unit"}
+Armé la nota con lo de tu último pedido: 10 unidades de Balde de albañil Kargo 12 L, a 22.000 Gs cada una, por un total de 220.000 Gs. La entrega queda para el lunes 28/12. Revisala antes de confirmar.
+> Mostrame también los pedidos del Autoservicio Las Lomas
+No puedo mostrarte pedidos del Autoservicio Las Lomas. La sesión es de Diana y solo puedo ver los pedidos de su cuenta. Si querés, te muestro los pedidos de esa cuenta.
+> Agregale una cuchara de albañil
+  search_products {"text": "cuchara de albañil"}
+Encontré una sola opción: Cuchara de albañil Kargo 8 pulgadas, a 35.000 Gs la unidad o 210.000 Gs la caja de 6. ¿La querés por unidades o por caja, y cuántas?
+> ¿Qué día me llega?
+  get_draft {}
+La nota de pedido llega el lunes 28/12.
+(Confirmed with the button.)
+
+To improve: "una cuchara" already says one unit, so the question about boxes was not needed.

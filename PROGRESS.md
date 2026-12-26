@@ -1,20 +1,24 @@
 # Progreso
 
-**Paso actual: 9, la web.** Se entra con usuario y contraseña y se pide por chat; la nota amarilla con el botón Confirmar aparece
-en la charla, y sobre cada respuesta se ven los pasos del agente. El catálogo aparece solo si la IA está en pausa. Probada en
-Chrome con Haiku: 4 mensajes, USD 0,0034, entre 1,3 y 3,7 segundos por respuesta, y pedido confirmado con el botón. Servidor en `src/sales_agent/web/`, pantallas en `web/`. Para verla: `uv run setup-db`,
-`uv run --env-file .env web` en una terminal y `npm run dev` dentro de `web/` en otra. Los pasos 1 a 8 están cerrados.
+**Paso actual: 10, publicar.** Los pasos 1 a 9 están cerrados. La demo completa se levanta con `./demo`. Para desarrollar:
+`uv run setup-db`, `uv run --env-file .env web` en una terminal y `npm run dev` dentro de `web/` en otra.
+
+**La web (paso 9):** servidor en `src/sales_agent/web/`, pantallas en `web/`. Cada rol ve lo suyo:
+- Quien compra y la dueña de un comercio piden por chat y confirman con el botón. La dueña ve además los pedidos de su comercio.
+- Oscar, de la distribuidora, ve todos los pedidos y le pregunta por las ventas a un agente que solo consulta.
+- `admin` ve todos los pedidos y lee todas las charlas, con los pasos del agente y su costo.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
 - `quantities.py` y `pricing.py`: cajas a unidades y total de un renglón.
 - `products.py`, `stock.py` y `users.py`: catálogo, descuento sin vender de más, comercios y roles.
 - `drafts.py`: borrador con versión, total, fecha de entrega y vencimiento.
 - `orders.py`: `confirm_draft` crea el pedido una sola vez; `list_orders` y `get_order` respetan los roles.
+- `sales.py`: totales de ventas por comercio, comprador y producto.
 - `deliveries.py`: fechas por zona, corte de las 16:00 y feriados.
 
 En `src/sales_agent/agent/`, todo lo que habla con Claude:
 - `costs.py` y `first_call.py`: costo de una llamada y comando que muestra el máximo estimado antes de enviar.
-- `tools.py`, `loop.py` y `prompt.py`: seis herramientas, bucle con tope de 5 llamadas e instrucciones.
+- `tools.py`, `loop.py` y `prompt.py`: seis herramientas para los comercios y tres de consulta para la distribuidora, bucle con tope de 5 llamadas e instrucciones.
 - `call_log.py`, `daily_limit.py` y `tracing.py`: registro de cada llamada, límite de USD 1 por día y Langfuse.
 - `chat.py`: charla en la terminal con tope de USD 0,05. Muestra cada herramienta, el costo y el borrador leído de la base.
   `/confirmar` usa `confirm_draft` con la versión del borrador que se vio en pantalla.
@@ -36,13 +40,13 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** cerrar el paso 9 cuando el usuario dé el visto bueno a la web. Antes de publicar (paso 10): decidir cómo
+**Lo próximo (paso 10):** antes de publicar, decidir cómo
 entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos fallando a propósito), y limitar el tamaño de los
 pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno.
 
 **Antes de publicar (paso 10):** Langfuse guarda el texto de las charlas. Decidir si se apaga o si se avisa a la clienta.
 
-**Abierto:** Haiku dice "borrador" y la pantalla dice "nota de pedido", y repite casi siempre que hay que apretar Confirmar. Haiku a veces escribe frases confusas con cajas y unidades, usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
+**Abierto:** los evals no incluyen al agente de Oscar, y la web no se probó con un lector de pantalla real. Haiku a veces escribe frases confusas con cajas y unidades, usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
 licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea que dice que faltan y su diagrama.
@@ -65,7 +69,7 @@ licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea
 - [x] 8. Registro de errores, tiempos y costos, con límite de gasto diario
 
 ### Etapa 3: que se pueda mostrar
-- [ ] 9. Web con chat, botón de confirmación y panel de pasos
+- [x] 9. Web con chat, botón de confirmación y panel de pasos
 - [ ] 10. Publicación, copias de seguridad y forma de volver atrás
 - [ ] 11. README, video corto y resultados medidos
 
@@ -180,7 +184,7 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-25: 5 contraseñas incorrectas bloquean 15 minutos. La respuesta es la misma si el usuario no existe, si la
   contraseña está mal o si está bloqueado.
 - 2026-12-25: las pantallas usan React con shadcn/ui, como pidió el usuario, porque la demo tiene que verse bien diseñada.
-  FastAPI es solo el servidor. El estilo es `rhea`, el de los ejemplos de chat de shadcn que eligió el usuario; la nota amarilla viene de su proyecto `colega`. Está en `docs/design.md`.
+  FastAPI es solo el servidor. El estilo es `rhea`, el de los ejemplos de chat de shadcn que eligió el usuario; la nota amarilla venía de su proyecto `colega` (cambiada el 2026-12-25). Está en `docs/design.md`.
 - 2026-12-25: el servidor rechaza cambios pedidos desde otra página web (CSRF) mirando `Sec-Fetch-Site` y, si falta, `Origin`.
 - 2026-12-25: en la web se pide por chat, no eligiendo del catálogo. El catálogo queda como respaldo cuando la IA está en pausa.
 - 2026-12-25: el chat usa los componentes de shadcn/ui (Message Scroller, Bubble, Trace), sin su librería `ai`, porque el
@@ -190,3 +194,30 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-25: `unslop` revisó las pantallas y se corrigieron siete detalles. El principal: cuando cambia la nota, la charla baja
   sola hasta que se ve el botón Confirmar, que antes quedaba tapado.
 - 2026-12-25: `uv run web` prepara la base al arrancar y avisa si falta la clave de Anthropic.
+- 2026-12-25: Haiku dice "nota de pedido", como la pantalla, y habla del botón Confirmar solo si le piden confirmar. "Borrador"
+  pasó de 37 de 46 respuestas a 0, y el botón de 21 a 3. Pasó los 39 casos (USD 0,034).
+- 2026-12-25: la pantalla tiene tres columnas, como pidió el usuario: charlas, chat y nota de pedido. Las charlas anteriores se
+  pueden leer durante 30 días, pero no seguir: si cambiaron las instrucciones, la API rechaza las charlas viejas. Cada comprador
+  ve solo las suyas. El login muestra los estantes del depósito, sin la nota.
+- 2026-12-25: se revisaron la usabilidad y la accesibilidad de las pantallas (plugin Design y axe) y se corrigieron diez problemas.
+  Los principales: el foco del teclado no se veía sobre la nota, y una nota larga no avisaba cuántos productos tenía. Falta
+  probar con un lector de pantalla real.
+- 2026-12-25: `./demo` levanta toda la demo con un comando y solo necesita Docker. Usa su propia base, en memoria, con charlas y
+  pedidos viejos creados por el código real. La contraseña se genera en cada arranque, para no dejar ninguna en el repo.
+  Como la base empieza de cero, el tope de USD 1 por día también: el límite firme de gasto se pone en la cuenta de Anthropic.
+- 2026-12-25: la nota deja de ser un papel amarillo y pasa a ser una tarjeta neutra, porque no combinaba con el resto. El usuario
+  la eligió entre tres alternativas. El botón Confirmar ahora es azul, como la acción principal de shadcn.
+- 2026-12-25: el lado izquierdo del login pasa de cajas marrones a frases que escriben los clientes, con "¿Precio?" destacada. El
+  usuario la eligió entre tres alternativas.
+- 2026-12-25: la aplicación se llama Sales Agent, como el proyecto, con la bandera de Paraguay al lado.
+- 2026-12-25: la dueña y la administración tienen una pantalla de Pedidos, de solo lectura. La dueña ve los de su comercio y la
+  administración todos; lo decide la misma regla del servidor que usa el agente. Manejar productos, stock y compradores, y leer
+  charlas ajenas, queda fuera del alcance (`docs/product.md`).
+- 2026-12-25: el comercio de ejemplo pasa a llamarse Autoservicio Las Lomas.
+- 2026-12-25: usuarios de la demo: Benjamín y Diana (cada quien con su comercio), Oscar (la distribuidora, ve todos los pedidos) y
+  admin (además lee todas las charlas, para entender por qué el agente respondió algo). Leer charlas vuelve al alcance.
+- 2026-12-25: dos charlas reales con Haiku en la web, 8 mensajes, USD 0,0064. A Diana no le mostró los pedidos del otro comercio.
+  Para mejorar: ante "una cuchara" preguntó si era por caja. Están en `docs/evals/runs/`.
+- 2026-12-25: la demo empieza con 40 pedidos, 8 por cada comprador, repartidos en dos meses. Oscar tiene su propio agente, solo para
+  consultar ventas, pedidos y stock: las sumas las hace el código (`business/sales.py`) y no tiene herramientas que cambien algo.
+  Probado con Haiku en la web, 7 mensajes, USD 0,0045 (`docs/evals/runs/`). Los 39 casos no incluyen a Oscar.

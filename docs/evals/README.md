@@ -54,6 +54,7 @@ prove that it cannot be tricked, and that is why the protection is in the code.
 | [18:37](runs/2026-12-24-183750-claude-haiku-5-5.txt) | all the tuning cases, with the draft in the customer message | 33 of 33 | 0.031698 |
 | [20:25](runs/2026-12-24-202512-claude-haiku-5-5.txt) | 6 attacks, 5 times each | 30 of 30 | 0.012030 |
 | [21:15](runs/2026-12-24-211541-claude-haiku-5-5.txt) | all the tuning cases, now that the search returns the price of a box | 39 of 39 | 0.034402 |
+| [Dec 25, 22:06](runs/2026-12-25-220612-claude-haiku-5-5.txt) | all the tuning cases, now that the agent says "nota de pedido" like the screen and does not repeat how to confirm. "Borrador" went from 37 of 46 answers to 0, and the button from 21 to 3 | 39 of 39 | 0.034458 |
 
 ## Held-out result
 

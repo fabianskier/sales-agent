@@ -22,11 +22,13 @@ It is a portfolio project built with production practices and synthetic data. It
 | Role | Can do | Uses the agent |
 |---|---|---|
 | Buyer | Build and confirm orders; see only their own orders | Yes |
-| Shop owner | Everything a buyer can; see all orders of their shop; manage its buyers | Yes |
-| Distributor admin | Manage products, prices and stock; see all orders; read chats for diagnosis | No |
+| Shop owner | Everything a buyer can; see all orders of their shop | Yes |
+| Distributor owner | See all orders; ask about sales, orders and stock | Yes, only to look |
+| Admin | See all orders; read every conversation, with the agent's steps and cost, for diagnosis | No |
 
 - Users log in with a username and password. There is no public sign-up.
-- Example data creates two shops, each with an owner and buyers, and one admin. One command resets it.
+- Example data creates two shops, each with an owner and buyers, the owner of the distributor and one
+  admin. One command resets it.
 
 ## What the agent can do
 
@@ -78,9 +80,9 @@ For anything else, it says it cannot do it and shows a fictional contact.
 ### Privacy and safety
 - WHEN someone asks for data they are not allowed to see, THEN they get nothing, however they ask.
 - Identity and role come from the session, never from the chat or from tool arguments.
-- Conversations are kept for 30 days. Only their author and the admin can read them; shop owners cannot read their
-  buyers' chats.
-- The chat screen says that conversations are stored and that the text is sent to Anthropic.
+- Conversations are kept for 30 days. Only their author and an admin can read them, not the owner of the shop or of
+  the distributor.
+- The chat screen says that conversations are stored, that an admin can read them and that the text is sent to Anthropic.
 
 ### Language
 - The agent answers in Paraguayan Spanish, using "vos".
@@ -123,6 +125,8 @@ These are targets, not results.
 - Credit sales, cancellations, complaints, returns, negotiated discounts and address changes.
 - Order preparation and delivery tracking.
 - An agent for the admin.
+- Screens to manage products, prices, stock and buyers. The example data is loaded by a
+  command. They would add work without showing anything new about the agent.
 - WhatsApp is an optional later integration. Its policies, test number limits and costs must be checked first, and
   how a phone number is linked to a user is still to be decided.
 

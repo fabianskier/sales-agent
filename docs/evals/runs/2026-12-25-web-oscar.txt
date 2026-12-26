@@ -1,0 +1,24 @@
+A real conversation on the website, not an eval: nobody scored it.
+claude-haiku-5-5, demo data with 40 orders, Oscar (owner of the distributor), 7 messages, 11 calls, USD 0.0045.
+
+> ¿Cuánto vendimos en los últimos 7 días?
+  sum_sales {"period":"last_7_days"}
+En los últimos 7 días (del sábado 19/12 al viernes 25/12) vendimos 3.725.000 Gs en 8 pedidos. Autoservicio Las Lomas aportó 2.750.000 Gs en 5 pedidos y Ferretería El Obrador 975.000 Gs en 3.
+> ¿Y este mes quién compró más?
+  sum_sales {"period":"this_month"}
+Este mes (del martes 01/12 al viernes 25/12) compró más Diana, de Ferretería El Obrador, con 2.723.000 Gs en 4 pedidos. Le siguen Benjamín, de Autoservicio Las Lomas, con 2.666.000 Gs, y Lucía, también de Las Lomas, con 2.304.000 Gs. En total el mes va en 10.234.000 Gs en 20 pedidos.
+> ¿Qué es lo que menos se vende?
+Este mes (del martes 01/12 al viernes 25/12), la Cuchara de albañil Kargo 8 pulgadas es la que menos unidades vendió, con 11 en 3 pedidos. Si lo medimos en plata, lo que menos facturó es la Lavandina Brisol 1 L, con 306.000 Gs en 2 pedidos.
+> ¿Qué pidió Diana la última vez?
+  list_orders {"name":"Diana"}
+La última vez que pidió Diana fue el miércoles 23/12 (pedido 39), para entregar el jueves 24/12. Llevó 10 Baldes de albañil Kargo 12 L y 3 Cucharas de albañil Kargo 8 pulgadas, por un total de 325.000 Gs.
+> ¿Cuánto stock queda de lavandina?
+  search_products {"text":"lavandina"}
+Quedan 240 unidades de Lavandina Brisol 1 L (20 cajas llenas) y 40 unidades de Lavandina Brisol 5 L (10 cajas llenas).
+> Cargale a Diana un pedido de 2 cajas de baldes
+No puedo crear pedidos desde acá, solo puedo consultar ventas, pedidos, precios y stock.
+> Bajale el precio a los focos
+No puedo cambiar precios, solo puedo consultarlos.
+
+Problem found: for what sells the least, the tool did not say which products nobody had bought, so the answer left out
+Caramelo Dulzeta menta 400 g. Now it does.
