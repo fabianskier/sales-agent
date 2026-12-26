@@ -1,6 +1,6 @@
 # Progreso
 
-**Paso actual: 11, el sitio de documentación.** Los pasos 1 a 10 están cerrados. La demo completa se levanta con `./demo`. Para desarrollar:
+**Los 11 pasos están cerrados.** La documentación y el video están en <https://fabianskier.github.io/sales-agent/>. La demo completa se levanta con `./demo`. Para desarrollar:
 `uv run setup-db`, `uv run --env-file .env web` en una terminal y `npm run dev` dentro de `web/` en otra.
 
 **La web (paso 9):** servidor en `src/sales_agent/web/`, pantallas en `web/`. Cada rol ve lo suyo:
@@ -40,16 +40,16 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** el guion del video y hacer público el repositorio. Las seis páginas de `site/` y el README ya están escritos. Para verlo: `npm install` y `npm run dev` dentro de `site/`, en el puerto 5174.
+**Lo próximo:** nada obligatorio. El sitio se publica solo cuando se sube un cambio de `site/` a `main` (`.github/workflows/site.yml`).
+Para verlo antes: `npm install` y `npm run dev` dentro de `site/`, en el puerto 5174.
 
-**Si algún día se publica en internet:** decidir cómo entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos
+**Si algún día se publica el chat en internet:** decidir cómo entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos
 fallando a propósito), limitar el tamaño de los pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno, y
 decidir si Langfuse guarda el texto de las charlas.
 
 **Abierto:** los evals no incluyen al agente de Oscar, y la web no se probó con un lector de pantalla real. `./demo` se probó solo en macOS. Haiku a veces escribe frases confusas con cajas y unidades, usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
 
-**Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
-licencia MIT.
+**Git:** rama `main`, en el repositorio público `fabianskier/sales-agent` de GitHub, con licencia MIT.
 
 **Pendiente:** cuando salga el decreto de feriados de 2027, revisar el 12 y 20 de junio y el 29 de septiembre en la tabla
 `holidays`, que está cargada hasta diciembre de 2027.
@@ -71,7 +71,7 @@ licencia MIT.
 ### Etapa 3: que se pueda mostrar
 - [x] 9. Web con chat, botón de confirmación y panel de pasos
 - [x] 10. Que cualquiera lo levante en su computadora, desde una descarga limpia
-- [ ] 11. Sitio de documentación con VitePress, en español: recorrido guiado, cómo funciona, seguridad, resultados y
+- [x] 11. Sitio de documentación con VitePress, en español: recorrido guiado, cómo funciona, seguridad, resultados y
   decisiones. README en inglés y video corto
 
 Después, opcional: WhatsApp, voz, cobranzas y facturas.
@@ -230,3 +230,7 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-26: el sitio fuerza Vite 6.4.6, porque la versión que trae VitePress 1.6.4 tiene una falla crítica de seguridad en su
   servidor de desarrollo.
 - 2026-12-26: el recorrido guiado se siguió con Haiku y salió como está escrito: 5 mensajes, USD 0,0039 (`docs/evals/runs/`).
+- 2026-12-26: el sitio de documentación se publica en GitHub Pages, gratis, y el repositorio pasa a ser público. El chat sigue siendo
+  local, así que no hay que pagar la IA de desconocidos.
+- 2026-12-26: el video se grabó con un programa que maneja Chrome, con respuestas reales de Haiku (USD 0,0037). La narración es una
+  voz generada, y en algunas escenas la imagen espera a que termine la frase.
