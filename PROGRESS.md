@@ -40,7 +40,7 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** el README final y el guion del video. Las seis páginas de `site/` ya están escritas. Para verlo: `npm install` y `npm run dev` dentro de `site/`, en el puerto 5174.
+**Lo próximo:** el guion del video y hacer público el repositorio. Las seis páginas de `site/` y el README ya están escritos. Para verlo: `npm install` y `npm run dev` dentro de `site/`, en el puerto 5174.
 
 **Si algún día se publica en internet:** decidir cómo entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos
 fallando a propósito), limitar el tamaño de los pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno, y
@@ -49,7 +49,7 @@ decidir si Langfuse guarda el texto de las charlas.
 **Abierto:** los evals no incluyen al agente de Oscar, y la web no se probó con un lector de pantalla real. `./demo` se probó solo en macOS. Haiku a veces escribe frases confusas con cajas y unidades, usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
-licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea que dice que faltan y su diagrama.
+licencia MIT.
 
 **Pendiente:** cuando salga el decreto de feriados de 2027, revisar el 12 y 20 de junio y el 29 de septiembre en la tabla
 `holidays`, que está cargada hasta diciembre de 2027.
