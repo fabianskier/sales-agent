@@ -5,6 +5,8 @@ export default defineConfig({
   title: "Sales Agent 🇵🇾",
   description: "Un agente que toma pedidos por chat para una distribuidora paraguaya ficticia.",
   head: [["link", { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }]],
+  // The default colors of the comments are hard to read.
+  markdown: { theme: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" } },
   themeConfig: {
     // The pages that are not written yet have no link.
     sidebar: [
@@ -16,9 +18,12 @@ export default defineConfig({
         ],
       },
       {
+        text: "Por dentro",
+        items: [{ text: "Cómo funciona", link: "/como-funciona" }],
+      },
+      {
         text: "En preparación",
         items: [
-          { text: "Cómo funciona" },
           { text: "Seguridad" },
           { text: "Resultados" },
           { text: "Decisiones" },

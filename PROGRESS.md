@@ -40,8 +40,7 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** que el usuario revise las dos primeras páginas de `site/` (qué es y recorrido guiado). Después, las páginas Cómo
-funciona, Seguridad, Resultados y Decisiones. Para verlo: `npm install` y `npm run dev` dentro de `site/`, en el puerto 5174.
+**Lo próximo:** las páginas Seguridad, Resultados y Decisiones de `site/`. Ya están Qué es, Recorrido guiado y Cómo funciona. Para verlo: `npm install` y `npm run dev` dentro de `site/`, en el puerto 5174.
 
 **Si algún día se publica en internet:** decidir cómo entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos
 fallando a propósito), limitar el tamaño de los pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno, y
