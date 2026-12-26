@@ -13,7 +13,7 @@ from psycopg.errors import LockNotAvailable
 from sales_agent.business.users import Role, User, get_shop_name
 from sales_agent.database import apply_migrations
 from sales_agent.login import SESSION_LENGTH, log_in, log_out, session_user
-from sales_agent.web import chat, ordering
+from sales_agent.web import all_chats, chat, ordering, orders
 from sales_agent.web.session import COOKIE, CurrentUser, SessionToken, connect
 
 
@@ -49,7 +49,12 @@ def reject_other_sites(request: Request) -> None:
 
 app = FastAPI(title="sales-agent", lifespan=chat.lifespan, dependencies=[Depends(reject_other_sites)])
 app.include_router(ordering.router)
+app.include_router(orders.router)
 app.include_router(chat.router)
+app.include_router(all_chats.router)
+if web_dir := os.environ.get("WEB_DIR"):
+    # The built screens. While developing, Vite serves them instead.
+    app.frontend("/", directory=web_dir)
 
 
 @app.exception_handler(PermissionError)

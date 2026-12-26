@@ -24,20 +24,21 @@ def place_order(conn: Connection, username: str) -> Order:
 
 @pytest.fixture
 def placed(conn: Connection) -> dict[str, Order]:
-    """One order from each of these users. Lucía, Diego and Mari share a shop; Sofía is in the other one."""
+    """One order from each of these users. Lucía, Diego and Benjamín share a shop; Sofía is in the other one."""
     seed_products(conn)
     seed_accounts(conn)
-    return {username: place_order(conn, username) for username in ["lucia", "diego", "mari", "sofia"]}
+    return {username: place_order(conn, username) for username in ["lucia", "diego", "benjamin", "sofia"]}
 
 
 # Who can see whose orders, newest first.
 ACCESS = [
     ("lucia", ["lucia"]),
     ("diego", ["diego"]),
-    ("mari", ["mari", "diego", "lucia"]),
+    ("benjamin", ["benjamin", "diego", "lucia"]),
     ("sofia", ["sofia"]),
-    ("ramon", ["sofia"]),
-    ("admin", ["sofia", "mari", "diego", "lucia"]),
+    ("diana", ["sofia"]),
+    ("oscar", ["sofia", "benjamin", "diego", "lucia"]),
+    ("admin", ["sofia", "benjamin", "diego", "lucia"]),
 ]
 
 
@@ -66,11 +67,11 @@ def test_order_that_does_not_exist_looks_like_a_forbidden_one(conn: Connection, 
 
 
 def test_order_says_who_bought_and_for_which_shop(placed: dict[str, Order]) -> None:
-    assert (placed["lucia"].buyer, placed["lucia"].shop) == ("Lucía", "Despensa Ña Mari")
+    assert (placed["lucia"].buyer, placed["lucia"].shop) == ("Lucía", "Autoservicio Las Lomas")
 
 
 def test_limit_keeps_the_newest(conn: Connection, placed: dict[str, Order]) -> None:
-    assert list_orders(conn, user_named(conn, "admin"), limit=2) == [placed["sofia"], placed["mari"]]
+    assert list_orders(conn, user_named(conn, "admin"), limit=2) == [placed["sofia"], placed["benjamin"]]
 
 
 def test_user_without_orders_gets_an_empty_list(conn: Connection) -> None:

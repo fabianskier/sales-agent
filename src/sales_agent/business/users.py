@@ -4,7 +4,7 @@ from typing import Literal
 from psycopg import Connection
 from psycopg.rows import class_row
 
-type Role = Literal["buyer", "owner", "admin"]
+type Role = Literal["buyer", "owner", "distributor", "admin"]
 
 
 @dataclass(frozen=True)
@@ -14,6 +14,16 @@ class User:
     name: str
     role: Role
     shop_id: int | None
+
+    @property
+    def can_order(self) -> bool:
+        """Only people from a shop order. The distributor and the admin look at what others ordered."""
+        return self.shop_id is not None
+
+    @property
+    def can_chat(self) -> bool:
+        """The admin reads the conversations and does not have one."""
+        return self.role != "admin"
 
 
 def add_shop(conn: Connection, name: str, zone: str) -> int:
@@ -29,7 +39,7 @@ def add_shop(conn: Connection, name: str, zone: str) -> int:
 
 
 def add_user(conn: Connection, *, username: str, name: str, role: Role, shop_id: int | None) -> User:
-    """Save a user and return it with its id. Buyers and owners need a shop; admins must not have one."""
+    """Save a user and return it with its id. Buyers and owners need a shop; the others must not have one."""
     with conn.cursor(row_factory=class_row(User)) as cur:
         cur.execute(
             """

@@ -132,8 +132,8 @@ def _start_change(conn: Connection, user: User) -> None:
 
     A draft without a delivery date gets the first possible one.
     """
-    if user.role == "admin":
-        raise PermissionError("admins cannot order")
+    if not user.can_order:
+        raise PermissionError("only shops can order")
 
     conn.execute("INSERT INTO drafts (user_id) VALUES (%s) ON CONFLICT DO NOTHING", (user.id,))
     row = conn.execute(

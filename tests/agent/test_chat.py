@@ -78,7 +78,7 @@ def test_confirming_creates_the_order_without_calling_claude(
     [order] = list_orders(conn, lucia)  # the second time there is nothing left to confirm
     assert output.index("8 x Lavandina Brisol 5 L") < output.index(f"Pedido N.º {order.id} creado: Gs. 256.000")
     assert "Entrega: 10/11/2026" in output
-    assert "No se creó el pedido: el borrador está vacío" in output
+    assert "No se creó el pedido: la nota está vacía" in output
     assert claude.requests == []
 
 
@@ -149,7 +149,7 @@ def test_does_not_confirm_a_draft_that_changed_somewhere_else(conn: Connection, 
     seen = set_draft_line(conn, lucia, "LIM-002", 8)
     set_draft_line(conn, lucia, "LIM-002", 12)
 
-    assert "el borrador cambió" in chat.confirm(conn, lucia, seen.version)
+    assert "la nota cambió" in chat.confirm(conn, lucia, seen.version)
     assert list_orders(conn, lucia) == []
 
 

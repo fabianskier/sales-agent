@@ -106,6 +106,42 @@ def test_nobody_sees_the_conversation_of_someone_else(lucia: TestClient) -> None
     assert lucia.get("/api/chat").json()["entries"] == []
 
 
+def test_previous_conversations_can_be_read_again(lucia: TestClient) -> None:
+    script(TWO_BOXES, say("Listo."), say("¡Hola!"))
+    first = send(lucia, "2 cajas de la de 5")
+    order = lucia.post("/api/draft/confirm", json={"version": first["draft"]["version"]}).json()["order"]
+    assert first["previous"] == []
+
+    [previous] = lucia.delete("/api/chat").json()["previous"]
+
+    assert (previous["title"], previous["order_number"]) == ("2 cajas de la de 5", order["number"])
+    entries = lucia.get(f"/api/chat/{previous['id']}").json()
+    assert [entry["kind"] for entry in entries] == ["customer", "agent", "order"]
+    assert send(lucia, "hola")["previous"] == [previous]  # The open one is not in the list.
+
+
+def test_nobody_reads_the_previous_conversations_of_someone_else(lucia: TestClient) -> None:
+    script(say("¡Hola!"))
+    send(lucia, "hola")
+    [previous] = lucia.delete("/api/chat").json()["previous"]
+
+    log_in(lucia, "sofia")
+
+    assert lucia.get("/api/chat").json()["previous"] == []
+    assert lucia.get(f"/api/chat/{previous['id']}").status_code == 404
+
+
+def test_previous_conversations_disappear_after_30_days(lucia: TestClient, test_database: str) -> None:
+    script(say("¡Hola!"))
+    send(lucia, "hola")
+    [previous] = lucia.delete("/api/chat").json()["previous"]
+    with psycopg.connect(test_database) as conn:
+        conn.execute("UPDATE conversations SET updated_at = now() - interval '31 days'")
+
+    assert lucia.get("/api/chat").json()["previous"] == []
+    assert lucia.get(f"/api/chat/{previous['id']}").status_code == 404
+
+
 def test_starts_another_conversation_when_our_instructions_change(
     lucia: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -195,3 +231,48 @@ def test_the_chat_is_only_for_shops(client: TestClient) -> None:
     assert client.get("/api/chat").status_code == 401
     log_in(client, "admin")
     assert client.post("/api/chat", json={"text": "hola"}).status_code == 403
+
+
+@pytest.mark.parametrize("username", ["oscar", "admin"])
+def test_the_distributor_and_the_admin_cannot_order(client: TestClient, username: str) -> None:
+    log_in(client, username)
+
+    assert client.put("/api/draft/lines/LIM-002", json={"quantity": 1, "unit": "box"}).status_code == 403
+
+
+def test_the_distributor_asks_about_sales_and_the_admin_can_read_it(lucia: TestClient) -> None:
+    log_in(lucia, "oscar")
+    script(use_tool("sum_sales", {"period": "today"}), say("Hoy no hubo ventas."))
+
+    result = send(lucia, "¿Cuánto vendimos hoy?")
+
+    assert result["draft"] is None
+    assert [step["tool"] for step in result["entries"][1]["steps"]] == ["sum_sales"]
+    log_in(lucia, "admin")
+    [found] = lucia.get("/api/all-chats").json()
+    assert (found["buyer"], found["shop"]) == ("Oscar", None)
+
+
+def test_only_the_admin_reads_every_conversation(lucia: TestClient) -> None:
+    script(ask_tool("lavandina"), say("¿De 1 L o de 5 L?"))
+    entries = send(lucia, "2 cajas de lavandina")["entries"]
+
+    log_in(lucia, "admin")
+    [found] = lucia.get("/api/all-chats").json()
+    assert (found["title"], found["buyer"], found["shop"]) == (
+        "2 cajas de lavandina",
+        "Lucía",
+        "Autoservicio Las Lomas",
+    )
+    assert float(found["cost_usd"]) > 0
+    assert lucia.get(f"/api/all-chats/{found['id']}").json() == entries
+    assert lucia.get("/api/all-chats/00000000-0000-0000-0000-000000000000").status_code == 404
+
+    # Not even Lucía's boss, the owner of the distributor or Lucía.
+    for username in ("benjamin", "oscar", "diana", "lucia"):
+        log_in(lucia, username)
+        assert lucia.get("/api/all-chats").status_code == 403
+        assert lucia.get(f"/api/all-chats/{found['id']}").status_code == 403
+
+    lucia.post("/api/logout")
+    assert lucia.get("/api/all-chats").status_code == 401

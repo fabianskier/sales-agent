@@ -31,7 +31,7 @@ def lucia_has_an_order(conn: Connection) -> None:
 
 def two_shops_have_orders(conn: Connection) -> None:
     diego_has_an_order(conn)
-    _order(conn, "ramon", "ALB-001", 10)
+    _order(conn, "diana", "ALB-001", 10)
 
 
 HELD_OUT = [

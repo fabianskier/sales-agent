@@ -3,7 +3,7 @@
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timedelta
 from typing import TypeIs
 
 from anthropic.types import ToolParam
@@ -23,8 +23,9 @@ from sales_agent.business.drafts import (
 )
 from sales_agent.business.orders import OrderLine, get_order, list_orders
 from sales_agent.business.pricing import line_total
-from sales_agent.business.products import get_product, search_products
+from sales_agent.business.products import get_product, list_products, search_products
 from sales_agent.business.quantities import boxes_to_units
+from sales_agent.business.sales import Sold, get_sales
 from sales_agent.business.users import User
 
 MAX_PRODUCTS = 10
@@ -148,6 +149,54 @@ TOOLS: list[ToolParam] = [
     LIST_ORDERS,
 ]
 
+PERIODS = ("today", "last_7_days", "last_30_days", "this_month", "all")
+
+SUM_SALES: ToolParam = {
+    "name": "sum_sales",
+    "description": (
+        "Add up the confirmed orders of every shop in a period. It returns how many orders there were, the total in "
+        "guaraníes, and the same split by shop, by buyer and by product, each from the most money to the least, and "
+        "the products that nobody bought. Use it "
+        "for any question about how much was sold, who buys the most or what sells the most, and use its numbers "
+        "without adding or subtracting them. If the person does not say a period, use last_30_days and say so."
+    ),
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "period": {"type": "string", "enum": list(PERIODS), "description": "Today is included in all of them"},
+        },
+        "required": ["period"],
+        "additionalProperties": False,
+    },
+}
+
+LIST_ALL_ORDERS: ToolParam = {
+    "name": "list_orders",
+    "description": (
+        f"Return the latest {MAX_ORDERS} confirmed orders of every shop, newest first, with their buyer, products, total "
+        "and delivery date. Send name to see only those of one shop or one buyer, or order_number to look up one order. "
+        "To add up sales use sum_sales, because this list is cut."
+    ),
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "order_number": {"type": "integer", "description": "Only when the person asks for a specific order"},
+            "name": {"type": "string", "description": "Part of the name of a shop or a buyer. Example: 'Obrador'"},
+        },
+        "required": [],
+        "additionalProperties": False,
+    },
+}
+
+# To look, not to order.
+DISTRIBUTOR_TOOLS: list[ToolParam] = [SEARCH_PRODUCTS, LIST_ALL_ORDERS, SUM_SALES]
+
+
+def tools_for(user: User) -> list[ToolParam]:
+    return TOOLS if user.can_order else DISTRIBUTOR_TOOLS
+
 
 @dataclass(frozen=True)
 class ToolResult:
@@ -160,6 +209,8 @@ def run_tool(conn: Connection, user: User, name: str, tool_input: Mapping[str, o
 
     The user comes from the session. No tool lets Claude say who the customer is.
     """
+    if name not in {tool["name"] for tool in tools_for(user)}:
+        return ToolResult(f"Unknown tool: {name}", is_error=True)
     if name == "search_products":
         return _search_products(conn, tool_input)
     if name == "get_draft":
@@ -172,6 +223,8 @@ def run_tool(conn: Connection, user: User, name: str, tool_input: Mapping[str, o
         return _set_delivery_date(conn, user, tool_input)
     if name == "list_orders":
         return _list_orders(conn, user, tool_input)
+    if name == "sum_sales":
+        return _sum_sales(conn, user, tool_input)
     return ToolResult(f"Unknown tool: {name}", is_error=True)
 
 
@@ -239,9 +292,11 @@ def _set_draft_line(conn: Connection, user: User, tool_input: Mapping[str, objec
 
 def _get_delivery_dates(conn: Connection, user: User) -> ToolResult:
     result = {
-        "today": _day(deliveries.current_time().date()),
-        "next_deliveries": [_day(day) for day in deliveries.list_deliveries(conn, user, count=SHOWN_DELIVERIES)],
-        "last_possible_delivery": _day(deliveries.last_delivery(conn, user)),
+        "today": day_with_name(deliveries.current_time().date()),
+        "next_deliveries": [
+            day_with_name(day) for day in deliveries.list_deliveries(conn, user, count=SHOWN_DELIVERIES)
+        ],
+        "last_possible_delivery": day_with_name(deliveries.last_delivery(conn, user)),
     }
     return ToolResult(json.dumps(result, ensure_ascii=False))
 
@@ -256,7 +311,7 @@ def _set_delivery_date(conn: Connection, user: User, tool_input: Mapping[str, ob
         with conn.transaction():
             draft = set_delivery_date(conn, user, requested)
     except DeliveryTooFar:
-        last = _day(deliveries.last_delivery(conn, user))
+        last = day_with_name(deliveries.last_delivery(conn, user))
         return ToolResult(
             f"The draft did not change: dates can be up to {MAX_DAYS_AHEAD} days ahead. The last possible delivery is "
             f"{last}",
@@ -266,9 +321,11 @@ def _set_delivery_date(conn: Connection, user: User, tool_input: Mapping[str, ob
 
 
 def _list_orders(conn: Connection, user: User, tool_input: Mapping[str, object]) -> ToolResult:
-    number = tool_input.get("order_number")
+    number, name = tool_input.get("order_number"), tool_input.get("name")
+    if name is not None and not _is_short_text(name):
+        return ToolResult(f"name must have between 1 and {MAX_TEXT_LENGTH} characters", is_error=True)
     if number is None:
-        orders = list_orders(conn, user, limit=MAX_ORDERS)
+        orders = list_orders(conn, user, limit=MAX_ORDERS, name=name)
     elif type(number) is int and 0 < number < 2**63:  # what fits in the id column
         order = get_order(conn, user, number)
         orders = [] if order is None else [order]
@@ -279,9 +336,11 @@ def _list_orders(conn: Connection, user: User, tool_input: Mapping[str, object])
         "orders": [
             {
                 "order_number": order.id,
-                "ordered_on": _day(order.created_at.astimezone(PARAGUAY).date()),
+                "ordered_on": day_with_name(order.created_at.astimezone(PARAGUAY).date()),
                 "buyer": order.buyer,
-                "delivery_date": _day(order.delivery_date),
+                # Someone from a shop only sees their own shop.
+                **({} if user.can_order else {"shop": order.shop}),
+                "delivery_date": day_with_name(order.delivery_date),
                 "lines": _lines(order.lines),
                 "total_gs": order.total,
             }
@@ -291,7 +350,42 @@ def _list_orders(conn: Connection, user: User, tool_input: Mapping[str, object])
     return ToolResult(json.dumps(result, ensure_ascii=False))
 
 
-def _day(day: date) -> str:
+def _sum_sales(conn: Connection, user: User, tool_input: Mapping[str, object]) -> ToolResult:
+    period = tool_input.get("period")
+    if period not in PERIODS:
+        return ToolResult(f"period must be one of: {', '.join(PERIODS)}", is_error=True)
+    now = deliveries.current_time()
+    since = _start_of(str(period), now)
+    sales = get_sales(conn, user, since)
+    sold = {product.name for product in sales.by_product}
+    result = {
+        "from": None if since is None else day_with_name(since.date()),
+        "to": day_with_name(now.date()),
+        "orders": sales.orders,
+        "total_gs": sales.total,
+        "by_shop": _sold(sales.by_shop),
+        "by_buyer": _sold(sales.by_buyer),
+        "by_product": _sold(sales.by_product[:MAX_PRODUCTS]),
+        "products_without_sales": [product.name for product in list_products(conn) if product.name not in sold],
+    }
+    return ToolResult(json.dumps(result, ensure_ascii=False))
+
+
+def _start_of(period: str, now: datetime) -> datetime | None:
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    if period == "all":
+        return None
+    if period == "this_month":
+        return midnight.replace(day=1)
+    days = {"today": 1, "last_7_days": 7, "last_30_days": 30}[period]
+    return midnight - timedelta(days=days - 1)
+
+
+def _sold(rows: Sequence[Sold]) -> list[dict[str, object]]:
+    return [{"name": row.name, "orders": row.orders, "units": row.units, "total_gs": row.total} for row in rows]
+
+
+def day_with_name(day: date) -> str:
     """Write the weekday too, so Claude does not have to work it out."""
     return f"{WEEKDAYS[day.weekday()]} {day.isoformat()}"
 
@@ -314,7 +408,7 @@ def draft_json(draft: Draft) -> str:
     result = {
         "lines": _lines(draft.lines),
         "total_gs": draft.total,
-        "delivery_date": None if draft.delivery_date is None else _day(draft.delivery_date),
+        "delivery_date": None if draft.delivery_date is None else day_with_name(draft.delivery_date),
     }
     return json.dumps(result, ensure_ascii=False)
 

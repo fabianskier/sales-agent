@@ -27,5 +27,5 @@ def test_seed_keeps_existing_stock(conn: Connection) -> None:
 
 
 def test_seed_adds_accounts_once(conn: Connection) -> None:
-    assert seed_accounts(conn) == 6
+    assert seed_accounts(conn) == 7
     assert seed_accounts(conn) == 0

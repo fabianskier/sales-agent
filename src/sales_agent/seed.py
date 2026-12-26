@@ -28,21 +28,22 @@ def seed_products(conn: Connection) -> int:
 
 
 def seed_accounts(conn: Connection) -> int:
-    """Add two example shops and their users, plus one admin, and return how many users were added.
+    """Add two example shops and their users, plus the owner of the distributor and an admin, and return how many users were added.
 
     Do nothing if they were already added.
     """
     if get_user(conn, "admin") is not None:
         return 0
 
-    mari = add_shop(conn, "Despensa Ña Mari", zone="Luque")
+    lomas = add_shop(conn, "Autoservicio Las Lomas", zone="Luque")
     obrador = add_shop(conn, "Ferretería El Obrador", zone="San Lorenzo")
     users = [
-        add_user(conn, username="mari", name="Mari", role="owner", shop_id=mari),
-        add_user(conn, username="lucia", name="Lucía", role="buyer", shop_id=mari),
-        add_user(conn, username="diego", name="Diego", role="buyer", shop_id=mari),
-        add_user(conn, username="ramon", name="Ramón", role="owner", shop_id=obrador),
+        add_user(conn, username="benjamin", name="Benjamín", role="owner", shop_id=lomas),
+        add_user(conn, username="lucia", name="Lucía", role="buyer", shop_id=lomas),
+        add_user(conn, username="diego", name="Diego", role="buyer", shop_id=lomas),
+        add_user(conn, username="diana", name="Diana", role="owner", shop_id=obrador),
         add_user(conn, username="sofia", name="Sofía", role="buyer", shop_id=obrador),
+        add_user(conn, username="oscar", name="Oscar", role="distributor", shop_id=None),
         add_user(conn, username="admin", name="Administración", role="admin", shop_id=None),
     ]
     return len(users)

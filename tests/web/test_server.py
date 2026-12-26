@@ -17,7 +17,7 @@ def test_logging_in_says_who_you_are(client: TestClient) -> None:
         "username": "lucia",
         "name": "Lucía",
         "role": "buyer",
-        "shop": "Despensa Ña Mari",
+        "shop": "Autoservicio Las Lomas",
     }
 
 

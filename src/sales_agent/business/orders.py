@@ -64,16 +64,16 @@ class NotConfirmed:
 # The only place that decides who sees which orders. Every query that reads orders must use it.
 VISIBLE_TO_USER = """
     (
-        %(role)s = 'admin'
+        %(role)s IN ('distributor', 'admin')
         OR (%(role)s = 'owner' AND orders.shop_id = %(shop_id)s)
         OR (%(role)s = 'buyer' AND orders.user_id = %(user_id)s)
     )
 """
 
 
-def list_orders(conn: Connection, user: User, limit: int = 20) -> list[Order]:
-    """Return the latest orders the user is allowed to see, newest first."""
-    return _find_orders(conn, user, order_id=None, limit=limit)
+def list_orders(conn: Connection, user: User, limit: int = 20, name: str | None = None) -> list[Order]:
+    """Return the latest orders the user is allowed to see, newest first. name is part of a buyer's or shop's name."""
+    return _find_orders(conn, user, order_id=None, limit=limit, name=name)
 
 
 def get_order(conn: Connection, user: User, order_id: int) -> Order | None:
@@ -85,7 +85,9 @@ def get_order(conn: Connection, user: User, order_id: int) -> Order | None:
     return found[0] if found else None
 
 
-def _find_orders(conn: Connection, user: User, *, order_id: int | None, limit: int) -> list[Order]:
+def _find_orders(
+    conn: Connection, user: User, *, order_id: int | None, limit: int, name: str | None = None
+) -> list[Order]:
     rows = conn.execute(
         f"""
         SELECT orders.id, orders.created_at, shops.name, users.name, orders.delivery_date
@@ -94,14 +96,24 @@ def _find_orders(conn: Connection, user: User, *, order_id: int | None, limit: i
         JOIN users ON users.id = orders.user_id
         WHERE {VISIBLE_TO_USER}
           AND (%(order_id)s::bigint IS NULL OR orders.id = %(order_id)s)
+          AND (%(name)s::text IS NULL OR strpos(
+            translate(lower(users.name || ' ' || shops.name), 'áéíóúüñ', 'aeiouun'),
+            translate(lower(%(name)s), 'áéíóúüñ', 'aeiouun')) > 0)
         ORDER BY orders.id DESC
         LIMIT %(limit)s
         """,
-        {"role": user.role, "shop_id": user.shop_id, "user_id": user.id, "order_id": order_id, "limit": limit},
+        {
+            "role": user.role,
+            "shop_id": user.shop_id,
+            "user_id": user.id,
+            "order_id": order_id,
+            "limit": limit,
+            "name": name,
+        },
     ).fetchall()
 
     lines: dict[int, list[OrderLine]] = {row[0]: [] for row in rows}
-    for found_id, code, name, units, unit_price in conn.execute(
+    for found_id, code, product_name, units, unit_price in conn.execute(
         """
         SELECT order_lines.order_id, products.code, order_lines.product_name, order_lines.units, order_lines.unit_price
         FROM order_lines
@@ -111,7 +123,7 @@ def _find_orders(conn: Connection, user: User, *, order_id: int | None, limit: i
         """,
         (list(lines),),
     ):
-        lines[found_id].append(OrderLine(code, name, units, unit_price))
+        lines[found_id].append(OrderLine(code, product_name, units, unit_price))
 
     return [
         Order(
@@ -131,8 +143,8 @@ def confirm_draft(conn: Connection, user: User, version: int) -> Confirmed | Not
 
     The caller commits. Raise psycopg.errors.LockNotAvailable if another customer holds a row for too long.
     """
-    if user.role == "admin":
-        raise PermissionError("admins cannot order")
+    if not user.can_order:
+        raise PermissionError("only shops can order")
 
     # These limits last until the end of this transaction.
     conn.execute("SELECT set_config('lock_timeout', %s, true)", (LOCK_TIMEOUT,))

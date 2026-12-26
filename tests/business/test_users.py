@@ -6,7 +6,7 @@ from sales_agent.business.users import Role, add_shop, add_user, get_user
 
 
 def test_saves_and_reads_a_buyer(conn: Connection) -> None:
-    shop_id = add_shop(conn, "Despensa Ña Mari", zone="Luque")
+    shop_id = add_shop(conn, "Autoservicio Las Lomas", zone="Luque")
 
     buyer = add_user(conn, username="lucia", name="Lucía", role="buyer", shop_id=shop_id)
 
@@ -32,7 +32,7 @@ def test_shop_users_need_a_shop(conn: Connection, role: Role) -> None:
 
 
 def test_admin_cannot_belong_to_a_shop(conn: Connection) -> None:
-    shop_id = add_shop(conn, "Despensa Ña Mari", zone="Luque")
+    shop_id = add_shop(conn, "Autoservicio Las Lomas", zone="Luque")
 
     with pytest.raises(CheckViolation):
         add_user(conn, username="admin", name="Admin", role="admin", shop_id=shop_id)
@@ -57,4 +57,4 @@ def test_username_must_be_lowercase(conn: Connection) -> None:
 
 def test_shop_needs_a_known_zone(conn: Connection) -> None:
     with pytest.raises(ValueError, match="zone"):
-        add_shop(conn, "Despensa Ña Mari", zone="Marte")
+        add_shop(conn, "Autoservicio Las Lomas", zone="Marte")

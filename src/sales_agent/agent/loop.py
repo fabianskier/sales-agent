@@ -11,7 +11,7 @@ from psycopg import Connection
 from sales_agent.agent.call_log import recorded_call
 from sales_agent.agent.daily_limit import can_call
 from sales_agent.agent.prompt import instructions, with_draft
-from sales_agent.agent.tools import TOOLS, ToolResult, run_tool
+from sales_agent.agent.tools import ToolResult, run_tool, tools_for
 from sales_agent.agent.tracing import NO_TRACING, Tracing
 from sales_agent.business.drafts import get_draft
 from sales_agent.business.users import User
@@ -23,7 +23,8 @@ MAX_MESSAGE_LENGTH = 1_000  # characters
 
 FALLBACK = "Perdón, no pude terminar de responder. Probá de nuevo con otras palabras."
 TOO_LONG = "Tu mensaje es muy largo. Acortalo a 1.000 letras o menos y mandalo de nuevo."
-PAUSED = "Por hoy el asistente está en pausa. Tu borrador sigue guardado y lo podés confirmar igual."
+PAUSED = "Por hoy el asistente está en pausa. Tu nota de pedido sigue guardada y la podés confirmar igual."
+PAUSED_WITHOUT_DRAFT = "Por hoy el asistente está en pausa."
 
 
 @dataclass(frozen=True)
@@ -70,7 +71,11 @@ def _converse(
     on_tool: Callable[[str, Mapping[str, object], ToolResult], None] | None,
     tracing: Tracing,
 ) -> Reply:
-    start: list[MessageParam] = [*history, with_draft(text, get_draft(conn, user))]
+    # Only shops have a draft.
+    message: MessageParam = (
+        with_draft(text, get_draft(conn, user)) if user.can_order else {"role": "user", "content": text}
+    )
+    start: list[MessageParam] = [*history, message]
     messages = list(start)
     cost = Decimal(0)
     text_if_unfinished, stop = FALLBACK, "too_many_calls"
@@ -78,7 +83,7 @@ def _converse(
 
     while calls < MAX_CALLS:
         if not can_call(conn, model, MAX_OUTPUT_TOKENS):
-            text_if_unfinished, stop = PAUSED, "daily_limit"
+            text_if_unfinished, stop = PAUSED if user.can_order else PAUSED_WITHOUT_DRAFT, "daily_limit"
             break
         with tracing.claude_call(model, instructions(user), messages) as note:
             response, spent = recorded_call(
@@ -89,7 +94,7 @@ def _converse(
                     model=model,
                     max_tokens=MAX_OUTPUT_TOKENS,
                     system=instructions(user),
-                    tools=TOOLS,
+                    tools=tools_for(user),
                     messages=messages,
                     output_config={"effort": "low"},
                 ),

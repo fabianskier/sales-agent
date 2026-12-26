@@ -3,8 +3,10 @@
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import datetime
 from decimal import Decimal
 from typing import Any, Literal
+from uuid import UUID
 
 from anthropic.types import MessageParam
 from psycopg import Connection
@@ -45,6 +47,29 @@ class Conversation:
     cost: Decimal
 
 
+@dataclass(frozen=True)
+class Summary:
+    """A finished conversation, as the list of previous ones shows it."""
+
+    id: str
+    title: str  # What the customer wrote first.
+    updated_at: datetime
+    order_number: int | None  # The last order created in it.
+
+
+@dataclass(frozen=True)
+class CustomerSummary:
+    """Anybody's conversation, as the admin's list shows it."""
+
+    id: str
+    title: str
+    updated_at: datetime
+    order_number: int | None
+    buyer: str
+    shop: str | None  # None for the distributor.
+    cost_usd: Decimal
+
+
 ENTRIES = TypeAdapter(list[Entry])
 
 
@@ -71,6 +96,64 @@ def get_open(conn: Connection, user: User) -> Conversation | None:
         return None
     conversation_id, setup_hash, messages, entries, cost = row
     return Conversation(conversation_id, setup_hash, messages, ENTRIES.validate_python(entries), cost)
+
+
+def list_finished(conn: Connection, user: User) -> list[Summary]:
+    """Return the user's own conversations of the last 30 days, newest first, without the one that is open."""
+    rows = conn.execute(
+        """
+        SELECT id::text, entries->0->>'text', updated_at,
+            (SELECT max((entry->'order'->>'number')::bigint) FROM json_array_elements(entries) AS entry)
+        FROM conversations
+        WHERE user_id = %s
+            AND NOT (is_open AND updated_at > now() - interval '24 hours')
+            AND updated_at > now() - interval '30 days'
+            AND json_array_length(entries) > 0
+        ORDER BY updated_at DESC
+        LIMIT 50
+        """,
+        (user.id,),
+    ).fetchall()
+    return [Summary(*row) for row in rows]
+
+
+def get_entries(conn: Connection, user: User, conversation_id: UUID) -> list[Entry] | None:
+    """Return what a conversation of this user showed, or None if the user has no such conversation."""
+    row = conn.execute(
+        """
+        SELECT entries FROM conversations
+        WHERE id = %s AND user_id = %s AND updated_at > now() - interval '30 days'
+        """,
+        (conversation_id, user.id),
+    ).fetchone()
+    return None if row is None else ENTRIES.validate_python(row[0])
+
+
+def list_everyones(conn: Connection) -> list[CustomerSummary]:
+    """Return the latest conversations of every customer. The caller checks that an admin is asking."""
+    rows = conn.execute(
+        """
+        SELECT conversations.id::text, entries->0->>'text', updated_at,
+            (SELECT max((entry->'order'->>'number')::bigint) FROM json_array_elements(entries) AS entry),
+            users.name, shops.name, cost_usd
+        FROM conversations
+        JOIN users ON users.id = conversations.user_id
+        LEFT JOIN shops ON shops.id = users.shop_id
+        WHERE updated_at > now() - interval '30 days' AND json_array_length(entries) > 0
+        ORDER BY updated_at DESC, conversations.id
+        LIMIT 50
+        """
+    ).fetchall()
+    return [CustomerSummary(*row) for row in rows]
+
+
+def get_anyones_entries(conn: Connection, conversation_id: UUID) -> list[Entry] | None:
+    """Return what a conversation showed, whoever had it. The caller checks that an admin is asking."""
+    row = conn.execute(
+        "SELECT entries FROM conversations WHERE id = %s AND updated_at > now() - interval '30 days'",
+        (conversation_id,),
+    ).fetchone()
+    return None if row is None else ENTRIES.validate_python(row[0])
 
 
 def start(conn: Connection, user: User, setup_hash: str) -> Conversation:

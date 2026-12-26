@@ -39,9 +39,9 @@ def show_tool(name: str, tool_input: Mapping[str, object], result: ToolResult) -
 def show_draft(draft: Draft) -> None:
     """Show the draft from the database, so a number that Claude copies wrong cannot mislead the customer."""
     if not draft.lines:
-        print("  [El borrador está vacío]")
+        print("  [La nota de pedido está vacía]")
         return
-    print("  ┌ Borrador")
+    print("  ┌ Nota de pedido")
     for line in draft.lines:
         print(f"  │ {line.units} x {line.name}: {guaranies(line.total)}")
     print(f"  └ Total: {guaranies(draft.total)}. Entrega: {draft.delivery_date:%d/%m/%Y}")
@@ -69,9 +69,9 @@ def explain(result: NotConfirmed) -> str:
     )
     match result.reason:
         case "draft_changed":
-            return "el borrador cambió. Revisalo y confirmá de nuevo."
+            return "la nota cambió. Revisala y confirmá de nuevo."
         case "draft_empty":
-            return "el borrador está vacío o venció."
+            return "la nota está vacía o venció."
         case "delivery_changed":
             return "cambió la fecha de entrega. Revisala y confirmá de nuevo."
         case "price_changed":
@@ -144,7 +144,7 @@ def main() -> None:
             Anthropic(max_retries=0, timeout=60.0) as client,
         ):
             user = get_user(conn, args.user)
-            if user is None or user.role == "admin":
+            if user is None or not user.can_order:
                 sys.exit(f"{args.user} no es un comprador ni un dueño. Si falta cargar los datos: uv run setup-db")
             tracing = tracing_from_env()
             try:
