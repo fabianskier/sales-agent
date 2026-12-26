@@ -1,6 +1,6 @@
 # Progreso
 
-**Paso actual: 10, publicar.** Los pasos 1 a 9 están cerrados. La demo completa se levanta con `./demo`. Para desarrollar:
+**Paso actual: 11, el sitio de documentación.** Los pasos 1 a 10 están cerrados. La demo completa se levanta con `./demo`. Para desarrollar:
 `uv run setup-db`, `uv run --env-file .env web` en una terminal y `npm run dev` dentro de `web/` en otra.
 
 **La web (paso 9):** servidor en `src/sales_agent/web/`, pantallas en `web/`. Cada rol ve lo suyo:
@@ -40,13 +40,13 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo (paso 10):** antes de publicar, decidir cómo
-entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos fallando a propósito), y limitar el tamaño de los
-pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno.
+**Lo próximo:** la estructura del sitio y su primera página, el recorrido guiado con los cuatro usuarios.
 
-**Antes de publicar (paso 10):** Langfuse guarda el texto de las charlas. Decidir si se apaga o si se avisa a la clienta.
+**Si algún día se publica en internet:** decidir cómo entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos
+fallando a propósito), limitar el tamaño de los pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno, y
+decidir si Langfuse guarda el texto de las charlas.
 
-**Abierto:** los evals no incluyen al agente de Oscar, y la web no se probó con un lector de pantalla real. Haiku a veces escribe frases confusas con cajas y unidades, usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
+**Abierto:** los evals no incluyen al agente de Oscar, y la web no se probó con un lector de pantalla real. `./demo` se probó solo en macOS. Haiku a veces escribe frases confusas con cajas y unidades, usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
 licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea que dice que faltan y su diagrama.
@@ -70,10 +70,11 @@ licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea
 
 ### Etapa 3: que se pueda mostrar
 - [x] 9. Web con chat, botón de confirmación y panel de pasos
-- [ ] 10. Publicación, copias de seguridad y forma de volver atrás
-- [ ] 11. README, video corto y resultados medidos
+- [x] 10. Que cualquiera lo levante en su computadora, desde una descarga limpia
+- [ ] 11. Sitio de documentación con VitePress, en español: recorrido guiado, cómo funciona, seguridad, resultados y
+  decisiones. README en inglés y video corto
 
-Después de publicar, opcional: WhatsApp, voz, cobranzas y facturas.
+Después, opcional: WhatsApp, voz, cobranzas y facturas.
 
 ## Primera llamada (2026-12-24)
 Mensaje: "Hola, necesito 2 cajas de lavandina para el viernes. ¿Cuánto sale?". Un envío por modelo, con esfuerzo `low`.
@@ -221,3 +222,8 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-25: la demo empieza con 40 pedidos, 8 por cada comprador, repartidos en dos meses. Oscar tiene su propio agente, solo para
   consultar ventas, pedidos y stock: las sumas las hace el código (`business/sales.py`) y no tiene herramientas que cambien algo.
   Probado con Haiku en la web, 7 mensajes, USD 0,0045 (`docs/evals/runs/`). Los 39 casos no incluyen a Oscar.
+- 2026-12-26: no se publica en internet, como pidió el usuario. Se muestra con `./demo`, documentación y un video. Se evita el
+  hosting y pagar la IA de desconocidos; se pierde el enlace para probar con un clic.
+- 2026-12-26: la documentación usa VitePress, hecho con Vue. La aplicación sigue en React.
+- 2026-12-26: `./demo` revisa la clave de Anthropic al arrancar, sin gastar tokens, y explica si falta Docker o si el puerto está
+  ocupado.

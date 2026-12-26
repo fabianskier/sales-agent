@@ -109,8 +109,8 @@ These are targets, not results.
 
 - Public repository, MIT license, installed with one command.
 - Each person uses their own Anthropic API key in `.env`. The website never asks for a key.
-- Our hosted demo is turned on only when needed. A full demo video covers the rest of the time.
-- It is deployed at least once to test deployment, backups and rollback.
+- There is no hosted demo: `./demo` runs everything on the visitor's computer. A video covers people who do not install it.
+- The documentation is a VitePress site in Spanish. The README is in English and links to it.
 
 ## Technology
 
