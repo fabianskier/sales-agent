@@ -1,5 +1,6 @@
 """The HTTP server that the screens in web/ talk to."""
 
+import os
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -10,6 +11,7 @@ from fastapi.responses import JSONResponse
 from psycopg.errors import LockNotAvailable
 
 from sales_agent.business.users import Role, User, get_shop_name
+from sales_agent.database import apply_migrations
 from sales_agent.login import SESSION_LENGTH, log_in, log_out, session_user
 from sales_agent.web import chat, ordering
 from sales_agent.web.session import COOKIE, CurrentUser, SessionToken, connect
@@ -102,4 +104,9 @@ def _me(conn: psycopg.Connection, user: User) -> Me:
 
 
 def main() -> None:
+    # Without this, new code would fail against yesterday's tables.
+    with connect() as conn:
+        apply_migrations(conn)
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print("Falta ANTHROPIC_API_KEY: el chat queda en pausa. Para usarlo: uv run --env-file .env web")
     uvicorn.run(app, host="127.0.0.1", port=8000)
