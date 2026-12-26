@@ -48,6 +48,7 @@ src/sales_agent/
 ├── migrations/    database tables
 └── database.py, login.py, seed.py, demo.py
 web/               the screens, with React and shadcn/ui
+site/              the documentation in Spanish, with VitePress
 ```
 
 A [test](tests/test_architecture.py) fails if `business/` imports the agent or the Anthropic SDK.
@@ -74,6 +75,12 @@ uv run --env-file .env web
 
 ```sh
 cd web && npm install && npm run dev   # http://localhost:5173
+```
+
+The documentation, with a guided tour of the demo, is another site:
+
+```sh
+cd site && npm install && npm run dev   # http://localhost:5174
 ```
 
 To stop the database, run `docker compose down`. Adding `-v` also deletes its data.

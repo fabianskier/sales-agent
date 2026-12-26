@@ -1,0 +1,37 @@
+/* The colors and letters of the application: see docs/design.md. */
+:root {
+  --vp-font-family-base: "Geist Variable", sans-serif;
+  --vp-font-family-mono: "IBM Plex Mono", monospace;
+  --vp-c-brand-1: #1447e6;
+  --vp-c-brand-2: #1447e6;
+  --vp-c-brand-3: #1447e6;
+  --vp-custom-block-tip-bg: var(--vp-c-bg-soft);
+  --vp-code-lang-color: var(--vp-c-text-2);
+}
+
+.dark {
+  --vp-c-bg: #0a0a0a;
+  --vp-c-bg-alt: #111;
+  --vp-c-bg-elv: #171717;
+  --vp-c-bg-soft: #171717;
+  --vp-c-brand-1: #8ab4ff;
+  --vp-c-brand-2: #adcaff;
+}
+
+.captura {
+  display: block;
+  margin: 20px 0;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+}
+
+.captura img {
+  width: 100%;
+  height: auto;
+}
+
+.dark .captura.light,
+html:not(.dark) .captura.dark {
+  display: none;
+}
