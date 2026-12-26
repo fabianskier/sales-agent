@@ -1,23 +1,20 @@
 ---
-title: Video in English
+title: Sales Agent in English
+search: false
+sidebar: false
 outline: false
 prev: false
 next: false
+head:
+  - - meta
+    - http-equiv: refresh
+      content: 0; url=en/
 ---
 
 <div lang="en">
 
-# Sales Agent in two minutes
+# This page has moved
 
-A shop orders by chat, an AI agent prepares the order, and a person confirms it with a button. **The model proposes and the code
-decides:** prices, stock, totals and permissions never come from the model.
-
-<Video english />
-
-The application is in Spanish, with English narration and captions. The answers are from Claude Haiku 5.5, unedited. All the
-products, shops and people are invented.
-
-The [README](https://github.com/fabianskier/sales-agent#readme) explains the results, how to run the demo and the technical choices,
-in English. The rest of this site is in Spanish.
+The whole site is now [in English](/en/).
 
 </div>

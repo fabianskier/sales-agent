@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { withBase } from "vitepress"
+import { useData, withBase } from "vitepress"
 
 /**
  * A screenshot in the theme that the reader is using. The files are public/capturas/<name>-light.png and -dark.png.
@@ -13,6 +13,7 @@ const { name, single, width = 1240, height = 700 } = defineProps<{
   height?: number
 }>()
 
+const english = useData().localeIndex.value === "en"
 const versions = single
   ? [{ theme: "", file: `/capturas/${name}.png` }]
   : ["light", "dark"].map((theme) => ({ theme, file: `/capturas/${name}-${theme}.png` }))
@@ -25,7 +26,7 @@ const versions = single
     :class="['captura', theme]"
     :href="withBase(file)"
     target="_blank"
-    title="Abrir en grande"
+    :title="english ? 'Open full size' : 'Abrir en grande'"
   >
     <img :src="withBase(file)" :alt="alt" :width="width" :height="height" loading="lazy" />
   </a>

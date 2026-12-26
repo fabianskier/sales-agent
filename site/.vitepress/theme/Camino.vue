@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useData } from "vitepress"
+
 /** The two paths of a message: with Claude until there is a slip, and without it from the button to the order. */
-const paths = [
+const spanish = [
   {
     title: "Armar la nota: el modelo propone",
     steps: [
@@ -19,6 +21,28 @@ const paths = [
     ],
   },
 ]
+
+const translated: typeof spanish = [
+  {
+    title: "Fill the slip: the model proposes",
+    steps: [
+      { name: "Message", text: "“Send me 3 boxes of bleach”" },
+      { name: "Agent loop", text: "Asks Claude, which requests tools", withClaude: true },
+      { name: "Business code", text: "Checks, calculates and saves" },
+      { name: "Pending slip", text: "Not an order yet" },
+    ],
+  },
+  {
+    title: "Confirm: the code decides",
+    steps: [
+      { name: "Confirm button", text: "A person presses it" },
+      { name: "Business code", text: "Checks price, stock and date again" },
+      { name: "Order", text: "Created only once" },
+    ],
+  },
+]
+
+const paths = useData().localeIndex.value === "en" ? translated : spanish
 </script>
 
 <template>

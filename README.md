@@ -8,8 +8,8 @@ The agent prepares a priced order slip, and the order exists only when a person 
   <img src="site/public/capturas/pendiente-light.png" alt="The chat with the agent's steps and answer. On the right, the order slip is pending, with its total and the Confirm button">
 </picture>
 
-**[Watch the two-minute video](https://fabianskier.github.io/sales-agent/english)**, [read the documentation](https://fabianskier.github.io/sales-agent/)
-(in Spanish), or [run it](#try-the-demo) with one command. All the products, shops and people are invented.
+**[Watch the two-minute video](https://fabianskier.github.io/sales-agent/en/)**, [read the documentation](https://fabianskier.github.io/sales-agent/en/)
+([also in Spanish](https://fabianskier.github.io/sales-agent/)), or [run it](#try-the-demo) with one command. All the products, shops and people are invented.
 
 ## The main idea
 
@@ -36,7 +36,7 @@ src/sales_agent/
 ├── migrations/    database tables
 └── database.py, login.py, seed.py, demo.py
 web/               the screens, with React and shadcn/ui
-site/              the documentation in Spanish, with VitePress
+site/              the documentation in English and Spanish, with VitePress
 ```
 
 A [test](tests/test_architecture.py) fails if `business/` imports the agent or the Anthropic SDK.
@@ -80,7 +80,7 @@ we have only tried it on macOS.
 
 ## Documentation
 
-**<https://fabianskier.github.io/sales-agent/>**, in Spanish: a two-minute video, a guided tour with four users, how it works,
+**<https://fabianskier.github.io/sales-agent/en/>**, in English and Spanish: a two-minute video, a guided tour with four users, how it works,
 security, results and decisions. To work on it, with [Node](https://nodejs.org/):
 
 ```sh
@@ -127,7 +127,7 @@ To stop the database, run `docker compose down`. Adding `-v` also deletes its da
 
 - There are no real customers. Whether shops prefer a chat to a catalog is a hypothesis.
 - The test conversations are few, and we wrote them. The agent that answers the distributor's questions about sales has none yet.
-- It is made to run on your computer. Before publishing it, see "Lo que falta" in [`site/seguridad.md`](site/seguridad.md).
+- It is made to run on your computer. Before publishing it, see "What is missing" in [`site/en/seguridad.md`](site/en/seguridad.md).
 - No credit sales, cancellations, returns or discounts.
 - Holidays are loaded up to December 2027. A decree can still move some of the 2027 dates.
 

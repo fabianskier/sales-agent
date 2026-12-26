@@ -42,6 +42,7 @@ encontrados y sus arreglos están en `docs/evals/README.md`.
 
 **Lo próximo:** nada obligatorio. El sitio se publica solo cuando se sube un cambio de `site/` a `main` (`.github/workflows/site.yml`).
 Para verlo antes: `npm install` y `npm run dev` dentro de `site/`, en el puerto 5174.
+El sitio está en español y en inglés (`site/en/`): todo cambio en una página se hace también en la otra.
 
 **Si algún día se publica el chat en internet:** decidir cómo entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos
 fallando a propósito), limitar el tamaño de los pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno, y

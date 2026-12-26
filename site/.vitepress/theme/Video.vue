@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { withBase } from "vitepress"
+import { useData, withBase } from "vitepress"
 
-const { english } = defineProps<{ english?: boolean }>()
+const english = useData().localeIndex.value === "en"
 const file = english ? "/demo-en" : "/demo"
 </script>
 
