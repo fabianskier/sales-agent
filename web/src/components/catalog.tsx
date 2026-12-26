@@ -163,7 +163,7 @@ function ProductRow({
           </NativeSelect>
           <Button
             type="submit"
-            variant={line ? "outline" : "default"}
+            variant={line ? "outline" : "secondary"}
             className="h-11 w-22"
             disabled={saving}
             aria-label={`${line ? "Cambiar" : "Agregar"} ${product.name}`}

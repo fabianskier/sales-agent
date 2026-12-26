@@ -1,4 +1,13 @@
-import { Circle, Square } from "lucide-react"
+import {
+  CalendarCheck,
+  CalendarDays,
+  History,
+  NotebookPen,
+  ReceiptText,
+  Search,
+  Wrench,
+} from "lucide-react"
+import type { ReactNode } from "react"
 
 import {
   Trace,
@@ -12,33 +21,34 @@ import {
 import type { Step } from "@/lib/api"
 
 const TITLES: Record<string, string> = {
-  search_products: "Busca productos y stock",
-  get_draft: "Lee la nota",
-  set_draft_line: "Cambia la nota y calcula el total",
-  get_delivery_dates: "Mira los días de entrega",
-  set_delivery_date: "Cambia el día de entrega",
-  list_orders: "Busca pedidos anteriores",
+  search_products: "Buscó productos y stock",
+  get_draft: "Leyó la nota",
+  set_draft_line: "Cambió la nota y calculó el total",
+  get_delivery_dates: "Miró los días de entrega",
+  set_delivery_date: "Cambió el día de entrega",
+  list_orders: "Buscó pedidos anteriores",
 }
 
-/** What happened before an answer. A hollow circle is the model, a square is our code. */
+const ICONS: Record<string, ReactNode> = {
+  search_products: <Search />,
+  get_draft: <ReceiptText />,
+  set_draft_line: <NotebookPen />,
+  get_delivery_dates: <CalendarDays />,
+  set_delivery_date: <CalendarCheck />,
+  list_orders: <History />,
+}
+
+/** The tools that the model asked for and our code ran before an answer. Each one opens to show its data. */
 export function AgentSteps({ steps }: { steps: Step[] }) {
   return (
-    <Trace className="gap-3">
-      <TraceLine>
-        <TraceIcon>
-          <Circle className="size-3" />
-        </TraceIcon>
-        <TraceTitle>Modelo: entiende el mensaje</TraceTitle>
-      </TraceLine>
+    <Trace>
       {steps.map((step, index) => (
         <TraceCollapsible key={index}>
           <TraceCollapsibleTrigger>
             <TraceLine status={step.is_error ? "error" : undefined}>
-              <TraceIcon>
-                <Square className="size-3 fill-current" />
-              </TraceIcon>
+              <TraceIcon>{ICONS[step.tool] ?? <Wrench />}</TraceIcon>
               <TraceTitle>
-                Código: {TITLES[step.tool] ?? step.tool}
+                {TITLES[step.tool] ?? step.tool}
                 {step.is_error && " (no se pudo)"}
               </TraceTitle>
             </TraceLine>
@@ -49,12 +59,6 @@ export function AgentSteps({ steps }: { steps: Step[] }) {
           </TraceCollapsibleContent>
         </TraceCollapsible>
       ))}
-      <TraceLine>
-        <TraceIcon>
-          <Circle className="size-3" />
-        </TraceIcon>
-        <TraceTitle>Modelo: escribe la respuesta</TraceTitle>
-      </TraceLine>
     </Trace>
   )
 }
@@ -63,7 +67,7 @@ function Data({ label, value }: { label: string; value: unknown }) {
   return (
     <div className="py-1">
       <p className="text-sm">{label}</p>
-      <pre className="mt-1 max-h-64 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs text-foreground">
+      <pre className="mt-1 max-h-64 overflow-auto rounded-xl bg-muted p-3 font-mono text-xs text-foreground">
         {typeof value === "string" ? value : JSON.stringify(value, null, 2)}
       </pre>
     </div>

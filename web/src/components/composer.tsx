@@ -32,7 +32,7 @@ export function Composer({
         <InputGroupTextarea
           aria-label="Mensaje"
           placeholder="Escribí tu pedido"
-          className="max-h-40 min-h-12 text-base"
+          className="max-h-40 min-h-14"
           maxLength={1000}
           autoFocus
           value={text}
@@ -49,14 +49,12 @@ export function Composer({
             }
           }}
         />
-        <InputGroupAddon align="block-end">
-          <span className="text-xs font-normal text-muted-foreground">
-            Las charlas se guardan 30 días y el texto se envía a Anthropic.
-          </span>
+        <InputGroupAddon align="block-end" className="pt-1">
           <InputGroupButton
             type="submit"
             variant="default"
-            className="ml-auto size-11 aria-disabled:opacity-50"
+            size="icon-sm"
+            className="ml-auto rounded-full aria-disabled:opacity-50 pointer-coarse:size-11"
             // Not "disabled": the group would look disabled too, and nobody would think of writing there.
             aria-disabled={!canSend}
             aria-label="Enviar"
@@ -65,6 +63,9 @@ export function Composer({
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
+      <p className="mt-3 text-center text-xs text-balance text-muted-foreground">
+        Las charlas se guardan 30 días y el texto se envía a Anthropic.
+      </p>
     </form>
   )
 }

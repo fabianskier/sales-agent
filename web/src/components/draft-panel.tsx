@@ -110,7 +110,7 @@ export function DraftPanel({
           value={chosen}
           disabled={busy}
           onChange={(event) => change(setDelivery(event.target.value))}
-          className="[&_select]:h-11 [&_select]:border-slip-foreground/60 [&_select]:bg-transparent [&_svg]:text-slip-foreground"
+          className="[&_select]:h-11 [&_select]:rounded-sm [&_select]:border-slip-foreground/60 [&_select]:bg-transparent [&_svg]:text-slip-foreground"
         >
           {options.map((date) => (
             <NativeSelectOption key={date} value={date}>
@@ -128,7 +128,7 @@ export function DraftPanel({
         </p>
       )}
       <Button
-        className="mt-4 h-12 w-full bg-confirm text-base text-white hover:bg-confirm/90"
+        className="mt-4 h-12 w-full rounded-sm bg-confirm text-white hover:bg-confirm/90"
         disabled={busy}
         onClick={confirm}
       >

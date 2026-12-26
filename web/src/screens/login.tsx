@@ -65,7 +65,7 @@ export function Login({ onLogin }: { onLogin: (me: Me) => void }) {
 
   return (
     <div className="grid min-h-svh lg:place-items-center lg:p-8">
-      <div className="grid w-full bg-card max-lg:content-start lg:max-w-5xl lg:grid-cols-[2fr_3fr] lg:rounded-2xl lg:border lg:shadow-xl lg:shadow-black/5">
+      <div className="grid w-full max-lg:content-start lg:max-w-5xl lg:grid-cols-[2fr_3fr] lg:rounded-3xl lg:border">
         <main className="flex flex-col justify-center px-6 py-10 sm:px-10">
           <div className="mx-auto w-full max-w-sm">
             <h1 className="text-2xl font-semibold">Pedidos mayoristas</h1>
@@ -133,10 +133,10 @@ export function Login({ onLogin }: { onLogin: (me: Me) => void }) {
             <figcaption className="mb-3 text-sm text-muted-foreground">
               Así se arma un pedido. Ejemplo con datos inventados.
             </figcaption>
-            <p className="ml-auto max-w-[85%] rounded-xl bg-primary px-4 py-3 text-primary-foreground">
+            <p className="ml-auto max-w-[85%] rounded-3xl bg-muted px-4 py-3 text-sm">
               Mandame 2 cajas de lavandina de 5 litros y 10 jabones en polvo
             </p>
-            <p className="mr-auto max-w-[85%] rounded-xl bg-muted px-4 py-3">
+            <p className="my-2 text-sm">
               Hay stock de todo. Te preparé el pedido, revisalo antes de
               confirmar:
             </p>
