@@ -73,11 +73,11 @@ Un **JWT** es una credencial que se valida sola, sin consultar la base.
 
 ## De la demo
 
-### No está publicada en internet
+### El chat no está publicado en internet
 
 - **Por qué no:** habría que pagar un servidor y los mensajes de desconocidos, y resolver los [riesgos que faltan](/seguridad#lo-que-falta).
-- **Lo que cuesta:** no hay un enlace para probarla con un clic. Se compensa con un solo comando para levantarla y con esta
-  documentación.
+- **Lo que cuesta:** no hay un enlace para probarla con un clic. Se compensa con un solo comando para levantarla, el
+  video y esta documentación.
 
 ### Langfuse en una computadora propia
 

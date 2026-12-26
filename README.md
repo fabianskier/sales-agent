@@ -8,7 +8,8 @@ The agent prepares a priced order slip, and the order exists only when a person 
   <img src="site/public/capturas/pendiente-light.png" alt="The chat with the agent's steps and answer. On the right, the order slip is pending, with its total and the Confirm button">
 </picture>
 
-All the products, shops and people are invented.
+**[Watch the two-minute video and read the documentation](https://fabianskier.github.io/sales-agent/)** (in Spanish), or
+[run it](#try-the-demo) with one command. All the products, shops and people are invented.
 
 ## The main idea
 
@@ -79,8 +80,8 @@ we have only tried it on macOS.
 
 ## Documentation
 
-The full documentation is in Spanish: a guided tour with four users, how it works, security, results and decisions.
-It needs [Node](https://nodejs.org/):
+**<https://fabianskier.github.io/sales-agent/>**, in Spanish: a two-minute video, a guided tour with four users, how it works,
+security, results and decisions. To work on it, with [Node](https://nodejs.org/):
 
 ```sh
 cd site && npm install && npm run dev   # http://localhost:5174

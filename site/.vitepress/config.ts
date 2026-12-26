@@ -1,10 +1,14 @@
 import { defineConfig } from "vitepress"
 
+// On GitHub Pages the site is inside a folder with the name of the repository.
+const base = process.env.SITE_BASE ?? "/"
+
 export default defineConfig({
+  base,
   lang: "es-PY",
   title: "Sales Agent 🇵🇾",
   description: "Un agente que toma pedidos por chat para una distribuidora paraguaya ficticia.",
-  head: [["link", { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }]],
+  head: [["link", { rel: "icon", href: `${base}favicon.svg`, type: "image/svg+xml" }]],
   // The default colors of the comments are hard to read.
   markdown: { theme: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" } },
   themeConfig: {
@@ -26,6 +30,7 @@ export default defineConfig({
         ],
       },
     ],
+    socialLinks: [{ icon: "github", link: "https://github.com/fabianskier/sales-agent", ariaLabel: "El código en GitHub" }],
     outline: { label: "En esta página" },
     docFooter: { prev: "Anterior", next: "Siguiente" },
     darkModeSwitchLabel: "Tema",

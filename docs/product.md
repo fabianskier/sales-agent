@@ -110,7 +110,7 @@ These are targets, not results.
 - Public repository, MIT license, installed with one command.
 - Each person uses their own Anthropic API key in `.env`. The website never asks for a key.
 - There is no hosted demo: `./demo` runs everything on the visitor's computer. A video covers people who do not install it.
-- The documentation is a VitePress site in Spanish. The README is in English and links to it.
+- The documentation is a VitePress site in Spanish, published on GitHub Pages. The README is in English and links to it.
 
 ## Technology
 

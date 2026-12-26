@@ -42,7 +42,7 @@ necesita para responder.
 Esto registró cuando Benjamín pidió “3 cajas de lavandina de 5 litros y una caja de focos de luz cálida” en el
 [recorrido guiado](/recorrido):
 
-<a class="captura" href="/capturas/langfuse.png" target="_blank" title="Abrir en grande"><img src="/capturas/langfuse.png" alt="Langfuse: a la izquierda, los pasos del mensaje con su tiempo y costo; a la derecha, el mensaje de Benjamín y la respuesta del agente" width="2494" height="844" loading="lazy" /></a>
+<Captura single name="langfuse" :width="2494" :height="844" alt="Langfuse: a la izquierda, los pasos del mensaje con su tiempo y costo; a la derecha, el mensaje de Benjamín y la respuesta del agente" />
 
 Los mismos pasos, dibujados según cuándo empezó y cuánto duró cada uno:
 

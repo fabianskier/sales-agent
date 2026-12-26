@@ -3,7 +3,9 @@
 Sales Agent toma pedidos por chat para una distribuidora paraguaya ficticia. Un comercio escribe como le escribiría a su
 vendedor, un agente con inteligencia artificial arma la nota de pedido y una persona la confirma con un botón.
 
-<Captura name="login" alt="Pantalla para entrar, con frases que escriben los clientes, como ¿Precio?" />
+<Video />
+
+El video dura dos minutos y tiene subtítulos. Las respuestas son de Claude Haiku 5.5, sin editar.
 
 **La idea principal es que el modelo propone y el código decide.** Claude entiende el mensaje, pero los precios, los totales, el
 stock, las fechas y los permisos salen siempre de código común, con pruebas. El modelo no puede confirmar un pedido.
@@ -12,10 +14,11 @@ Los productos, los comercios y las personas son inventados.
 
 ## Levantarlo en tu computadora
 
-Necesitás [Docker](https://docs.docker.com/get-started/get-docker/) instalado y abierto. En macOS o Linux, dentro de la carpeta
-del proyecto:
+Necesitás [Docker](https://docs.docker.com/get-started/get-docker/) instalado y abierto. En macOS o Linux:
 
 ```sh
+git clone https://github.com/fabianskier/sales-agent.git
+cd sales-agent
 ./demo
 ```
 
