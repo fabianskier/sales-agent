@@ -1,8 +1,8 @@
 # Progreso
 
 **Paso actual: 9, la web.** Se entra con usuario y contraseña y se pide por chat; la nota amarilla con el botón Confirmar aparece
-en la charla, y al lado se ven los pasos del agente. El catálogo aparece solo si la IA está en pausa. Probada con el Claude
-simulado; falta probarla con Haiku. Servidor en `src/sales_agent/web/`, pantallas en `web/`. Para verla: `uv run setup-db`,
+en la charla, y sobre cada respuesta se ven los pasos del agente. El catálogo aparece solo si la IA está en pausa. Probada en
+Chrome con Haiku: 4 mensajes, USD 0,0034, entre 1,3 y 3,7 segundos por respuesta, y pedido confirmado con el botón. Servidor en `src/sales_agent/web/`, pantallas en `web/`. Para verla: `uv run setup-db`,
 `uv run --env-file .env web` en una terminal y `npm run dev` dentro de `web/` en otra. Los pasos 1 a 8 están cerrados.
 
 **Hecho:** se puede armar y confirmar un pedido completo sin IA, con pruebas. En `src/sales_agent/business/`:
@@ -36,13 +36,13 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** que el usuario pruebe el chat de la web con Haiku y cerrar el paso 9. Antes de publicar (paso 10): decidir cómo
+**Lo próximo:** cerrar el paso 9 cuando el usuario dé el visto bueno a la web. Antes de publicar (paso 10): decidir cómo
 entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos fallando a propósito), y limitar el tamaño de los
 pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno.
 
 **Antes de publicar (paso 10):** Langfuse guarda el texto de las charlas. Decidir si se apaga o si se avisa a la clienta.
 
-**Abierto:** Haiku a veces escribe frases confusas con cajas y unidades, usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
+**Abierto:** Haiku dice "borrador" y la pantalla dice "nota de pedido", y repite casi siempre que hay que apretar Confirmar. Haiku a veces escribe frases confusas con cajas y unidades, usa "usted" o Markdown, y a veces menciona un canal para cargar descuentos, que no existe.
 
 **Git:** rama `main`, en el repositorio privado `fabianskier/sales-agent` de GitHub. Se hace público en el paso 11, con la
 licencia MIT. Cuando existan el agente y la web, actualizar el README: la línea que dice que faltan y su diagrama.
@@ -180,11 +180,13 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-25: 5 contraseñas incorrectas bloquean 15 minutos. La respuesta es la misma si el usuario no existe, si la
   contraseña está mal o si está bloqueado.
 - 2026-12-25: las pantallas usan React con shadcn/ui, como pidió el usuario, porque la demo tiene que verse bien diseñada.
-  FastAPI es solo el servidor. El diseño es el que el usuario
-  había definido en su proyecto `colega`: nota amarilla, verde solo para confirmar, claro y oscuro. Está en `docs/design.md`.
+  FastAPI es solo el servidor. El estilo es `rhea`, el de los ejemplos de chat de shadcn que eligió el usuario; la nota amarilla viene de su proyecto `colega`. Está en `docs/design.md`.
 - 2026-12-25: el servidor rechaza cambios pedidos desde otra página web (CSRF) mirando `Sec-Fetch-Site` y, si falta, `Origin`.
 - 2026-12-25: en la web se pide por chat, no eligiendo del catálogo. El catálogo queda como respaldo cuando la IA está en pausa.
 - 2026-12-25: el chat usa los componentes de shadcn/ui (Message Scroller, Bubble, Trace), sin su librería `ai`, porque el
   bucle del agente es nuestro y corre en el servidor.
 - 2026-12-25: cada charla se guarda en la base y tiene un tope de USD 0,05. Si cambian las instrucciones o las herramientas,
   empieza otra, porque la API rechaza las charlas viejas. Las de más de 30 días se borran al empezar una nueva.
+- 2026-12-25: `unslop` revisó las pantallas y se corrigieron siete detalles. El principal: cuando cambia la nota, la charla baja
+  sola hasta que se ve el botón Confirmar, que antes quedaba tapado.
+- 2026-12-25: `uv run web` prepara la base al arrancar y avisa si falta la clave de Anthropic.
