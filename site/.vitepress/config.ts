@@ -8,7 +8,6 @@ export default defineConfig({
   // The default colors of the comments are hard to read.
   markdown: { theme: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" } },
   themeConfig: {
-    // The pages that are not written yet have no link.
     sidebar: [
       {
         text: "Empezar",
@@ -23,12 +22,7 @@ export default defineConfig({
           { text: "Cómo funciona", link: "/como-funciona" },
           { text: "Seguridad", link: "/seguridad" },
           { text: "Resultados", link: "/resultados" },
-        ],
-      },
-      {
-        text: "En preparación",
-        items: [
-          { text: "Decisiones" },
+          { text: "Decisiones", link: "/decisiones" },
         ],
       },
     ],
