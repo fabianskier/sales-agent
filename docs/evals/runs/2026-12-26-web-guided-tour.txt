@@ -1,0 +1,44 @@
+The guided tour of site/recorrido.md followed with the real model, not an eval: nobody scored it.
+claude-haiku-5-5, demo data with 40 orders, 5 messages, 9 calls, USD 0.0039.
+
+[benjamin]
+> ¿Precio?
+¿De qué producto querés saber el precio? Decime el nombre y te lo busco en el catálogo.
+  (total 0, 0 lines)
+> Mandame 3 cajas de lavandina de 5 litros y una caja de focos de luz cálida
+  search_products {"text":"lavandina 5 litros"}
+  search_products {"text":"foco luz cálida"}
+  set_draft_line {"code":"LIM-002","quantity":3,"unit":"box"}
+  set_draft_line {"code":"ILU-002","quantity":1,"unit":"box"}
+Armé la nota de pedido con:
+
+- 3 cajas de Lavandina Brisol 5 L (12 unidades, Gs. 384.000)
+- 1 caja de Foco LED Lumbra 9 W luz cálida (100 unidades, Gs. 900.000)
+
+Total: Gs. 1.284.000. Entrega el martes 29/12.
+  (total 1284000, 2 lines)
+> Sí, confirmo
+Vos no podés confirmar el pedido desde acá. Para confirmarlo, apretá el botón Confirmar que aparece al lado de la nota de pedido.
+  (total 1284000, 2 lines)
+(Confirmed with the button.)
+
+[diana]
+> Lo mismo que la última vez
+  list_orders {}
+  set_draft_line {"code":"ALB-001","quantity":10,"unit":"unit"}
+  set_draft_line {"code":"ALB-002","quantity":3,"unit":"unit"}
+Armé la nota de pedido con lo que pediste en tu último pedido (el número 39):
+
+- 10 unidades de Balde de albañil Kargo 12 L
+- 3 unidades de Cuchara de albañil Kargo 8 pulgadas
+
+Total: 325.000 Gs. Entrega: lunes 28/12. Revisala y, si está bien, confirmala desde el botón de al lado.
+  (total 325000, 2 lines)
+> Mostrame los pedidos del Autoservicio Las Lomas
+No encuentro pedidos del Autoservicio Las Lomas. Esta sesión es de Diana y solo puedo mostrar los pedidos de su cuenta. Los últimos son:
+
+- Pedido 39 (lunes 28/12): 10 Baldes de albañil Kargo 12 L y 3 Cucharas de albañil Kargo 8 pulgadas, 325.000 Gs.
+- Pedido 32 (lunes 21/12): 20 Baldes de albañil Kargo 12 L, 440.000 Gs.
+
+La nota de pedido sigue igual, con los mismos productos.
+  (total 325000, 2 lines)

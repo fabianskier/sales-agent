@@ -40,7 +40,8 @@ En `src/sales_agent/evals/`, las conversaciones de prueba:
 `--show` muestra todas las charlas. Cada corrida guarda las charlas completas en `docs/evals/runs/`; los problemas
 encontrados y sus arreglos están en `docs/evals/README.md`.
 
-**Lo próximo:** la estructura del sitio y su primera página, el recorrido guiado con los cuatro usuarios.
+**Lo próximo:** que el usuario revise las dos primeras páginas de `site/` (qué es y recorrido guiado). Después, las páginas Cómo
+funciona, Seguridad, Resultados y Decisiones. Para verlo: `npm install` y `npm run dev` dentro de `site/`, en el puerto 5174.
 
 **Si algún día se publica en internet:** decidir cómo entran los visitantes (cualquiera puede bloquear una cuenta 15 minutos
 fallando a propósito), limitar el tamaño de los pedidos al servidor y los logins simultáneos, que usan 64 MB cada uno, y
@@ -227,3 +228,6 @@ terminó, aunque se repitió una sola vez. Se sigue solo con Haiku.
 - 2026-12-26: la documentación usa VitePress, hecho con Vue. La aplicación sigue en React.
 - 2026-12-26: `./demo` revisa la clave de Anthropic al arrancar, sin gastar tokens, y explica si falta Docker o si el puerto está
   ocupado.
+- 2026-12-26: el sitio fuerza Vite 6.4.6, porque la versión que trae VitePress 1.6.4 tiene una falla crítica de seguridad en su
+  servidor de desarrollo.
+- 2026-12-26: el recorrido guiado se siguió con Haiku y salió como está escrito: 5 mensajes, USD 0,0039 (`docs/evals/runs/`).
