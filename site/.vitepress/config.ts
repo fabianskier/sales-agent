@@ -19,12 +19,14 @@ export default defineConfig({
       },
       {
         text: "Por dentro",
-        items: [{ text: "Cómo funciona", link: "/como-funciona" }],
+        items: [
+          { text: "Cómo funciona", link: "/como-funciona" },
+          { text: "Seguridad", link: "/seguridad" },
+        ],
       },
       {
         text: "En preparación",
         items: [
-          { text: "Seguridad" },
           { text: "Resultados" },
           { text: "Decisiones" },
         ],
