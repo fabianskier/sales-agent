@@ -20,6 +20,9 @@ The chat needs an [Anthropic API key](https://platform.claude.com/): copy `.env.
 message is billed to that key, and the agent pauses at USD 1 per day. The demo forgets that count when it starts again.
 Without a key, the chat is paused and you can order from the catalog.
 
+If port 8080 is taken, run `DEMO_PORT=8090 ./demo`. On Windows, run it inside [WSL](https://learn.microsoft.com/windows/wsl/install);
+we have only tried it on macOS.
+
 ## The main idea
 
 **The model proposes, the code decides.** Claude understands the message and asks for actions. Prices, totals, stock,

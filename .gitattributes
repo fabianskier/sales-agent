@@ -1,0 +1,2 @@
+# The shell cannot run it with Windows line endings.
+demo text eol=lf

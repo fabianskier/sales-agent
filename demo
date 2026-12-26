@@ -5,9 +5,15 @@ cd "$(dirname "$0")"
 
 compose() { docker compose -f compose.demo.yaml "$@"; }
 
-if ! docker info >/dev/null 2>&1; then
-    echo "Docker no está abierto. Abrilo y volvé a correr ./demo" >&2
+fail() {
+    echo "$1" >&2
     exit 1
+}
+
+command -v docker >/dev/null || fail "Falta Docker. Instalalo desde https://docs.docker.com/get-started/get-docker/ y volvé a correr ./demo"
+docker compose version >/dev/null 2>&1 || fail "Falta Docker Compose. Viene con Docker Desktop: https://docs.docker.com/compose/install/"
+if ! docker info >/dev/null 2>&1; then
+    fail "Docker no está abierto. Abrilo y volvé a correr ./demo"
 fi
 
 case "${1:-}" in
@@ -17,8 +23,7 @@ stop)
     exit
     ;;
 *)
-    echo "Uso: ./demo (empezar) o ./demo stop (terminar)" >&2
-    exit 1
+    fail "Uso: ./demo (empezar) o ./demo stop (terminar)"
     ;;
 esac
 
@@ -30,21 +35,26 @@ fi
 export DEMO_PASSWORD
 
 echo "Preparando la demo. La primera vez tarda unos minutos, porque descarga todo."
-compose build --quiet
+if ! output=$(compose build --quiet 2>&1); then
+    echo "$output" >&2
+    fail "No se pudo preparar la demo. Arriba está el motivo. Si es de red, revisá tu conexión y volvé a correr ./demo"
+fi
 compose down --volumes >/dev/null 2>&1
-if ! compose up --detach --wait >/dev/null 2>&1; then
+if ! output=$(compose up --detach --wait 2>&1); then
+    case "$output" in
+    *"port is already allocated"* | *"address already in use"* | *"ports are not available"*)
+        compose down --volumes >/dev/null 2>&1
+        fail "Otro programa ya usa el puerto ${DEMO_PORT:-8080}. Elegí otro, por ejemplo: DEMO_PORT=8090 ./demo"
+        ;;
+    esac
     compose logs --tail 30 >&2
-    echo "La demo no arrancó. Arriba está el motivo." >&2
-    exit 1
+    echo "$output" | tail -5 >&2
+    fail "La demo no arrancó. Arriba está el motivo."
 fi
 
 # Not "localhost": browsers would share the session with the development website.
 url="http://127.0.0.1:${DEMO_PORT:-8080}"
-if compose exec -T web sh -c 'test -n "$ANTHROPIC_API_KEY"'; then
-    chat="prendido, con tu clave de Anthropic. Cada mensaje se cobra: el tope es USD 1 por día."
-else
-    chat="en pausa, porque falta ANTHROPIC_API_KEY en .env. Se puede pedir desde el catálogo."
-fi
+chat=$(compose exec -T web python -m sales_agent.agent.key_check) || chat="no se pudo revisar"
 cat <<TEXT
 
 La demo está lista: $url
